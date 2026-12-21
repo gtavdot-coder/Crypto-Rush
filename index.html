@@ -61,7 +61,7 @@ body{padding-bottom:110px}
 section{background:var(--panel);border-radius:20px;padding:16px}
 h2{font-size:17px;margin:0 0 10px}
 .coins{display:grid;gap:6px}
-.cats{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px}.cats button{flex:none;border-radius:999px;background:var(--bg);font-size:14px;min-height:40px}.cats button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
+.cats{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.cats button{flex:none;border-radius:999px;background:var(--bg);font-size:14px;min-height:40px}.cats button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
 .coin{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:start;background:transparent;padding:8px 10px;border-radius:14px;min-height:56px;font-weight:400}
 .coin[aria-pressed=true]{background:var(--panel2)}
 .ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff}
@@ -174,19 +174,12 @@ footer{padding:4px 16px 28px;color:var(--dim);font-size:13px;text-align:center}
   </section>
 
   <section data-t="mine">
-    <h2>Live stock prices</h2>
-    <p class="meta" style="margin:0 0 10px">Crypto prices are always live. For real stock prices, get a free key from <a href="https://finnhub.io/register" style="color:var(--acc)">finnhub.io/register</a> (finnhub.io/register), copy it from your dashboard and paste it here. It stays on this device only.</p>
-    <div class="row" style="margin:0"><label class="amt" style="flex:1"><input id="fhkey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Finnhub key" aria-label="Finnhub API key" style="font-size:16px"></label><button id="fhSave" class="go" style="min-height:48px">Save</button></div>
-    <p class="hint" id="fhStatus" style="margin:8px 0 0"></p>
-  </section>
-
-  <section data-t="mine">
     <h2>Trade history</h2>
     <div id="hist"></div>
     <div class="row"><button id="reset">Start over</button></div>
   </section>
 </main>
-<footer>Just for fun. Play money only: nothing can be bought, paid in or cashed out. <span id="src">Prices from the Coinbase public market feed.</span> Stock prices from Finnhub when you add a key.</footer>
+<footer>Just for fun. Play money only: nothing can be bought, paid in or cashed out. <span id="src">Prices from the Coinbase public market feed.</span> Stock prices are Kraken xStocks, tokenized shares that track the real stock price.</footer>
 
 <nav id="nav" aria-label="Sections">
 <button data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
@@ -206,16 +199,15 @@ const COINS=[
  ['DOT','Polkadot','#e6007a',7],['SHIB','Shiba Inu','#ffa409',.000022],['SUI','Sui','#4da2ff',4]
 ];
 const STOCKS=[
- ['XOM','ExxonMobil','#e3242b',115,'energy'],['CVX','Chevron','#0054a4',155,'energy'],['SHEL','Shell','#dd1d21',70,'energy'],
- ['UNG','Natural Gas Fund','#3d8f5a',14,'energy'],['USO','US Oil Fund','#5a4632',72,'energy'],
- ['NVDA','Nvidia','#76b900',180,'gaming'],['EA','Electronic Arts','#ff4747',200,'gaming'],['TTWO','Take-Two','#6b6b6b',240,'gaming'],
- ['RBLX','Roblox','#335fff',120,'gaming'],['SONY','Sony','#3b3b3b',27,'gaming'],['U','Unity','#222c37',40,'gaming'],['GME','GameStop','#d0021b',23,'gaming'],
- ['AAPL','Apple','#555555',250,'big'],['MSFT','Microsoft','#00a4ef',480,'big'],['TSLA','Tesla','#cc0000',400,'big'],
- ['AMZN','Amazon','#ff9900',230,'big'],['GOOGL','Alphabet','#4285f4',300,'big'],['META','Meta','#0866ff',650,'big'],
- ['NFLX','Netflix','#e50914',100,'big'],['DIS','Disney','#113ccf',115,'big'],['KO','Coca-Cola','#f40009',70,'big'],
- ['MCD','McDonald\'s','#ffbc0d',300,'big'],['WMT','Walmart','#0071ce',105,'big']
+ ['XOM','ExxonMobil','#e3242b',155,'energy'],['CVX','Chevron','#0054a4',198,'energy'],['GLD','Gold fund','#c9a227',334,'energy'],
+ ['NVDA','Nvidia','#76b900',203,'gaming'],['AMD','AMD','#ed1c24',513,'gaming'],['MSFT','Microsoft (Xbox)','#107c10',458,'gaming'],['GME','GameStop','#d0021b',21,'gaming'],['INTC','Intel','#0071c5',58,'gaming'],
+ ['AAPL','Apple','#555555',345,'big'],['TSLA','Tesla','#cc0000',398,'big'],['AMZN','Amazon','#ff9900',268,'big'],['GOOGL','Alphabet','#4285f4',292,'big'],
+ ['META','Meta','#0866ff',727,'big'],['NFLX','Netflix','#e50914',62,'big'],['KO','Coca-Cola','#f40009',95,'big'],['MCD','McDonald\'s','#ffbc0d',282,'big'],
+ ['PEP','PepsiCo','#004b93',146,'big'],['JPM','JPMorgan','#5f4b3c',300,'big'],['ORCL','Oracle','#c74634',123,'big'],['LLY','Eli Lilly','#d52b1e',1346,'big'],['PLTR','Palantir','#101010',206,'big'],
+ ['COIN','Coinbase','#0052ff',94,'cstock'],['MSTR','Strategy','#f7931a',60,'cstock'],['HOOD','Robinhood','#00c805',74,'cstock'],
+ ['SPY','S&P 500 fund','#8b1e3f',729,'funds'],['QQQ','Nasdaq 100 fund','#2d6cdf',679,'funds']
 ];
-const CATS=[['all','All'],['crypto','Crypto'],['energy','Oil & gas'],['gaming','Gaming'],['big','Big names']];
+const CATS=[['all','All'],['crypto','Crypto'],['energy','Oil, gas & gold'],['gaming','Gaming & chips'],['big','Big names'],['cstock','Crypto companies'],['funds','Market funds']];
 const ALL=COINS.map(c=>[c[0],c[1],c[2],c[3],'crypto']).concat(STOCKS);
 const START=10000,KEY='cryptoRush.v1';
 const M={};ALL.forEach(([s,n,c,ref,cat])=>M[s]={s,n,c,price:0,open:0,hi:0,lo:0,series:[],ticks:[],ref,cat,stock:cat!=='crypto'});
@@ -228,7 +220,8 @@ const pct=v=>(v>=0?'+':'')+v.toFixed(2)+'%';
 const qty=v=>v.toLocaleString('en-US',{maximumFractionDigits:v>=1000?0:v>=1?4:8});
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 
-function load(o){try{const s=o||JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.cash==='number')st=Object.assign(st,s)}catch(e){}}
+function load(o){try{const s=o||JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.cash==='number')st=Object.assign(st,s)}catch(e){}
+  for(const k in st.hold)if(!M[k]){st.cash+=st.hold[k].cost||0;delete st.hold[k]}if(!M[st.sel])st.sel='BTC';if(!CATS.some(c=>c[0]===st.cat))st.cat='all'}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
@@ -255,7 +248,7 @@ function renderSel(){
   const c=M[st.sel];$('selIc').textContent=c.s.slice(0,4);$('selIc').style.background=c.c;
   $('selName').textContent=c.n+' · '+c.s;$('selPrice').textContent=c.price?money(c.price):'—';
   if(c.open){const ch=(c.price/c.open-1)*100;$('selCh').textContent=pct(ch)+' today';$('selCh').className='ch '+(ch>=0?'up':'down')}else $('selCh').textContent='';
-  $('selMeta').textContent=(c.hi?`${c.stock?'Today':'24h'} low ${money(c.lo)} · high ${money(c.hi)}`:'Range loading…')+(c.stock?' · '+(usOpen()?'US market open':'US market closed, prices move again at the next open'):'')+(simSet.has(c.s)?' · practice price':'');
+  $('selMeta').textContent=(c.hi?`${c.stock?'Today':'24h'} low ${money(c.lo)} · high ${money(c.hi)}`:'Range loading…')+(c.stock?' · '+(usOpen()?'US market open':'US market closed, so moves are small until it opens'):'')+(simSet.has(c.s)?' · practice price':'');
   updTrade();draw();
 }
 function renderWallet(){
@@ -366,33 +359,38 @@ function startSim(){
 }
 function stopSim(){COINS.forEach(([s])=>unSim(s))}
 
-/* stocks: Finnhub (free key) for quotes + live trades */
-const FHK='cryptoRush.fhkey';let fhKey='';try{fhKey=localStorage.getItem(FHK)||''}catch(e){}
-let fws,fhState='off';
+/* stocks: Kraken xStocks (tokenized shares that track the real stock), public feed, no key or sign-up */
+const KS=s=>s+'x/USD';let kws,kLast=0,kPoll;
 function usOpen(){const f=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date());
   const g=t=>f.find(x=>x.type===t)?.value;const d=g('weekday'),m=(+g('hour')%24)*60+ +g('minute');return !/Sat|Sun/.test(d)&&m>=570&&m<960}
-function fhStatus(t){$('fhStatus').textContent=t}
-function simStocks(){STOCKS.forEach(([s])=>seedSim(s));renderCoins();renderSel();renderWallet()}
-async function startStocks(){
-  try{fws&&fws.close()}catch(e){}fws=null;
-  if(!fhKey){fhState='off';fhStatus('No key yet, so stock prices are practice prices.');simStocks();return}
-  fhState='load';fhStatus('Loading real stock prices…');let ok=0,bad=0;
-  for(const [s] of STOCKS){
-    try{const r=await fetch(`https://finnhub.io/api/v1/quote?symbol=${s}&token=${encodeURIComponent(fhKey)}`);
-      if(r.status===401||r.status===403){bad=1;break}
-      const q=await r.json();if(q&&q.c>0){unSim(s);setPrice(s,q.c,q.pc,q.h,q.l);ok++}else seedSim(s)}catch(e){seedSim(s)}
-    await new Promise(z=>setTimeout(z,120));
-  }
-  if(bad||!ok){fhState='bad';fhStatus('That key didn’t work. Check it and save again. Using practice prices for now.');simStocks();return}
-  fhState='live';fhStatus(`Real prices for ${ok} stocks. `+(usOpen()?'US market is open, prices update live.':'US market is closed now, so prices sit at the last close until it opens.'));
-  renderCoins();renderSel();renderWallet();
-  try{fws=new WebSocket('wss://ws.finnhub.io?token='+encodeURIComponent(fhKey));
-    fws.onopen=()=>STOCKS.forEach(([s])=>{if(!simSet.has(s))fws.send(JSON.stringify({type:'subscribe',symbol:s}))});
-    fws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.type!=='trade'||!Array.isArray(m.data))return;
-      const last={};m.data.forEach(d=>last[d.s]=d.p);for(const s in last){const c=M[s];if(c&&c.stock&&!simSet.has(s))setPrice(s,+last[s],0,Math.max(c.hi,last[s]),Math.min(c.lo||Infinity,last[s]))}};
-    fws.onclose=()=>{if(fhState==='live')setTimeout(()=>{if(fhState==='live'&&fhKey)startStocks()},15000)};
-  }catch(e){}
+function simStocks(){STOCKS.forEach(([s])=>{if(!M[s].price||simSet.has(s))seedSim(s)});renderCoins();renderSel();renderWallet()}
+async function pollStocks(){
+  let got=0;
+  for(let i=0;i<STOCKS.length;i+=8){const part=STOCKS.slice(i,i+8).map(([s])=>s+'xUSD').join(',');
+    try{const r=await fetch('https://api.kraken.com/0/public/Ticker?asset_class=tokenized_asset&pair='+part);const j=await r.json();
+      for(const k in (j.result||{})){const s=k.replace(/xUSD$/,''),t=j.result[k],c=M[s],p=+t.c[0];if(!c||!(p>0))continue;
+        if(simSet.has(s))unSim(s);setPrice(s,p,+t.o||0,+t.h[1]||0,+t.l[1]||0);got++}}catch(e){}}
+  return got;
 }
+function startStocks(){
+  try{kws=new WebSocket('wss://ws.kraken.com/v2')}catch(e){kws=null}
+  if(kws){
+    kws.onopen=()=>kws.send(JSON.stringify({method:'subscribe',params:{channel:'ticker',symbol:STOCKS.map(([s])=>KS(s))}}));
+    kws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.channel!=='ticker'||!Array.isArray(m.data))return;
+      for(const d of m.data){const s=String(d.symbol||'').replace(/x\/USD$/,''),c=M[s],p=+d.last;if(!c||!c.stock||!(p>0))continue;
+        kLast=Date.now();if(simSet.has(s))unSim(s);setPrice(s,p,d.change_pct!=null?p/(1+d.change_pct/100):0,+d.high||0,+d.low||0)}
+      if(m.type==='snapshot'){renderCoins();renderSel();renderWallet()}};
+    kws.onclose=()=>setTimeout(startStocks,15000);
+  }
+  /* back-up: if the live socket sends nothing, poll the public ticker every 15 s */
+  setTimeout(async()=>{
+    if(Date.now()-kLast<15000)return;
+    const n=await pollStocks();if(!n){simStocks();return}
+    renderCoins();renderSel();renderWallet();
+    clearInterval(kPoll);kPoll=setInterval(()=>{if(Date.now()-kLast>15000)pollStocks()},15000);
+  },8000);
+}
+
 
 /* events */
 function tab(t){if(!['home','markets','live','mine'].includes(t))t='home';st.tab=t;document.body.dataset.tab=t;
@@ -402,7 +400,6 @@ function pick(s){if(!M[s])return;st.sel=s;document.querySelectorAll('.coin').for
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){tab(g.dataset.go);return}
   const c=e.target.closest('.coin,.mv');if(c)pick(c.dataset.s)});
 $('cats').addEventListener('click',e=>{const k=e.target.dataset.cat;if(!k)return;st.cat=k;save();renderCoins()});
-$('fhSave').onclick=()=>{fhKey=$('fhkey').value.trim();try{fhKey?localStorage.setItem(FHK,fhKey):localStorage.removeItem(FHK)}catch(e){}$('fhkey').value='';startStocks();toast(fhKey?'Key saved on this device':'Key removed')};
 $('tf').addEventListener('click',e=>{const m=+e.target.dataset.m;if(!m)return;st.tf=m;save();draw()});
 let dk=0;setInterval(()=>{if(st.tf===1||++dk%10===0)draw()},500);
 $('bBuy').onclick=()=>{st.side='buy';updTrade()};
