@@ -574,7 +574,8 @@ function draw(){if(!detailOpen)return;
     if(avg){const g=c.price?(c.price/avg-1)*100:0;ref(Y(avg),C.buy,[6,4]);tag(avg,Y(avg),C.buy,'#04203a',`You bought${c.price?' · '+(g>=0?'+':'')+g.toFixed(2)+'%':''}`)}
     myB.forEach(b=>{const v=b.px||b.p0,yy=Y(v),xs=Xt?Math.max(0,Math.min(PW,Xt(b.t0))):0,col=b.dir==='hi'?C.hi:C.lo;ref(yy,col,[4,4],xs);
       if(Xt){x.beginPath();x.arc(xs,yy,4,0,7);x.fillStyle=col;x.fill();x.lineWidth=2;x.strokeStyle=C.surf;x.stroke()}
-      tag(v,yy,col,'#2a1700',(b.dir==='hi'?'▲ Up ':'▼ Down ')+(b.cents?b.cents+'¢':''))})};
+      const cv2=c.price?cashValue(b):0,win=c.price&&b.p0?(b.dir==='hi')===(c.price>b.p0):null;
+      tag(v,yy,col,'#2a1700',`${b.dir==='hi'?'▲ Up':'▼ Down'} ${money(b.stake,0)} · ${win===null?'even':win?'winning':'losing'}${cv2?' · worth '+money(cv2,2):''}`,win===null?col:win?C.up:C.dn)})};
   const tradeMarks=(Xt,Y,t0,t1)=>trs.forEach(h=>{if(h.t<t0||h.t>t1)return;const xx=Xt(h.t),yy=Y(h.p),buy=h.side==='buy';
     x.beginPath();x.arc(xx,yy,8,0,7);x.fillStyle=buy?C.buy:C.sell;x.fill();x.lineWidth=2;x.strokeStyle=C.surf;x.stroke();
     x.fillStyle='#08122a';x.font=F(9,1);x.textAlign='center';x.textBaseline='middle';x.fillText(buy?'B':'S',xx,yy+.5);x.textAlign='left';x.textBaseline='alphabetic'});
