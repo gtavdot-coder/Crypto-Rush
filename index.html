@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Crypto Rush">
-<meta name="claude:search" content="Crypto Rush is a just-for-fun crypto trading game with play money. You start with $10,000 in pretend cash, watch live market prices for Bitcoin, Ethereum, Solana and other coins, and buy and sell to grow your wallet and climb ranks. It looks like a dark mobile trading app with a price chart, coin list, trade panel and holdings. Similar to a paper trading or stock market simulator.">
+<meta name="claude:search" content="Crypto Rush is a just-for-fun crypto trading game with play money. You start with $10,000 in pretend cash, watch live market prices for Bitcoin, Ethereum and other coins plus real stocks like oil and gas, gaming and big-name companies, and buy and sell to grow your wallet and climb ranks. It looks like a dark mobile trading app with a price chart, coin list, trade panel and holdings. Similar to a paper trading or stock market simulator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -61,6 +61,7 @@ body{padding-bottom:110px}
 section{background:var(--panel);border-radius:20px;padding:16px}
 h2{font-size:17px;margin:0 0 10px}
 .coins{display:grid;gap:6px}
+.cats{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px}.cats button{flex:none;border-radius:999px;background:var(--bg);font-size:14px;min-height:40px}.cats button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
 .coin{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:start;background:transparent;padding:8px 10px;border-radius:14px;min-height:56px;font-weight:400}
 .coin[aria-pressed=true]{background:var(--panel2)}
 .ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff}
@@ -143,6 +144,7 @@ footer{padding:4px 16px 28px;color:var(--dim);font-size:13px;text-align:center}
 
   <section data-t="markets">
     <h2>Markets</h2>
+    <div class="cats" id="cats" role="group" aria-label="Market type"></div>
     <div class="coins" id="coins"></div>
   </section>
 
@@ -167,8 +169,15 @@ footer{padding:4px 16px 28px;color:var(--dim);font-size:13px;text-align:center}
   </section>
 
   <section data-t="mine">
-    <h2>Your coins</h2>
+    <h2>Your holdings</h2>
     <div id="hold"></div>
+  </section>
+
+  <section data-t="mine">
+    <h2>Live stock prices</h2>
+    <p class="meta" style="margin:0 0 10px">Crypto prices are always live. For real stock prices, get a free key from <a href="https://finnhub.io/register" style="color:var(--acc)">finnhub.io/register</a> (finnhub.io/register), copy it from your dashboard and paste it here. It stays on this device only.</p>
+    <div class="row" style="margin:0"><label class="amt" style="flex:1"><input id="fhkey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Finnhub key" aria-label="Finnhub API key" style="font-size:16px"></label><button id="fhSave" class="go" style="min-height:48px">Save</button></div>
+    <p class="hint" id="fhStatus" style="margin:8px 0 0"></p>
   </section>
 
   <section data-t="mine">
@@ -177,13 +186,13 @@ footer{padding:4px 16px 28px;color:var(--dim);font-size:13px;text-align:center}
     <div class="row"><button id="reset">Start over</button></div>
   </section>
 </main>
-<footer>Just for fun. Play money only: nothing can be bought, paid in or cashed out. <span id="src">Prices from the Coinbase public market feed.</span></footer>
+<footer>Just for fun. Play money only: nothing can be bought, paid in or cashed out. <span id="src">Prices from the Coinbase public market feed.</span> Stock prices from Finnhub when you add a key.</footer>
 
 <nav id="nav" aria-label="Sections">
 <button data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
 <button data-go="markets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Markets</button>
 <button data-go="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 7-9"/><circle cx="19" cy="5" r="1.5" fill="currentColor"/></svg>Live</button>
-<button data-go="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18"/></svg>My coins<span class="badge" id="badge" hidden></span></button>
+<button data-go="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18"/></svg>Portfolio<span class="badge" id="badge" hidden></span></button>
 </nav>
 <div class="toast" id="toast" role="status"></div>
 <div class="modal" id="modal"><div><p>Start over with a fresh $10,000 wallet? Your coins and history will be cleared.</p><div class="row"><button id="mYes" style="background:var(--down);color:#2b0309">Start over</button><button id="mNo">Keep playing</button></div></div></div>
@@ -196,9 +205,22 @@ const COINS=[
  ['AVAX','Avalanche','#e84142',38],['LINK','Chainlink','#2a5ada',22],['LTC','Litecoin','#345d9d',105],
  ['DOT','Polkadot','#e6007a',7],['SHIB','Shiba Inu','#ffa409',.000022],['SUI','Sui','#4da2ff',4]
 ];
+const STOCKS=[
+ ['XOM','ExxonMobil','#e3242b',115,'energy'],['CVX','Chevron','#0054a4',155,'energy'],['SHEL','Shell','#dd1d21',70,'energy'],
+ ['UNG','Natural Gas Fund','#3d8f5a',14,'energy'],['USO','US Oil Fund','#5a4632',72,'energy'],
+ ['NVDA','Nvidia','#76b900',180,'gaming'],['EA','Electronic Arts','#ff4747',200,'gaming'],['TTWO','Take-Two','#6b6b6b',240,'gaming'],
+ ['RBLX','Roblox','#335fff',120,'gaming'],['SONY','Sony','#3b3b3b',27,'gaming'],['U','Unity','#222c37',40,'gaming'],['GME','GameStop','#d0021b',23,'gaming'],
+ ['AAPL','Apple','#555555',250,'big'],['MSFT','Microsoft','#00a4ef',480,'big'],['TSLA','Tesla','#cc0000',400,'big'],
+ ['AMZN','Amazon','#ff9900',230,'big'],['GOOGL','Alphabet','#4285f4',300,'big'],['META','Meta','#0866ff',650,'big'],
+ ['NFLX','Netflix','#e50914',100,'big'],['DIS','Disney','#113ccf',115,'big'],['KO','Coca-Cola','#f40009',70,'big'],
+ ['MCD','McDonald\'s','#ffbc0d',300,'big'],['WMT','Walmart','#0071ce',105,'big']
+];
+const CATS=[['all','All'],['crypto','Crypto'],['energy','Oil & gas'],['gaming','Gaming'],['big','Big names']];
+const ALL=COINS.map(c=>[c[0],c[1],c[2],c[3],'crypto']).concat(STOCKS);
 const START=10000,KEY='cryptoRush.v1';
-const M={};COINS.forEach(([s,n,c,ref])=>M[s]={s,n,c,price:0,open:0,hi:0,lo:0,series:[],ticks:[],ref});
-let st={cash:START,hold:{},hist:[],bonus:'',sel:'BTC',side:'buy',tf:60,tab:'home'};const TF={1:'minute (live)',5:'5 minutes',15:'15 minutes',30:'30 minutes',60:'1 hour',120:'2 hours',180:'3 hours'};
+const M={};ALL.forEach(([s,n,c,ref,cat])=>M[s]={s,n,c,price:0,open:0,hi:0,lo:0,series:[],ticks:[],ref,cat,stock:cat!=='crypto'});
+const simSet=new Set();
+let st={cash:START,hold:{},hist:[],bonus:'',sel:'BTC',side:'buy',tf:60,tab:'home',cat:'all'};const TF={1:'minute (live)',5:'5 minutes',15:'15 minutes',30:'30 minutes',60:'1 hour',120:'2 hours',180:'3 hours'};
 let mode='wait';
 const $=i=>document.getElementById(i);
 const money=(v,d)=>{const a=Math.abs(v);d=d??(a>=1?2:a>=.01?4:8);return (v<0?'-$':'$')+a.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
@@ -215,12 +237,13 @@ function worth(){let w=st.cash;for(const s in st.hold)w+=st.hold[s].q*(M[s]?.pri
 function rank(w){return w>=100000?'Legend':w>=50000?'Whale':w>=20000?'Shark':w>=12500?'Trader':w>=START?'Rookie':'Bag holder'}
 
 function renderMovers(){
-  const list=COINS.map(c=>M[c[0]]).filter(c=>c.open&&c.price).sort((a,b)=>Math.abs(b.price/b.open-1)-Math.abs(a.price/a.open-1)).slice(0,6);
+  const list=ALL.map(c=>M[c[0]]).filter(c=>c.open&&c.price).sort((a,b)=>Math.abs(b.price/b.open-1)-Math.abs(a.price/a.open-1)).slice(0,6);
   $('movers').innerHTML=list.length?list.map(c=>{const ch=(c.price/c.open-1)*100;return `<button class="mv" data-s="${c.s}"><span class="ic" style="background:${c.c}">${c.s.slice(0,4)}</span><b>${c.n}</b><span class="big2">${money(c.price)}</span><span class="${ch>=0?'up':'down'}">${pct(ch)}</span></button>`}).join(''):'<p class="empty">Waiting for prices…</p>';
 }
 function renderCoins(){renderMovers();
-  $('coins').innerHTML=COINS.map(([s])=>{const c=M[s];const ch=c.open?(c.price/c.open-1)*100:0;
-   return `<button class="coin" data-s="${s}" aria-pressed="${st.sel===s}"><span class="ic" style="background:${c.c}">${s.slice(0,4)}</span><span class="n"><b>${c.n}</b><span>${s}${st.hold[s]?' · held':''}</span></span><span class="p"><b data-p="${s}">${c.price?money(c.price):'—'}</b><span data-c="${s}" class="${ch>=0?'up':'down'}">${c.open?pct(ch):''}</span></span></button>`}).join('');
+  $('cats').innerHTML=CATS.map(([k,l])=>`<button data-cat="${k}" aria-pressed="${st.cat===k}">${l}</button>`).join('');
+  $('coins').innerHTML=ALL.filter(a=>st.cat==='all'||a[4]===st.cat).map(([s])=>{const c=M[s];const ch=c.open?(c.price/c.open-1)*100:0;
+   return `<button class="coin" data-s="${s}" aria-pressed="${st.sel===s}"><span class="ic" style="background:${c.c}">${s.slice(0,4)}</span><span class="n"><b>${c.n}</b><span>${s}${c.stock?' · stock':''}${st.hold[s]?' · held':''}${simSet.has(s)?' · practice':''}</span></span><span class="p"><b data-p="${s}">${c.price?money(c.price):'—'}</b><span data-c="${s}" class="${ch>=0?'up':'down'}">${c.open?pct(ch):''}</span></span></button>`}).join('');
 }
 function tickCoin(s,dir){
   const c=M[s],p=document.querySelector(`[data-p="${s}"]`),ce=document.querySelector(`[data-c="${s}"]`);if(!p)return;
@@ -232,7 +255,7 @@ function renderSel(){
   const c=M[st.sel];$('selIc').textContent=c.s.slice(0,4);$('selIc').style.background=c.c;
   $('selName').textContent=c.n+' · '+c.s;$('selPrice').textContent=c.price?money(c.price):'—';
   if(c.open){const ch=(c.price/c.open-1)*100;$('selCh').textContent=pct(ch)+' today';$('selCh').className='ch '+(ch>=0?'up':'down')}else $('selCh').textContent='';
-  $('selMeta').textContent=c.hi?`24h low ${money(c.lo)} · high ${money(c.hi)}`:'24h range loading…';
+  $('selMeta').textContent=(c.hi?`${c.stock?'Today':'24h'} low ${money(c.lo)} · high ${money(c.hi)}`:'Range loading…')+(c.stock?' · '+(usOpen()?'US market open':'US market closed, prices move again at the next open'):'')+(simSet.has(c.s)?' · practice price':'');
   updTrade();draw();
 }
 function renderWallet(){
@@ -241,7 +264,7 @@ function renderWallet(){
   $('pl').textContent='P&L '+(pl>=0?'+':'')+money(pl,2);$('pl').className='chip '+(pl>=0?'up':'down');
   $('cash').textContent='Cash '+money(st.cash,2);$('trades').textContent=st.hist.length+(st.hist.length===1?' trade':' trades');
   const rows=Object.entries(st.hold).filter(([,h])=>h.q>0);
-  $('hold').innerHTML=rows.length?`<table><thead><tr><th>Coin</th><th>Amount</th><th>Value</th><th>Gain</th></tr></thead><tbody>${rows.map(([s,h])=>{const v=h.q*M[s].price,g=v-h.cost;return `<tr><td><b>${s}</b></td><td>${qty(h.q)}</td><td>${money(v,2)}</td><td class="${g>=0?'up':'down'}">${(g>=0?'+':'')+money(g,2)}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">No coins yet. Pick a market and hit Buy.</p>';
+  $('hold').innerHTML=rows.length?`<table><thead><tr><th>Asset</th><th>Amount</th><th>Value</th><th>Gain</th></tr></thead><tbody>${rows.map(([s,h])=>{const v=h.q*M[s].price,g=v-h.cost;return `<tr><td><b>${s}</b></td><td>${qty(h.q)}</td><td>${money(v,2)}</td><td class="${g>=0?'up':'down'}">${(g>=0?'+':'')+money(g,2)}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">Nothing yet. Pick a market and hit Buy.</p>';
   $('hist').innerHTML=st.hist.length?`<table><thead><tr><th>Trade</th><th>Price</th><th>Total</th></tr></thead><tbody>${st.hist.slice(0,25).map(h=>`<tr><td><span class="${h.side==='buy'?'up':'down'}">${h.side==='buy'?'Bought':'Sold'}</span> ${qty(h.q)} ${h.s}<br><span class="meta">${new Date(h.t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</span></td><td>${money(h.p)}</td><td>${money(h.usd,2)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Your trades will show up here.</p>';
   $('recent').innerHTML=st.hist.length?`<table><tbody>${st.hist.slice(0,3).map(h=>`<tr><td><span class="${h.side==='buy'?'up':'down'}">${h.side==='buy'?'Bought':'Sold'}</span> ${qty(h.q)} ${h.s}</td><td>${money(h.usd,2)}</td></tr>`).join('')}</tbody></table><button class="link" data-go="mine">See all trades</button>`:'<p class="empty">No trades yet.</p><button class="link" data-go="markets">Browse markets</button>';
   const n=rows.length;$('badge').hidden=!n;$('badge').textContent=n;
@@ -324,20 +347,52 @@ function connect(){
   ws.onopen=()=>{ws.send(JSON.stringify({type:'subscribe',product_ids:COINS.map(c=>c[0]+'-USD'),channels:['ticker']}))};
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
     if(m.type!=='ticker')return;
-    if(mode!=='live'){clearTimeout(giveUp);stopSim();setMode('live');tries=0;COINS.forEach(c=>history(c[0]))}
+    if(mode!=='live'){clearTimeout(giveUp);stopSim();setMode('live');tries=0;COINS.forEach(c=>history(c[0]));renderCoins()}
     setPrice(m.product_id.split('-')[0],+m.price,+m.open_24h,+m.high_24h,+m.low_24h)};
   ws.onclose=()=>{clearTimeout(giveUp);if(mode==='live'){setMode('wait')}
     tries++;if(tries>=2&&mode!=='live')startSim();setTimeout(connect,Math.min(30000,2000*tries))};
 }
+function seedSim(s){const c=M[s];if(simSet.has(s))return;simSet.add(s);
+  let v=c.price||c.ref;const now=Date.now();if(!c.open)c.open=v*(1+(Math.random()-.5)*.06);
+  if(c.series.length<2){c.series=[];for(let i=189;i>=0;i--){v*=1+(Math.random()-.5)*.003;c.series.push([now-i*60000,v])}c.price=v}
+  c.hi=Math.max(c.hi||0,...c.series.map(p=>p[1]));c.lo=Math.min(c.lo||Infinity,...c.series.map(p=>p[1]));
+  if(!simT)simT=setInterval(()=>{const a=[...simSet];if(!a.length)return;const s=a[Math.floor(Math.random()*a.length)],c=M[s];const p=c.price*(1+(Math.random()-.495)*.004);
+    setPrice(s,p,0,Math.max(c.hi,p),Math.min(c.lo,p))},Math.max(150,700*12/Math.max(12,simSet.size)));
+}
+function unSim(s){if(!simSet.delete(s))return;const c=M[s];c.series=[];c.ticks=[];c.price=0;c.open=0;c.hi=0;c.lo=0}
 function startSim(){
   if(mode==='sim'||mode==='live')return;setMode('sim');
-  COINS.forEach(([s])=>{const c=M[s];if(!c.price){c.price=c.ref;c.open=c.ref*(1+(Math.random()-.5)*.06);
-    let v=c.ref;const now=Date.now();c.series=[];for(let i=189;i>=0;i--){v*=1+(Math.random()-.5)*.003;c.series.push([now-i*60000,v])}c.price=v;c.hi=Math.max(...c.series.map(p=>p[1]));c.lo=Math.min(...c.series.map(p=>p[1]))}});
-  renderCoins();renderSel();renderWallet();
-  simT=setInterval(()=>{const s=COINS[Math.floor(Math.random()*COINS.length)][0],c=M[s];const p=c.price*(1+(Math.random()-.495)*.004);
-    setPrice(s,p,0,Math.max(c.hi,p),Math.min(c.lo,p))},700);
+  COINS.forEach(([s])=>seedSim(s));renderCoins();renderSel();renderWallet();
 }
-function stopSim(){clearInterval(simT);simT=0}
+function stopSim(){COINS.forEach(([s])=>unSim(s))}
+
+/* stocks: Finnhub (free key) for quotes + live trades */
+const FHK='cryptoRush.fhkey';let fhKey='';try{fhKey=localStorage.getItem(FHK)||''}catch(e){}
+let fws,fhState='off';
+function usOpen(){const f=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date());
+  const g=t=>f.find(x=>x.type===t)?.value;const d=g('weekday'),m=(+g('hour')%24)*60+ +g('minute');return !/Sat|Sun/.test(d)&&m>=570&&m<960}
+function fhStatus(t){$('fhStatus').textContent=t}
+function simStocks(){STOCKS.forEach(([s])=>seedSim(s));renderCoins();renderSel();renderWallet()}
+async function startStocks(){
+  try{fws&&fws.close()}catch(e){}fws=null;
+  if(!fhKey){fhState='off';fhStatus('No key yet, so stock prices are practice prices.');simStocks();return}
+  fhState='load';fhStatus('Loading real stock prices…');let ok=0,bad=0;
+  for(const [s] of STOCKS){
+    try{const r=await fetch(`https://finnhub.io/api/v1/quote?symbol=${s}&token=${encodeURIComponent(fhKey)}`);
+      if(r.status===401||r.status===403){bad=1;break}
+      const q=await r.json();if(q&&q.c>0){unSim(s);setPrice(s,q.c,q.pc,q.h,q.l);ok++}else seedSim(s)}catch(e){seedSim(s)}
+    await new Promise(z=>setTimeout(z,120));
+  }
+  if(bad||!ok){fhState='bad';fhStatus('That key didn’t work. Check it and save again. Using practice prices for now.');simStocks();return}
+  fhState='live';fhStatus(`Real prices for ${ok} stocks. `+(usOpen()?'US market is open, prices update live.':'US market is closed now, so prices sit at the last close until it opens.'));
+  renderCoins();renderSel();renderWallet();
+  try{fws=new WebSocket('wss://ws.finnhub.io?token='+encodeURIComponent(fhKey));
+    fws.onopen=()=>STOCKS.forEach(([s])=>{if(!simSet.has(s))fws.send(JSON.stringify({type:'subscribe',symbol:s}))});
+    fws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.type!=='trade'||!Array.isArray(m.data))return;
+      const last={};m.data.forEach(d=>last[d.s]=d.p);for(const s in last){const c=M[s];if(c&&c.stock&&!simSet.has(s))setPrice(s,+last[s],0,Math.max(c.hi,last[s]),Math.min(c.lo||Infinity,last[s]))}};
+    fws.onclose=()=>{if(fhState==='live')setTimeout(()=>{if(fhState==='live'&&fhKey)startStocks()},15000)};
+  }catch(e){}
+}
 
 /* events */
 function tab(t){if(!['home','markets','live','mine'].includes(t))t='home';st.tab=t;document.body.dataset.tab=t;
@@ -346,6 +401,8 @@ function tab(t){if(!['home','markets','live','mine'].includes(t))t='home';st.tab
 function pick(s){if(!M[s])return;st.sel=s;document.querySelectorAll('.coin').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===s));tab('live')}
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){tab(g.dataset.go);return}
   const c=e.target.closest('.coin,.mv');if(c)pick(c.dataset.s)});
+$('cats').addEventListener('click',e=>{const k=e.target.dataset.cat;if(!k)return;st.cat=k;save();renderCoins()});
+$('fhSave').onclick=()=>{fhKey=$('fhkey').value.trim();try{fhKey?localStorage.setItem(FHK,fhKey):localStorage.removeItem(FHK)}catch(e){}$('fhkey').value='';startStocks();toast(fhKey?'Key saved on this device':'Key removed')};
 $('tf').addEventListener('click',e=>{const m=+e.target.dataset.m;if(!m)return;st.tf=m;save();draw()});
 let dk=0;setInterval(()=>{if(st.tf===1||++dk%10===0)draw()},500);
 $('bBuy').onclick=()=>{st.side='buy';updTrade()};
@@ -358,7 +415,7 @@ $('go').onclick=trade;
 $('bonus').onclick=()=>{if(st.bonus===today())return;st.bonus=today();st.cash+=500;save();renderWallet();toast('+$500 play money added')};
 $('reset').onclick=()=>$('modal').classList.add('on');
 $('mNo').onclick=()=>$('modal').classList.remove('on');
-$('mYes').onclick=()=>{st={cash:START,hold:{},hist:[],bonus:'',sel:st.sel,side:'buy'};save();$('modal').classList.remove('on');renderWallet();renderCoins();toast('Fresh $10,000 wallet')};
+$('mYes').onclick=()=>{st={cash:START,hold:{},hist:[],bonus:'',sel:st.sel,side:'buy',tf:st.tf,tab:st.tab,cat:st.cat};save();$('modal').classList.remove('on');renderWallet();renderCoins();toast('Fresh $10,000 wallet')};
 
 /* full screen: browsers only allow it after a tap, so the first tap anywhere turns it on */
 const D=document,isFs=()=>!!(D.fullscreenElement||D.webkitFullscreenElement),
@@ -373,7 +430,7 @@ $('fs').onclick=()=>{autoFs=false;isFs()?exitFs():goFs()};
 if(!(D.fullscreenEnabled||D.webkitFullscreenEnabled))$('fs').hidden=true;
 
 function start(d){
-  load(d&&d.st);renderCoins();renderSel();renderWallet();tab(st.tab);connect();
+  load(d&&d.st);renderCoins();renderSel();renderWallet();tab(st.tab);connect();startStocks();
 }
 window.claude?.hot?.snapshot?.(()=>({st}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
