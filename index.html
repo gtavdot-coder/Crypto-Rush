@@ -65,7 +65,7 @@ h2{font-size:17px;margin:0 0 10px}
 #bHi{background:var(--up);color:#032b16;font-size:17px;font-weight:800;min-height:52px}#bLo{background:var(--down);color:#2b0309;font-size:17px;font-weight:800;min-height:52px}
 #bHi:disabled,#bLo:disabled{opacity:.45;cursor:default}
 .bet{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;background:var(--bg);border-radius:14px;padding:10px 12px;margin-top:8px;font-size:14px;font-variant-numeric:tabular-nums}
-.bet b{font-size:15px}.bet .tm{font-size:20px;font-weight:800;text-align:end}
+.bet b{font-size:15px}.co{grid-column:1/-1;margin-top:6px;background:var(--acc);color:var(--acc-ink);font-weight:800}.bet .tm{font-size:20px;font-weight:800;text-align:end}
 .cats{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.cats button{flex:none;border-radius:999px;background:var(--bg);font-size:14px;min-height:40px}.cats button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
 .coin{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:start;background:transparent;padding:8px 10px;border-radius:14px;min-height:56px;font-weight:400}
 .coin[aria-pressed=true]{background:var(--panel2)}
@@ -179,7 +179,7 @@ footer{padding:4px 16px 28px;color:var(--dim);font-size:13px;text-align:center}
     <p id="pq" style="margin:0 0 10px"></p>
     <label class="amt"><span>$</span><input id="stake" type="text" inputmode="decimal" value="100" aria-label="Bet amount in dollars"></label>
     <div class="hl"><button id="bHi">▲ Higher</button><button id="bLo">▼ Lower</button></div>
-    <p class="hint" style="margin:8px 0 0">Guess right and you get double your bet back. If the price ends exactly the same, you get your bet back.</p>
+    <p class="hint" style="margin:8px 0 0">Guess right and you get double your bet back. If the price ends exactly the same, you get your bet back. Cash out early any time for what your bet is worth right now.</p>
     <div id="bets"></div>
   </section>
 
@@ -199,7 +199,7 @@ footer{padding:4px 16px 28px;color:var(--dim);font-size:13px;text-align:center}
     <div class="row"><button id="reset">Start over</button></div>
   </section>
 </main>
-<footer>Crypto Rush v1.0 · Just for fun. Play money only: nothing can be bought, paid in or cashed out. <span id="src">Prices from the Coinbase public market feed.</span> Stock prices are Kraken xStocks, tokenized shares that track the real stock price.</footer>
+<footer>Crypto Rush v1.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out. <span id="src">Prices from the Coinbase public market feed.</span> Stock prices are Kraken xStocks, tokenized shares that track the real stock price.</footer>
 
 <nav id="nav" aria-label="Sections">
 <button data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
@@ -456,6 +456,18 @@ const BET_MS=900000,clock=t=>new Date(t).toLocaleTimeString([], {hour:'numeric',
 function stakeAmt(){return parseFloat(($('stake').value||'').replace(/[^0-9.]/g,''))||0}
 function priceAt(c,t){if(Date.now()-t<20000)return c.price;let v=0;for(const q of c.series){if(q[0]<=t)v=q[1];else break}
   return v&&c.series.length&&c.series[c.series.length-1][0]>=t?v:c.price}
+/* cash out early: the bet's worth is its chance of winning right now, from recent price swings, times the 2x payout, minus 5% */
+function vol(c){const now=Date.now(),pts=c.series.filter(q=>q[0]>now-1800000);let sum=0,n=0;
+  for(let i=1;i<pts.length;i++){const dt=(pts[i][0]-pts[i-1][0])/60000;if(dt<=0||!pts[i-1][1])continue;const r=Math.log(pts[i][1]/pts[i-1][1]);sum+=r*r/dt;n++}
+  return n>4?Math.max(1e-5,Math.sqrt(sum/n)):0.0008}
+function ncdf(z){const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),q=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-q:q}
+function cashValue(b){const c=M[b.s];if(!c||!c.price)return b.stake*.95;const left=Math.max(0,b.end-Date.now())/60000,cur=c.price;
+  let pw;if(left<=0.02)pw=cur===b.p0?.5:(b.dir==='hi')===(cur>b.p0)?1:0;
+  else{const z=Math.log(cur/b.p0)/(vol(c)*Math.sqrt(left));pw=b.dir==='hi'?ncdf(z):ncdf(-z)}
+  return Math.max(0,Math.floor(b.stake*2*pw*.95*100)/100)}
+function cashOut(id){const i=st.bets.findIndex(b=>b.id===id);if(i<0)return;const b=st.bets[i],v=cashValue(b),c=M[b.s];
+  st.bets.splice(i,1);st.cash+=v;st.betLog.unshift(Object.assign({},b,{p1:c?.price||b.p0,res:'cashout',pay:v,end:Date.now()}));st.betLog=st.betLog.slice(0,100);
+  save();toast(`Cashed out ${money(v,2)} from your ${b.s} bet`);renderBets();renderBetLog();renderWallet();draw()}
 function placeBet(dir){const c=M[st.sel],a=stakeAmt();if(!c.price||a<=0||a>st.cash+1e-9)return;
   const now=Date.now();st.cash-=a;st.bets.push({id:now,s:c.s,dir,stake:a,p0:c.price,t0:now,end:now+BET_MS});save();
   toast(`Bet ${money(a,2)} that ${c.s} goes ${dir==='hi'?'higher':'lower'} by ${clock(now+BET_MS)}`);renderBets();renderWallet();draw()}
@@ -468,10 +480,13 @@ function settleBets(){const now=Date.now();let ch=0;
 function renderBets(){const c=M[st.sel],a=stakeAmt(),now=Date.now();
   $('pq').innerHTML=c.price?`Will <b>${c.n}</b> be higher or lower than <b>${money(c.price)}</b> at <b>${clock(now+BET_MS)}</b>?`:'Waiting for a price…';
   const ok=c.price>0&&a>0&&a<=st.cash+1e-9;$('bHi').disabled=$('bLo').disabled=!ok;
+  if(betHold)return;
   $('bets').innerHTML=st.bets.length?'<h2 style="margin:16px 0 0">Your open bets</h2>'+st.bets.map(b=>{const m=M[b.s],left=Math.max(0,b.end-now),cur=m?.price||b.p0,
     win=cur===b.p0?null:(b.dir==='hi')===(cur>b.p0),mm=Math.floor(left/60000),ss=String(Math.floor(left%60000/1000)).padStart(2,'0');
-    return `<div class="bet"><b>${b.s} ${b.dir==='hi'?'▲ higher':'▼ lower'} · ${money(b.stake,2)}</b><span class="tm">${mm}:${ss}</span><span>Start ${money(b.p0)} · now ${money(cur)}</span><span class="${win===null?'':win?'up':'down'}" style="text-align:end;font-weight:700">${win===null?'Even':win?'Winning':'Losing'}</span></div>`}).join(''):'';}
-function renderBetLog(){$('betlog').innerHTML=st.betLog.length?`<table><thead><tr><th>Bet</th><th>Start → end</th><th>Result</th></tr></thead><tbody>${st.betLog.slice(0,25).map(b=>`<tr><td>${b.s} ${b.dir==='hi'?'▲':'▼'} ${money(b.stake,2)}<br><span class="meta">${clock(b.end)}</span></td><td>${money(b.p0)}<br>${money(b.p1)}</td><td class="${b.res==='win'?'up':b.res==='lose'?'down':''}">${b.res==='win'?'+'+money(b.pay-b.stake,2):b.res==='lose'?'-'+money(b.stake,2):'Even'}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No bets yet. Try Higher or Lower on the Live tab.</p>'}
+    return `<div class="bet"><b>${b.s} ${b.dir==='hi'?'▲ higher':'▼ lower'} · ${money(b.stake,2)}</b><span class="tm">${mm}:${ss}</span><span>Start ${money(b.p0)} · now ${money(cur)}</span><span class="${win===null?'':win?'up':'down'}" style="text-align:end;font-weight:700">${win===null?'Even':win?'Winning':'Losing'}</span><button class="co" data-co="${b.id}">Cash out ${money(cashValue(b),2)}</button></div>`}).join(''):'';}
+function renderBetLog(){$('betlog').innerHTML=st.betLog.length?`<table><thead><tr><th>Bet</th><th>Start → end</th><th>Result</th></tr></thead><tbody>${st.betLog.slice(0,25).map(b=>`<tr><td>${b.s} ${b.dir==='hi'?'▲':'▼'} ${money(b.stake,2)}<br><span class="meta">${clock(b.end)}</span></td><td>${money(b.p0)}<br>${money(b.p1)}</td><td class="${b.res==='win'||b.res==='cashout'&&b.pay>=b.stake?'up':b.res==='lose'||b.res==='cashout'?'down':''}">${b.res==='win'?'+'+money(b.pay-b.stake,2):b.res==='lose'?'-'+money(b.stake,2):b.res==='cashout'?'Cashed out<br>'+(b.pay>=b.stake?'+':'-')+money(Math.abs(b.pay-b.stake),2):'Even'}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No bets yet. Try Higher or Lower on the Live tab.</p>'}
+let betHold=false;$('bets').addEventListener('pointerdown',()=>betHold=true);for(const ev of['pointerup','pointercancel'])addEventListener(ev,()=>setTimeout(()=>betHold=false,50));
+$('bets').addEventListener('click',e=>{const b=e.target.closest('[data-co]');if(b)cashOut(+b.dataset.co)});
 $('bHi').onclick=()=>placeBet('hi');$('bLo').onclick=()=>placeBet('lo');$('stake').addEventListener('input',renderBets);
 setInterval(()=>{settleBets();if(st.tab==='live')renderBets()},1000);
 let dk=0;setInterval(()=>{if(st.tf===1||++dk%10===0)draw()},500);
