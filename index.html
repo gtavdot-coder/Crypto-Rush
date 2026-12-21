@@ -41,7 +41,20 @@ h2{font-size:18px}
 .ib svg{width:20px;height:20px}
 .ib[hidden]{display:none}
 .view{display:none;padding-top:16px}
-body[data-tab=home] #v-home,body[data-tab=markets] #v-markets,body[data-tab=predict] #v-predict,body[data-tab=mine] #v-mine{display:block}
+body[data-tab=home] #v-home,body[data-tab=markets] #v-markets,body[data-tab=predict] #v-predict,body[data-tab=mine] #v-mine,body[data-tab=ranks] #v-ranks{display:block}
+.noacct .acc-only{display:none!important}.noacct{--nt:4}body.busy #tGo,body.busy #bGo,body.busy [data-co],body.busy [data-flip]{opacity:.5;pointer-events:none}
+.acb{display:flex;align-items:center;gap:6px;padding:0 10px 0 8px;font-size:13px;font-weight:700;max-width:130px}.acb svg{width:22px;height:22px;flex:none}.acb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:430px){body:not(.noacct) .logo span{display:none}}
+.lbr{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;background:transparent;text-align:start;padding:10px 8px;border-radius:14px;min-height:52px;font-weight:400}
+.lbr:hover{background:#ffffff08}.lbr .rk{font-weight:800;color:var(--dim);text-align:center}.lbr.me{background:#ffd23f18;outline:1px solid #ffd23f55}
+.lbr:nth-child(1) .rk{color:#ffd23f}.lbr:nth-child(2) .rk{color:#d9d9e8}.lbr:nth-child(3) .rk{color:#e59a5b}
+.fm{display:grid;gap:10px;margin:4px 0 14px}.fm input{background:#ffffff10;border:1px solid var(--line);border-radius:14px;min-height:48px;padding:0 14px;font-size:16px;outline:0;width:100%}.fm input:focus{border-color:var(--acc)}
+.fm .hint{font-size:13px;min-height:18px}.ck{display:flex;gap:10px;align-items:flex-start;font-size:14px}.ck input{width:20px;height:20px;min-height:0;margin-top:2px;accent-color:var(--acc)}
+#acc>div{width:min(420px,100%);max-height:calc(100dvh - 32px);overflow-y:auto}
+.pst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 16px}.pst div{background:#ffffff0c;border-radius:14px;padding:10px 12px}.pst small{display:block;color:var(--dim);font-size:12px}.pst b{font-size:17px}
+.pav{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:22px;background:var(--acc);color:var(--acc-ink);flex:none}
+.x{position:absolute;top:12px;right:12px;min-width:36px;min-height:36px;border-radius:10px;background:#ffffff10;padding:0}
+
 .card{background:var(--panel);border-radius:22px;padding:16px;margin-bottom:14px}
 .head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 10px}
 .head:first-child{margin-top:4px}
@@ -136,7 +149,7 @@ body[data-tab=home] #v-home,body[data-tab=markets] #v-markets,body[data-tab=pred
 .modal>div{background:var(--panel);border-radius:22px;padding:20px;max-width:380px}
 .modal p{margin:0 0 14px}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:7;background:#1b1338f2;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px calc(6px + var(--sr)) calc(max(20px, env(safe-area-inset-bottom)) + 6px) calc(6px + var(--sl))}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:7;background:#1b1338f2;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(var(--nt,5),minmax(0,1fr));padding:6px calc(6px + var(--sr)) calc(max(20px, env(safe-area-inset-bottom)) + 6px) calc(6px + var(--sl))}
 :fullscreen nav,:fullscreen .dact{padding-bottom:34px}@media(display-mode:fullscreen){nav,.dact{padding-bottom:34px}}
 nav button{background:transparent;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--dim);padding:6px 0;min-height:52px;position:relative}
 nav svg{width:24px;height:24px}
@@ -176,19 +189,20 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
   .sheet.dock .bg,.sheet.dock .grab{display:none}
   .sheet.dock .pan{position:static;border-radius:22px;max-height:calc(100vh - 110px);animation:none;border:1px solid var(--line);padding-bottom:16px}
   .dact.dock{display:none}
-  nav{z-index:10;grid-template-columns:repeat(4,130px);justify-content:center}
+  nav{z-index:10;grid-template-columns:repeat(var(--nt,5),120px);justify-content:center}
   .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media(min-width:700px){.pgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body data-tab="home">
+<body data-tab="home" class="noacct">
 
 <header class="bar"><div class="wrap">
-  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#ffd23f"/><path d="M9 20l5-6 4 3 6-8" stroke="#1a1200" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Crypto Rush</div>
+  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#ffd23f"/><path d="M9 20l5-6 4 3 6-8" stroke="#1a1200" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Crypto Rush</span></div>
   <button class="wal" id="wal" data-go="mine" aria-label="Your wallet"><b class="num" id="wTot">$10,000.00</b><small class="num" id="wPl">+$0.00</small></button>
   <span class="dot" id="dot" title="Price feed"></span>
+  <button class="ib acb acc-only" id="acctBtn" aria-label="Your account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span id="acctName">Sign in</span></button>
   <button class="ib" id="fs" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </div></header>
 
@@ -245,7 +259,16 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="cats" id="actF" role="group" aria-label="Activity type"><button data-f="all" aria-pressed="true">All</button><button data-f="trade" aria-pressed="false">Trades</button><button data-f="bet" aria-pressed="false">Bets</button></div>
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset">Start over</button></div>
-    <footer>Crypto Rush v2.0 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
+    <footer>Crypto Rush v3.0 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+  </section>
+
+  <section class="view" id="v-ranks">
+    <div class="head"><h2>Leaderboard</h2><button class="link" id="lbRefresh">Refresh</button></div>
+    <div class="cats" id="lbF" role="group" aria-label="Leaderboard"><button data-lb="value" aria-pressed="true">Top players</button><button data-lb="week" aria-pressed="false">This week</button><button data-lb="wins" aria-pressed="false">15 min win rate</button></div>
+    <p class="dim" style="font-size:13px;margin:8px 2px" id="lbNote"></p>
+    <div class="card" style="padding:6px" id="lb"></div>
+    <div class="card" id="lbJoin" hidden><b>Get on the board</b><p class="dim" style="margin:6px 0 12px;font-size:14px">Make a free account with a nickname nobody else has. Your wallet follows you between phone and PC.</p><button class="cta" data-acct="1" style="background:var(--acc);color:var(--acc-ink)">Sign in or sign up</button></div>
   </section>
 </main>
 
@@ -300,11 +323,13 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 <button data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
 <button data-go="markets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 7-9"/><circle cx="19" cy="5" r="1.5" fill="currentColor"/></svg>Markets</button>
 <button data-go="predict"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11l5-6 5 6M7 19l5-6 5 6"/></svg>Predict<span class="badge" id="bBadge" hidden></span></button>
+<button data-go="ranks" class="acc-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>Ranks</button>
 <button data-go="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18"/></svg>Portfolio</button>
 </nav>
 
 <div class="toast" id="toast" role="status"></div>
 <div class="modal" id="ask" role="dialog" aria-modal="true"><div><p id="askT"></p><div class="btns"><button id="askYes" style="background:var(--acc);color:var(--acc-ink)">Sell</button><button id="askNo">Cancel</button></div></div></div>
+<div class="modal" id="acc" role="dialog" aria-modal="true"><div style="position:relative" id="accBox"></div></div>
 <div class="modal" id="modal"><div><p>Start over with a fresh $10,000 wallet? Your holdings, bets and history will be cleared.</p><div class="btns"><button id="mYes" style="background:var(--down);color:#2b0309">Start over</button><button id="mNo">Keep playing</button></div></div></div>
 
 <script>
@@ -350,8 +375,8 @@ function load(o){try{const s=o||JSON.parse(localStorage.getItem(KEY)||'null');if
   st.bets=st.bets||[];st.betLog=st.betLog||[];st.hist=st.hist||[];st.hold=st.hold||{};
   for(const k in st.hold)if(!M[k]){st.cash+=st.hold[k].cost||0;delete st.hold[k]}
   if(!M[st.sel])st.sel='BTC';if(!CATS.some(c=>c[0]===st.cat))st.cat='all';if(!TF.some(t=>t[0]===st.tf))st.tf=0;
-  if(st.tab==='live')st.tab='predict';if(!['home','markets','predict','mine'].includes(st.tab))st.tab='home'}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+  if(st.tab==='live')st.tab='predict';if(!['home','markets','predict','mine','ranks'].includes(st.tab))st.tab='home'}
+function save(){if(online())return;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
 
 function worth(){let w=st.cash;for(const s in st.hold)w+=st.hold[s].q*(M[s]?.price||0);for(const b of st.bets)w+=b.stake;return w}
@@ -537,7 +562,7 @@ function openSheet(m,s){if(s&&s!==st.sel){st.sel=s}if(s&&!detailOpen&&matchMedia
 function closeSheet(fromPop){if(!sheetMode)return;const was=$('sheet').classList.contains('dock');sheetMode='';$('sheet').classList.remove('on','dock');$('sheet').setAttribute('aria-hidden','true');if(!fromPop&&!was)popNav()}
 let askFn=null;function ask(t,yes,fn){$('askT').textContent=t;$('askYes').textContent=yes;askFn=fn;$('ask').classList.add('on')}
 function askClose(){$('ask').classList.remove('on');askFn=null}
-function trade(){const c=M[st.sel],a=amount('amt');if(!c.price||a<=0)return;const h=st.hold[c.s]||(st.hold[c.s]={q:0,cost:0});
+function trade(){if(online())return srvTrade();const c=M[st.sel],a=amount('amt');if(!c.price||a<=0)return;const h=st.hold[c.s]||(st.hold[c.s]={q:0,cost:0});
   if(st.side==='buy'){if(a>st.cash+1e-9)return;const q=a/c.price;st.cash-=a;h.q+=q;h.cost+=a;st.hist.unshift({side:'buy',s:c.s,q,p:c.price,usd:a,t:Date.now()});toast(`Bought ${qty(q)} ${c.s}`)}
   else{const have=h.q*c.price;let q=a/c.price;if(a>=have-.005)q=h.q;if(q>h.q||q<=0){if(!h.q)delete st.hold[c.s];return}const usd=q*c.price;h.cost-=h.cost*(q/h.q);h.q-=q;st.cash+=usd;if(h.q<1e-12)delete st.hold[c.s];
     st.hist.unshift({side:'sell',s:c.s,q,p:c.price,usd,t:Date.now()});toast(`Sold ${qty(q)} ${c.s} for ${money(usd,2)}`)}
@@ -579,14 +604,14 @@ function bShares(b){return b.n||b.stake*2}
 function cashValue(b){const c=M[b.s];if(!c||!c.price)return 0;let p=chanceUp(c,b.p0,b.end);if(b.dir!=='hi')p=1-p;
   const bid=Math.max(0,Math.min(99,Math.round(p*100)-1));return Math.floor(bShares(b)*bid)/100}
 function priceAt(c,t){if(Date.now()-t<20000)return c.price;let v=0;for(const q of c.series){if(q[0]<=t)v=q[1];else break}return v&&c.series.length&&c.series[c.series.length-1][0]>=t?v:c.price}
-function placeBet(){const c=M[st.sel],a=amount('stake'),now=Date.now();if(!c.price||a<=0||a>st.cash+1e-9)return;
+function placeBet(){if(online())return srvBet();const c=M[st.sel],a=amount('stake'),now=Date.now();if(!c.price||a<=0||a>st.cash+1e-9)return;
   if(rEnd(now)-now<10000){toast('This round is closing. Try again in a few seconds.');return}
   const k=cents(c),cc=st.dir==='hi'?k.up:k.dn,n=a/(cc/100);
   st.cash-=a;st.bets.push({id:now,s:c.s,dir:st.dir,stake:a,p0:target(c),px:c.price,t0:now,end:rEnd(now),cents:cc,n});save();
   toast(`Bought ${n.toFixed(1)} ${st.dir==='hi'?'Up':'Down'} shares of ${c.s} at ${cc}¢`);if(!dockMode())closeSheet();renderAll(true);draw()}
-function cashOut(id){const i=st.bets.findIndex(b=>b.id===id);if(i<0)return;const b=st.bets[i],v=cashValue(b);st.bets.splice(i,1);st.cash+=v;
+function cashOut(id){if(online())return srvCashOut(id);const i=st.bets.findIndex(b=>b.id===id);if(i<0)return;const b=st.bets[i],v=cashValue(b);st.bets.splice(i,1);st.cash+=v;
   st.betLog.unshift(Object.assign({},b,{p1:M[b.s]?.price||b.p0,res:'cashout',pay:v,end:Date.now()}));st.betLog=st.betLog.slice(0,100);save();toast(`Sold for ${money(v,2)} · ${b.s} ${b.dir==='hi'?'Up':'Down'}`);renderAll(true);draw()}
-function settleBets(){const now=Date.now();let ch=0;
+function settleBets(){if(online())return srvSettle();const now=Date.now();let ch=0;
   st.bets=st.bets.filter(b=>{const c=M[b.s];if(!c){st.cash+=b.stake;ch=1;return false}if(now<b.end||!c.price)return true;
     const p1=priceAt(c,b.end),res=p1===b.p0?'push':(b.dir==='hi')===(p1>b.p0)?'win':'lose',pay=res==='win'?bShares(b):res==='push'?b.stake:0;
     st.cash+=pay;st.betLog.unshift(Object.assign({},b,{p1,res,pay}));ch=1;
@@ -598,8 +623,8 @@ function pushNav(){try{history.pushState({cr:++navDepth},'')}catch(e){}}
 let ignorePop=0;
 function popNav(){if(navDepth>0){navDepth--;ignorePop++;try{history.back()}catch(e){ignorePop--}}}
 addEventListener('popstate',()=>{if(ignorePop>0){ignorePop--;return}if(sheetMode&&!$('sheet').classList.contains('dock'))closeSheet(true);else if(detailOpen)closeDetail(true);navDepth=Math.max(0,navDepth-1)});
-function tab(t){if(!['home','markets','predict','mine'].includes(t))t='home';if(sheetMode)closeSheet(true);if(detailOpen)closeDetail();st.tab=t;document.body.dataset.tab=t;
-  document.querySelectorAll('#nav button').forEach(b=>b.dataset.go===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));save();scrollTo(0,0);renderAll(true)}
+function tab(t){if(!['home','markets','predict','mine'].concat(SB_ON?['ranks']:[]).includes(t))t='home';if(sheetMode)closeSheet(true);if(detailOpen)closeDetail();st.tab=t;document.body.dataset.tab=t;
+  document.querySelectorAll('#nav button').forEach(b=>b.dataset.go===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));save();scrollTo(0,0);renderAll(true);if(t==='ranks')rRanks()}
 function openDetail(s,round){if(!M[s])return;if(sheetMode)closeSheet();st.sel=s;if(round)st.tf=0;save();detailOpen=true;rTF();$('detail').classList.add('on');$('detail').setAttribute('aria-hidden','false');$('detail').scrollTop=0;$('dact').hidden=false;pushNav();$('dact').classList.toggle('dock',matchMedia('(min-width:1000px)').matches);rDetail();requestAnimationFrame(draw);if(dockMode())openSheet(st.lastMode||'bet')}
 function closeDetail(fromPop){if(!detailOpen)return;if(sheetMode)closeSheet(true);detailOpen=false;$('detail').classList.remove('on');$('detail').setAttribute('aria-hidden','true');$('dact').hidden=true;if(!fromPop)popNav();renderAll(true)}
 
@@ -626,10 +651,101 @@ $('tq').addEventListener('click',e=>{const q=+e.target.dataset.q;if(!q)return;co
 $('bq').addEventListener('click',e=>{const v=e.target.closest('button')?.dataset.v;if(!v)return;$('stake').value=v;rSheet()});
 $('tGo').onclick=()=>{if(st.side!=='sell')return trade();const c=M[st.sel],h=st.hold[c.s],a=amount('amt');if(!c.price||a<=0||!h||!h.q)return trade();const all=a>=h.q*c.price-.005;ask(`Sell ${all?'all your':money(a,2)+' of'} ${c.n}${all?' (about '+money(h.q*c.price,2)+')':''}?`,'Sell',trade)};
 $('askYes').onclick=()=>{const f=askFn;askClose();f&&f()};$('askNo').onclick=askClose;$('ask').onclick=e=>{if(e.target.id==='ask')askClose()};$('bGo').onclick=placeBet;
-$('bonus').onclick=()=>{if(st.bonus===today())return;st.bonus=today();st.cash+=500;save();renderAll(true);toast('+$500 play money added')};
+$('bonus').onclick=()=>{if(online())return srvBonus();if(st.bonus===today())return;st.bonus=today();st.cash+=500;save();renderAll(true);toast('+$500 play money added')};
 $('reset').onclick=()=>$('modal').classList.add('on');
 $('mNo').onclick=()=>$('modal').classList.remove('on');
-$('mYes').onclick=()=>{st={cash:START,hold:{},hist:[],bonus:'',sel:st.sel,side:'buy',tf:st.tf,tab:st.tab,cat:st.cat,bets:[],betLog:[],dir:'hi',af:'all'};save();$('modal').classList.remove('on');renderAll(true);toast('Fresh $10,000 wallet')};
+$('mYes').onclick=()=>{if(online()){$('modal').classList.remove('on');return srvReset()}st={cash:START,hold:{},hist:[],bonus:'',sel:st.sel,side:'buy',tf:st.tf,tab:st.tab,cat:st.cat,bets:[],betLog:[],dir:'hi',af:'all'};save();$('modal').classList.remove('on');renderAll(true);toast('Fresh $10,000 wallet')};
+
+/* ===== V3.0 accounts: Supabase. Leave SUPA_URL empty to play as a guest only. ===== */
+const SUPA_URL='https://zennddnmvnkjpkjsovmj.supabase.co',SUPA_KEY='sb_publishable_bMXdvZama6vx4wmM2vyd_A_RP8y0yxg';
+const SB_ON=!!(SUPA_URL&&SUPA_KEY);
+let sb=null,me=null,busy=false,settling=0,lbBoard='value',accView='';
+const online=()=>!!(sb&&me&&me.nickname);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+function loadSB(){return new Promise((ok,no)=>{if(window.supabase)return ok();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+async function initAcct(){if(!SB_ON)return;
+  try{await loadSB();sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:true,autoRefreshToken:true}})}catch(e){return}
+  document.body.classList.remove('noacct');rAcctBtn();
+  sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_OUT'){me=null;goGuest()}else if(ses&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'))setTimeout(refreshMe,0)});
+  if(st.tab==='ranks')rRanks()}
+async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args||{});if(error)throw new Error(error.message||'Something went wrong');return data}
+async function refreshMe(){try{const d=await rpc('my_state');if(!d){me=null;rAcctBtn();return}
+    if(!d.nickname){me={nickname:null};rAcctBtn();openAcct('nick');return}
+    const first=!me||!me.nickname;me=d;applyState(d);rAcctBtn();if(accView==='out'||accView==='up'||accView==='nick')closeAcct();if(first)toast('Signed in as '+d.nickname);srvSettle()}
+  catch(e){toast(e.message)}}
+const num=v=>v==null?0:+v;
+function applyState(d){st.cash=num(d.cash);st.hold={};for(const k in d.hold||{})if(M[k])st.hold[k]={q:num(d.hold[k].q),cost:num(d.hold[k].cost)};
+  st.bets=(d.bets||[]).filter(b=>M[b.sym]).map(b=>({id:b.id,s:b.sym,dir:b.dir,stake:num(b.stake),p0:num(b.target),px:num(b.entry)||num(b.target),t0:Date.parse(b.placed_at),end:Date.parse(b.round_end),cents:b.cents,n:num(b.shares)}));
+  st.betLog=(d.log||[]).map(b=>({id:b.id,s:b.sym,dir:b.dir,stake:num(b.stake),p0:num(b.target),p1:num(b.end_price)||num(b.target),res:b.status,pay:num(b.pay),end:Date.parse(b.closed_at||b.round_end),cents:b.cents,n:num(b.shares)}));
+  st.hist=(d.hist||[]).map(h=>({side:h.side,s:h.sym,q:num(h.q),p:num(h.price),usd:num(h.usd),t:Date.parse(h.at)}));
+  st.bonus=d.bonus_ready?'':today();dirty=true;renderAll(true);if(detailOpen)draw();if(sheetMode)rSheet()}
+async function sync(){if(!online())return;try{applyState(await rpc('my_state'))}catch(e){}}
+async function act(fn,args,done){if(busy)return;busy=true;document.body.classList.add('busy');
+  try{const r=await rpc(fn,args);await sync();done&&done(r)}catch(e){toast(e.message)}finally{busy=false;document.body.classList.remove('busy')}}
+function srvTrade(){const c=M[st.sel],a=amount('amt');if(a<=0)return;
+  if(st.side==='buy'){if(a>st.cash+1e-9)return toast('Not enough cash');act('buy',{s:c.s,usd:a},r=>{toast(`Bought ${qty(+r.q)} ${c.s} at ${money(+r.price)}`);closeSheet()})}
+  else act('sell',{s:c.s,usd:a},r=>{toast(`Sold ${qty(+r.q)} ${c.s} for ${money(+r.usd,2)}`);closeSheet()})}
+function srvBet(){const c=M[st.sel],a=amount('stake');if(a<=0)return;if(a>st.cash+1e-9)return toast('Not enough cash');const d=st.dir;
+  act('place_bet',{s:c.s,dir:d,stake:a},r=>{toast(`Bought ${(+r.shares).toFixed(1)} ${d==='hi'?'Up':'Down'} shares of ${c.s} at ${r.cents}¢`);if(!dockMode())closeSheet();draw()})}
+function srvCashOut(id){const b=st.bets.find(x=>x.id===id);act('cash_out',{bet_id:id},r=>{toast(`Sold for ${money(+r.pay,2)}`+(b?` · ${b.s} ${b.dir==='hi'?'Up':'Down'}`:''));draw()})}
+function srvSettle(){const now=Date.now();if(busy||now<settling||!st.bets.some(b=>now>b.end+25000))return;settling=now+20000;
+  rpc('settle_my_bets').then(r=>{(r||[]).forEach(x=>{const pay=+x.pay;toast(x.res==='win'?`${x.sym} ${x.dir==='hi'?'Up':'Down'} won! +${money(pay,2)}`:x.res==='push'?`${x.sym} ended exactly even, money returned`:`${x.sym} ${x.dir==='hi'?'Up':'Down'} lost ${money(+x.stake,2)}`)});if(r&&r.length)sync()}).catch(()=>{})}
+function srvBonus(){if(st.bonus===today())return;act('claim_bonus',{},()=>toast('+$500 play money added'))}
+function srvReset(){act('start_over',{},()=>toast('Fresh $10,000 wallet'))}
+function goGuest(){st.cash=START;st.hold={};st.bets=[];st.betLog=[];st.hist=[];st.bonus='';load();rAcctBtn();renderAll(true)}
+function rAcctBtn(){$('acctName').textContent=me&&me.nickname?me.nickname:'Sign in';
+  const mc=$('meCard');if(mc)mc.innerHTML=online()?`<span class="pav">${esc(me.nickname[0].toUpperCase())}</span><span style="flex:1"><b>${esc(me.nickname)}</b><br><span class="dim" style="font-size:13px">Saved to your account</span></span><button data-prof="${esc(me.nickname)}">Profile</button>`:`<span style="flex:1"><b>Playing as guest</b><br><span class="dim" style="font-size:13px">This wallet lives on this device only</span></span><button data-acct="1" style="background:var(--acc);color:var(--acc-ink)">Sign in</button>`}
+
+/* account sheet */
+function openAcct(v){accView=v||(online()?'me':'out');$('acc').classList.add('on');rAcc()}
+function closeAcct(){$('acc').classList.remove('on');accView=''}
+const X='<button class="x" data-accx="1" aria-label="Close">✕</button>';
+function guestHas(){let g={};try{g=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}const bets=(g.bets||[]).reduce((a,b)=>a+(b.stake||0),0);return g&&typeof g.cash==='number'&&(Math.abs(g.cash+bets-START)>.01||Object.keys(g.hold||{}).length)?g:null}
+function rAcc(){const B=$('accBox');
+  if(accView==='out'||accView==='up'){const up=accView==='up';B.innerHTML=`${X}<h2 style="margin-bottom:4px">${up?'Create your account':'Sign in'}</h2><p class="dim" style="font-size:14px;margin:0 0 12px">Free. Play money only. Your wallet follows you to any phone or PC.</p>
+    <form class="fm" id="authF"><input id="aEm" type="email" autocomplete="email" placeholder="Email" required><input id="aPw" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="Password (6+ characters)" minlength="6" required><div class="hint down" id="aErr"></div>
+    <button class="cta" style="background:var(--acc);color:var(--acc-ink)">${up?'Create account':'Sign in'}</button></form>
+    <button class="link" data-accv="${up?'out':'up'}">${up?'Have an account? Sign in':'New here? Create an account'}</button>`;
+    $('authF').onsubmit=async e=>{e.preventDefault();const em=$('aEm').value.trim(),pw=$('aPw').value;$('aErr').textContent='';
+      try{const {data,error}=up?await sb.auth.signUp({email:em,password:pw}):await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error;
+        if(up&&!data.session){$('aErr').className='hint up';$('aErr').textContent='Check your email to confirm, then sign in.'}}catch(x){$('aErr').className='hint down';$('aErr').textContent=x.message||'Could not sign in'}};return}
+  if(accView==='nick'){const g=guestHas();B.innerHTML=`<h2 style="margin-bottom:4px">Pick your nickname</h2><p class="dim" style="font-size:14px;margin:0 0 12px">This is your name on the leaderboards. Nobody else can have it.</p>
+    <form class="fm" id="nickF"><input id="nk" maxlength="16" autocomplete="nickname" autocapitalize="off" spellcheck="false" placeholder="3 to 16 letters, numbers or _" required><div class="hint dim" id="nkH"></div>
+    ${g?`<label class="ck"><input type="checkbox" id="nkImp" checked><span>Bring my guest wallet over (${money(g.cash+(g.bets||[]).reduce((a,b)=>a+b.stake,0),2)} cash plus holdings, up to $100,000 total)</span></label>`:''}
+    <button class="cta" style="background:var(--acc);color:var(--acc-ink)">Save nickname</button></form><button class="link" id="nkOut">Sign out</button>`;
+    let tm;$('nk').oninput=()=>{clearTimeout(tm);const v=$('nk').value.trim(),h=$('nkH');if(!/^[A-Za-z0-9_]{3,16}$/.test(v)){h.className='hint dim';h.textContent='Use 3 to 16 letters, numbers or _';return}
+      h.textContent='Checking…';tm=setTimeout(async()=>{try{const f=await rpc('nickname_free',{nick:v});if($('nk').value.trim()!==v)return;h.className='hint '+(f?'up':'down');h.textContent=f?v+' is free':v+' is taken'}catch(e){h.textContent=''}},350)};
+    $('nkOut').onclick=()=>sb.auth.signOut();
+    $('nickF').onsubmit=async e=>{e.preventDefault();const v=$('nk').value.trim();try{await rpc('claim_nickname',{nick:v});
+      if(g&&$('nkImp')?.checked){const cash=g.cash+(g.bets||[]).reduce((a,b)=>a+b.stake,0);try{await rpc('import_wallet',{cash,hold:g.hold||{}});toast('Guest wallet brought over')}catch(x){toast(x.message)}}
+      me=null;await refreshMe();closeAcct()}catch(x){$('nkH').className='hint down';$('nkH').textContent=x.message}};return}
+  if(accView==='me'||accView==='view')return showProfile(accView==='me'?me.nickname:accView.prof)}
+async function showProfile(nick){const B=$('accBox');accView=nick===me?.nickname?'me':{prof:nick};B.innerHTML=X+'<p class="dim">Loading…</p>';$('acc').classList.add('on');
+  try{const p=await rpc('profile',{nick});const tot=p.won+p.lost,wr=tot?Math.round(p.won/tot*100)+'%':'—',mine=me&&me.nickname&&p.nickname.toLowerCase()===me.nickname.toLowerCase();
+    B.innerHTML=`${X}<div style="display:flex;gap:12px;align-items:center;margin-bottom:4px"><span class="pav">${esc(p.nickname[0].toUpperCase())}</span><span><h2>${esc(p.nickname)}</h2><span class="dim" style="font-size:13px">#${p.rank} of ${p.players} · ${RANKS[rankOf(+p.value)][1]} · since ${new Date(p.since).toLocaleDateString([], {month:'short',year:'numeric'})}</span></span></div>
+    <div class="pst num"><div><small>Total value</small><b>${money(+p.value,2)}</b></div><div><small>All-time gain</small><b class="${p.gain>=0?'up':'down'}">${sgn(+p.gain)}</b></div>
+    <div><small>15 min record</small><b>${p.won}W · ${p.lost}L</b></div><div><small>Win rate</small><b>${wr}</b></div>
+    <div><small>Sold early</small><b>${p.sold}</b></div><div><small>Best result</small><b class="${p.best>0?'up':p.best<0?'down':''}">${sgn(+p.best)}</b></div>
+    <div><small>Trades made</small><b>${p.trades}</b></div><div><small>Favorite market</small><b>${esc(p.fav||'—')}</b></div></div>
+    ${mine?'<div class="btns"><button id="pOut">Sign out</button></div>':''}`;
+    if(mine)$('pOut').onclick=async()=>{await sb.auth.signOut();closeAcct();toast('Signed out. Playing as guest.')}}
+  catch(e){B.innerHTML=X+`<p>${esc(e.message)}</p>`}}
+
+/* leaderboard */
+async function rRanks(){if(!SB_ON)return;document.querySelectorAll('#lbF button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lb===lbBoard));
+  $('lbJoin').hidden=online();$('lbNote').textContent=lbBoard==='value'?'Cash plus holdings and open bets.':lbBoard==='week'?'Profit from 15 min markets closed in the last 7 days.':'Players with 5 or more finished 15 min markets.';
+  if(!sb){$('lb').innerHTML='<p class="dim" style="padding:10px">Loading…</p>';return}
+  try{const rows=await rpc('leaderboard',{board:lbBoard,lim:50});const mn=me?.nickname?.toLowerCase();
+    $('lb').innerHTML=rows.length?rows.map(r=>`<button class="lbr${r.nickname.toLowerCase()===mn?' me':''}" data-prof="${esc(r.nickname)}"><span class="rk num">${r.rank}</span><b style="overflow:hidden;text-overflow:ellipsis">${esc(r.nickname)}</b><span class="num ${lbBoard==='week'?(r.score>=0?'up':'down'):''}">${lbBoard==='value'?money(+r.score,2):lbBoard==='week'?sgn(+r.score):r.score+'% · '+r.n}</span></button>`).join(''):'<p class="dim" style="padding:10px">Nobody here yet. Be the first!</p>'}
+  catch(e){$('lb').innerHTML=`<p class="dim" style="padding:10px">${esc(e.message)}</p>`}}
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.closest('[data-accx]')||t.id==='acc'){if(accView!=='nick')closeAcct();return}
+  const v=t.closest('[data-accv]');if(v){accView=v.dataset.accv;rAcc();return}
+  const a=t.closest('[data-acct]');if(a){openAcct();return}
+  const pr=t.closest('[data-prof]');if(pr){showProfile(pr.dataset.prof);return}
+  const lb=t.closest('[data-lb]');if(lb){lbBoard=lb.dataset.lb;rRanks();return}});
+$('acctBtn').onclick=()=>openAcct();$('lbRefresh').onclick=()=>rRanks();
+setInterval(()=>{if(online()&&!busy&&!touching&&document.visibilityState==='visible')sync()},60000);
 
 const D=document,isFs=()=>!!(D.fullscreenElement||D.webkitFullscreenElement),installed=()=>matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches||navigator.standalone;
 function goFs(){const e=D.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f||isFs())return;try{const p=f.call(e,{navigationUI:'hide'});p&&p.catch&&p.catch(()=>{})}catch(x){}}
@@ -639,7 +755,7 @@ addEventListener('pointerup',e=>{if(!autoFs)return;autoFs=false;if(!installed()&
 $('fs').onclick=()=>{autoFs=false;isFs()?exitFs():goFs()};
 if(!(D.fullscreenEnabled||D.webkitFullscreenEnabled))$('fs').hidden=true;
 
-function start(d){load(d&&d.st);setMode('wait');tab(st.tab);connect();startStocks()}
+function start(d){load(d&&d.st);setMode('wait');tab(st.tab);connect();startStocks();initAcct()}
 window.claude?.hot?.snapshot?.(()=>({st}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

@@ -1,0 +1,514 @@
+-- Crypto Rush V3.0 database setup
+-- Paste this whole file into Supabase > SQL Editor > New query, then press Run.
+-- Safe to run again: it replaces functions and keeps player data.
+-- Play money only. Nothing here touches real money.
+
+create extension if not exists http with schema extensions;
+create extension if not exists citext with schema extensions;
+
+-- Markets the server knows how to price
+create table if not exists public.markets (
+  sym  text primary key,
+  kind text not null check (kind in ('crypto','stock'))
+);
+insert into public.markets(sym, kind) values
+ ('BTC','crypto'),('ETH','crypto'),('SOL','crypto'),('XRP','crypto'),('DOGE','crypto'),('ADA','crypto'),
+ ('AVAX','crypto'),('LINK','crypto'),('LTC','crypto'),('DOT','crypto'),('SHIB','crypto'),('SUI','crypto'),
+ ('XOM','stock'),('CVX','stock'),('GLD','stock'),('NVDA','stock'),('AMD','stock'),('MSFT','stock'),('GME','stock'),
+ ('INTC','stock'),('AAPL','stock'),('TSLA','stock'),('AMZN','stock'),('GOOGL','stock'),('META','stock'),('NFLX','stock'),
+ ('KO','stock'),('MCD','stock'),('PEP','stock'),('JPM','stock'),('ORCL','stock'),('LLY','stock'),('PLTR','stock'),
+ ('COIN','stock'),('MSTR','stock'),('HOOD','stock'),('SPY','stock'),('QQQ','stock')
+on conflict (sym) do nothing;
+
+-- Players. Nicknames are unique, ignoring capital letters.
+create table if not exists public.profiles (
+  id         uuid primary key references auth.users on delete cascade,
+  nickname   extensions.citext not null unique
+             check (nickname::text ~ '^[A-Za-z0-9_]{3,16}$'),
+  cash       numeric not null default 10000 check (cash >= 0),
+  bonus_day  date,
+  imported   boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.holdings (
+  user_id uuid not null references public.profiles on delete cascade,
+  sym     text not null references public.markets,
+  q       numeric not null check (q >= 0),
+  cost    numeric not null default 0,
+  primary key (user_id, sym)
+);
+
+create table if not exists public.trades (
+  id      bigserial primary key,
+  user_id uuid not null references public.profiles on delete cascade,
+  sym     text not null references public.markets,
+  side    text not null check (side in ('buy','sell')),
+  q       numeric not null,
+  price   numeric not null,
+  usd     numeric not null,
+  at      timestamptz not null default now()
+);
+create index if not exists trades_user on public.trades(user_id, at desc);
+
+-- 15 minute Up/Down markets
+create table if not exists public.bets (
+  id          bigserial primary key,
+  user_id     uuid not null references public.profiles on delete cascade,
+  sym         text not null references public.markets,
+  dir         text not null check (dir in ('hi','lo')),
+  stake       numeric not null check (stake > 0),
+  cents       int not null,
+  shares      numeric not null,
+  target      numeric not null,
+  entry       numeric,
+  round_end   timestamptz not null,
+  status      text not null default 'open' check (status in ('open','win','lose','push','cashout')),
+  pay         numeric,
+  end_price   numeric,
+  placed_at   timestamptz not null default now(),
+  closed_at   timestamptz
+);
+alter table public.bets add column if not exists entry numeric;
+create index if not exists bets_user on public.bets(user_id, status, round_end);
+
+-- Price caches filled by the server (never by players)
+create table if not exists public.price_cache (sym text primary key, price numeric not null, at timestamptz not null);
+create table if not exists public.bars_cache  (sym text primary key, data jsonb not null, at timestamptz not null);
+create table if not exists public.bars15 (
+  sym text not null, t timestamptz not null, o numeric not null, c numeric not null, final boolean not null,
+  primary key (sym, t)
+);
+
+-- Row level security: players can read their own rows. All writes go through the functions below.
+alter table public.markets     enable row level security;
+alter table public.profiles    enable row level security;
+alter table public.holdings    enable row level security;
+alter table public.trades      enable row level security;
+alter table public.bets        enable row level security;
+alter table public.price_cache enable row level security;
+alter table public.bars_cache  enable row level security;
+alter table public.bars15      enable row level security;
+
+drop policy if exists "read markets" on public.markets;
+create policy "read markets" on public.markets for select using (true);
+drop policy if exists "read own profile" on public.profiles;
+create policy "read own profile" on public.profiles for select using (auth.uid() = id);
+drop policy if exists "read own holdings" on public.holdings;
+create policy "read own holdings" on public.holdings for select using (auth.uid() = user_id);
+drop policy if exists "read own trades" on public.trades;
+create policy "read own trades" on public.trades for select using (auth.uid() = user_id);
+drop policy if exists "read own bets" on public.bets;
+create policy "read own bets" on public.bets for select using (auth.uid() = user_id);
+
+------------------------------------------------------------------
+-- Price helpers (server side, so nobody can fake a price)
+------------------------------------------------------------------
+create or replace function public._get(url text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare r extensions.http_response;
+begin
+  perform extensions.http_set_curlopt('CURLOPT_TIMEOUT_MS', '6000');
+  select * into r from extensions.http((
+    'GET', url, array[extensions.http_header('User-Agent','CryptoRush/3.0')], null, null
+  )::extensions.http_request);
+  if r.status <> 200 then raise exception 'Price service is busy (%). Try again.', r.status; end if;
+  return r.content::jsonb;
+end $$;
+
+create or replace function public._kind(s text) returns text
+language sql stable security definer set search_path = public, extensions as $$
+  select kind from public.markets where sym = s $$;
+
+create or replace function public._kraken_rows(j jsonb) returns jsonb
+language sql immutable as $$
+  select value from jsonb_each(coalesce(j->'result','{}'::jsonb)) where key <> 'last' limit 1 $$;
+
+-- Live price, cached 5 seconds
+create or replace function public._price(s text) returns numeric
+language plpgsql security definer set search_path = public, extensions as $$
+declare p numeric; k text := public._kind(s); j jsonb;
+begin
+  if k is null then raise exception 'Unknown market %', s; end if;
+  select price into p from public.price_cache where sym = s and at > now() - interval '5 seconds';
+  if p is not null then return p; end if;
+  if k = 'crypto' then
+    j := public._get('https://api.exchange.coinbase.com/products/' || s || '-USD/ticker');
+    p := (j->>'price')::numeric;
+  else
+    j := public._get('https://api.kraken.com/0/public/Ticker?asset_class=tokenized_asset&pair=' || s || 'xUSD');
+    p := (public._kraken_rows(j)->'c'->>0)::numeric;
+  end if;
+  if p is null or p <= 0 then raise exception 'No live price for % right now', s; end if;
+  insert into public.price_cache values (s, p, now())
+    on conflict (sym) do update set price = excluded.price, at = excluded.at;
+  return p;
+end $$;
+
+-- Last hour of 1 minute bars as [[epoch, open, close], ...] oldest first, cached 20 seconds
+create or replace function public._bars(s text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare d jsonb; j jsonb; k text := public._kind(s);
+begin
+  select data into d from public.bars_cache where sym = s and at > now() - interval '20 seconds';
+  if d is not null then return d; end if;
+  if k = 'crypto' then
+    j := public._get('https://api.exchange.coinbase.com/products/' || s || '-USD/candles?granularity=60');
+    select coalesce(jsonb_agg(jsonb_build_array((e->>0)::bigint, (e->>3)::numeric, (e->>4)::numeric) order by (e->>0)::bigint), '[]')
+      into d from jsonb_array_elements(j) e where (e->>0)::bigint > extract(epoch from now()) - 3600;
+  else
+    j := public._get('https://api.kraken.com/0/public/OHLC?asset_class=tokenized_asset&interval=1&pair=' || s || 'xUSD');
+    select coalesce(jsonb_agg(jsonb_build_array((e->>0)::bigint, (e->>1)::numeric, (e->>4)::numeric) order by (e->>0)::bigint), '[]')
+      into d from jsonb_array_elements(public._kraken_rows(j)) e where (e->>0)::bigint > extract(epoch from now()) - 3600;
+  end if;
+  insert into public.bars_cache values (s, d, now())
+    on conflict (sym) do update set data = excluded.data, at = excluded.at;
+  return d;
+end $$;
+
+-- One 15 minute bar starting at t (rounds line up with these bars)
+create or replace function public._bar15(s text, t timestamptz, out o numeric, out c numeric, out fin boolean)
+language plpgsql security definer set search_path = public, extensions as $$
+declare j jsonb; e jsonb; k text := public._kind(s); ep bigint := extract(epoch from t)::bigint;
+begin
+  select b.o, b.c, b.final into o, c, fin from public.bars15 b where b.sym = s and b.t = _bar15.t;
+  if fin then return; end if;
+  if k = 'crypto' then
+    j := public._get('https://api.exchange.coinbase.com/products/' || s || '-USD/candles?granularity=900&start='
+         || to_char(t at time zone 'utc','YYYY-MM-DD"T"HH24:MI:SS"Z"') || '&end='
+         || to_char((t + interval '15 minutes') at time zone 'utc','YYYY-MM-DD"T"HH24:MI:SS"Z"'));
+    select x into e from jsonb_array_elements(j) x where (x->>0)::bigint = ep;
+    if e is not null then o := (e->>3)::numeric; c := (e->>4)::numeric; end if;
+  else
+    j := public._get('https://api.kraken.com/0/public/OHLC?asset_class=tokenized_asset&interval=15&pair=' || s || 'xUSD&since=' || (ep - 1));
+    select x into e from jsonb_array_elements(public._kraken_rows(j)) x where (x->>0)::bigint = ep;
+    if e is not null then o := (e->>1)::numeric; c := (e->>4)::numeric; end if;
+  end if;
+  if o is null then fin := false; return; end if;
+  fin := now() >= t + interval '16 minutes';
+  insert into public.bars15 values (s, t, o, c, fin)
+    on conflict on constraint bars15_pkey do update set o = excluded.o, c = excluded.c, final = excluded.final;
+end $$;
+
+create or replace function public._round_start(ts timestamptz) returns timestamptz
+language sql immutable as $$ select to_timestamp(floor(extract(epoch from ts) / 900) * 900) $$;
+
+-- Price to beat: the price when the round opened
+create or replace function public._target(s text, rs timestamptz) returns numeric
+language plpgsql security definer set search_path = public, extensions as $$
+declare b record;
+begin
+  select * into b from public._bar15(s, rs);
+  if b.o is not null then return b.o; end if;
+  if now() - rs < interval '3 minutes' then return public._price(s); end if;
+  raise exception 'No opening price for this % round yet', s;
+end $$;
+
+-- Typical size of a 1 minute move over the last 30 minutes
+create or replace function public._vol(s text) returns numeric
+language plpgsql security definer set search_path = public, extensions as $$
+declare d jsonb := public._bars(s); n int := 0; acc float8 := 0; prev float8; cur float8; e jsonb;
+begin
+  for e in select x from jsonb_array_elements(d) x where (x->>0)::bigint > extract(epoch from now()) - 1800 loop
+    cur := (e->>2)::float8;
+    if prev is not null and prev > 0 and cur > 0 then acc := acc + ln(cur / prev) ^ 2; n := n + 1; end if;
+    prev := cur;
+  end loop;
+  if n > 4 then return greatest(1e-5, sqrt(acc / n)); end if;
+  return 0.0008;
+end $$;
+
+create or replace function public._ncdf(z float8) returns float8
+language plpgsql immutable as $$
+declare t float8 := 1 / (1 + 0.2316419 * abs(z)); d float8 := 0.3989423 * exp(-z * z / 2); q float8;
+begin
+  q := d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  return case when z > 0 then 1 - q else q end;
+end $$;
+
+-- Chance the price finishes above the target
+create or replace function public._chance_up(s text, tgt numeric, round_end timestamptz, cur numeric) returns float8
+language plpgsql security definer set search_path = public, extensions as $$
+declare mins float8 := extract(epoch from round_end - now()) / 60;
+begin
+  if mins <= 0 then return case when cur > tgt then 1 when cur < tgt then 0 else 0.5 end; end if;
+  return public._ncdf(ln(cur::float8 / tgt::float8) / (public._vol(s) * sqrt(mins)));
+end $$;
+
+create or replace function public._me() returns uuid
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare u uuid := auth.uid();
+begin
+  if u is null then raise exception 'Please sign in first'; end if;
+  if not exists (select 1 from public.profiles where id = u) then raise exception 'Pick a nickname first'; end if;
+  return u;
+end $$;
+
+------------------------------------------------------------------
+-- Player actions
+------------------------------------------------------------------
+create or replace function public.nickname_free(nick text) returns boolean
+language sql stable security definer set search_path = public, extensions as $$
+  select nick ~ '^[A-Za-z0-9_]{3,16}$' and not exists (select 1 from public.profiles where nickname = nick::extensions.citext) $$;
+
+create or replace function public.claim_nickname(nick text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := auth.uid();
+begin
+  if u is null then raise exception 'Please sign in first'; end if;
+  if exists (select 1 from public.profiles where id = u) then raise exception 'You already have a nickname'; end if;
+  if nick !~ '^[A-Za-z0-9_]{3,16}$' then raise exception 'Use 3 to 16 letters, numbers or _'; end if;
+  begin
+    insert into public.profiles(id, nickname) values (u, nick);
+  exception when unique_violation then
+    raise exception 'That nickname is taken';
+  end;
+  return public.my_state();
+end $$;
+
+-- Bring a guest wallet over once. Capped at $100,000 so edited wallets can't top the board.
+create or replace function public.import_wallet(cash numeric, hold jsonb) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); total numeric := greatest(coalesce(cash,0),0); h record; p numeric;
+begin
+  if (select imported from public.profiles where id = u) then raise exception 'Wallet already brought over'; end if;
+  if exists (select 1 from public.trades where user_id = u) or exists (select 1 from public.bets where user_id = u) then
+    raise exception 'This account already has trades';
+  end if;
+  for h in select key as s, (value->>'q')::numeric as q, coalesce((value->>'cost')::numeric,0) as cost
+           from jsonb_each(coalesce(hold,'{}'::jsonb)) loop
+    if public._kind(h.s) is null or h.q is null or h.q <= 0 then continue; end if;
+    p := public._price(h.s);
+    total := total + h.q * p;
+  end loop;
+  if total > 100000 then raise exception 'That wallet is over $100,000, so you start fresh with $10,000'; end if;
+  update public.profiles set cash = greatest(coalesce(import_wallet.cash,0),0), imported = true where id = u;
+  insert into public.holdings(user_id, sym, q, cost)
+    select u, key, (value->>'q')::numeric, coalesce((value->>'cost')::numeric,0)
+    from jsonb_each(coalesce(hold,'{}'::jsonb))
+    where public._kind(key) is not null and (value->>'q')::numeric > 0;
+  return public.my_state();
+end $$;
+
+create or replace function public.buy(s text, usd numeric) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); p numeric; q numeric;
+begin
+  if usd is null or usd <= 0 then raise exception 'Enter an amount'; end if;
+  perform 1 from public.profiles where id = u and cash >= usd - 0.000001 for update;
+  if not found then raise exception 'Not enough cash'; end if;
+  p := public._price(s); q := usd / p;
+  update public.profiles set cash = greatest(cash - usd, 0) where id = u;
+  insert into public.holdings(user_id, sym, q, cost) values (u, s, q, usd)
+    on conflict (user_id, sym) do update set q = holdings.q + excluded.q, cost = holdings.cost + excluded.cost;
+  insert into public.trades(user_id, sym, side, q, price, usd) values (u, s, 'buy', q, p, usd);
+  return jsonb_build_object('q', q, 'price', p, 'usd', usd);
+end $$;
+
+-- Sell by dollar amount; selling (nearly) everything sells it all
+create or replace function public.sell(s text, usd numeric) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); h record; p numeric; q numeric; got numeric;
+begin
+  select * into h from public.holdings where user_id = u and sym = s for update;
+  if not found or h.q <= 0 then raise exception 'You don''t own any %', s; end if;
+  p := public._price(s);
+  q := usd / p;
+  if usd is null or usd <= 0 then raise exception 'Enter an amount'; end if;
+  if usd >= h.q * p - 0.005 then q := h.q; end if;
+  got := q * p;
+  if q >= h.q then
+    delete from public.holdings where user_id = u and sym = s;
+  else
+    update public.holdings set q = h.q - q, cost = h.cost - h.cost * (q / h.q) where user_id = u and sym = s;
+  end if;
+  update public.profiles set cash = cash + got where id = u;
+  insert into public.trades(user_id, sym, side, q, price, usd) values (u, s, 'sell', q, p, got);
+  return jsonb_build_object('q', q, 'price', p, 'usd', got);
+end $$;
+
+create or replace function public.place_bet(s text, dir text, stake numeric) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); rs timestamptz := public._round_start(now()); re timestamptz;
+        tgt numeric; cur numeric; p float8; up int; cc int; n numeric; new_id bigint;
+begin
+  re := rs + interval '15 minutes';
+  if dir not in ('hi','lo') then raise exception 'Pick Up or Down'; end if;
+  if stake is null or stake <= 0 then raise exception 'Enter an amount'; end if;
+  if re - now() < interval '10 seconds' then raise exception 'This round is closing. Try again in a few seconds.'; end if;
+  perform 1 from public.profiles where id = u and cash >= stake - 0.000001 for update;
+  if not found then raise exception 'Not enough cash'; end if;
+  tgt := public._target(s, rs); cur := public._price(s);
+  p := public._chance_up(s, tgt, re, cur);
+  up := greatest(1, least(99, round(p * 100)::int));
+  cc := case when dir = 'hi' then up else greatest(1, least(99, 100 - up + 1)) end;
+  n := stake / (cc / 100.0);
+  update public.profiles set cash = greatest(cash - stake, 0) where id = u;
+  insert into public.bets(user_id, sym, dir, stake, cents, shares, target, entry, round_end)
+    values (u, s, dir, stake, cc, n, tgt, cur, re) returning bets.id into new_id;
+  return jsonb_build_object('id', new_id, 'cents', cc, 'shares', n, 'target', tgt);
+end $$;
+
+-- Sell a 15 minute position before the round ends, at the bid (1 cent under the chance)
+create or replace function public.cash_out(bet_id bigint) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); b record; cur numeric; p float8; bid int; v numeric;
+begin
+  select * into b from public.bets where id = bet_id and user_id = u and status = 'open' for update;
+  if not found then raise exception 'That position is already closed'; end if;
+  if b.round_end <= now() then raise exception 'This round has ended'; end if;
+  cur := public._price(b.sym);
+  p := public._chance_up(b.sym, b.target, b.round_end, cur);
+  if b.dir = 'lo' then p := 1 - p; end if;
+  bid := greatest(0, least(99, round(p * 100)::int - 1));
+  v := floor(b.shares * bid) / 100;
+  update public.bets set status = 'cashout', pay = v, end_price = cur, closed_at = now() where id = b.id;
+  update public.profiles set cash = cash + v where id = u;
+  return jsonb_build_object('pay', v, 'price', cur);
+end $$;
+
+-- Pay out every finished round of mine. Winning shares pay $1 each.
+create or replace function public.settle_my_bets() returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); b record; bar record; res text; amt numeric; acc jsonb := '[]';
+begin
+  for b in select * from public.bets where user_id = u and status = 'open'
+           and round_end <= now() - interval '20 seconds' order by round_end for update loop
+    begin
+      select * into bar from public._bar15(b.sym, b.round_end - interval '15 minutes');
+      if bar.c is null then continue; end if;
+      if not bar.fin and now() < b.round_end + interval '2 minutes' then continue; end if;
+      res := case when bar.c = b.target then 'push'
+                  when (b.dir = 'hi') = (bar.c > b.target) then 'win' else 'lose' end;
+      amt := case res when 'win' then b.shares when 'push' then b.stake else 0 end;
+      update public.bets set status = res, pay = amt, end_price = bar.c, closed_at = now() where id = b.id;
+      update public.profiles set cash = cash + amt where id = u;
+      acc := acc || jsonb_build_object('id', b.id, 'sym', b.sym, 'dir', b.dir, 'res', res, 'pay', amt, 'stake', b.stake);
+    exception when others then
+      continue; -- price service hiccup: try again next time
+    end;
+  end loop;
+  return acc;
+end $$;
+
+create or replace function public.claim_bonus() returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); d date := (now() at time zone 'utc')::date;
+begin
+  update public.profiles set cash = cash + 500, bonus_day = d where id = u and (bonus_day is null or bonus_day < d);
+  if not found then raise exception 'Bonus already claimed today'; end if;
+  return jsonb_build_object('cash', (select cash from public.profiles where id = u));
+end $$;
+
+create or replace function public.start_over() returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me();
+begin
+  delete from public.holdings where user_id = u;
+  delete from public.bets where user_id = u and status = 'open';
+  update public.profiles set cash = 10000 where id = u;
+  return public.my_state();
+end $$;
+
+-- Everything the game needs for the signed in player
+create or replace function public.my_state() returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := auth.uid(); pr record;
+begin
+  if u is null then return null; end if;
+  select * into pr from public.profiles where id = u;
+  if not found then return jsonb_build_object('nickname', null); end if;
+  return jsonb_build_object(
+    'nickname', pr.nickname::text, 'cash', pr.cash, 'imported', pr.imported, 'created_at', pr.created_at,
+    'bonus_ready', pr.bonus_day is null or pr.bonus_day < (now() at time zone 'utc')::date,
+    'hold', coalesce((select jsonb_object_agg(sym, jsonb_build_object('q', q, 'cost', cost)) from public.holdings where user_id = u and q > 0), '{}'),
+    'bets', coalesce((select jsonb_agg(to_jsonb(b) order by b.placed_at) from public.bets b where b.user_id = u and b.status = 'open'), '[]'),
+    'log',  coalesce((select jsonb_agg(x order by x->>'closed_at' desc) from (select to_jsonb(b) x from public.bets b where b.user_id = u and b.status <> 'open' order by b.closed_at desc limit 100) t), '[]'),
+    'hist', coalesce((select jsonb_agg(x order by x->>'at' desc) from (select to_jsonb(t) x from public.trades t where t.user_id = u order by t.at desc limit 200) z), '[]')
+  );
+end $$;
+
+------------------------------------------------------------------
+-- Leaderboards and profiles (anyone can view)
+------------------------------------------------------------------
+create or replace function public._refresh_held_prices() returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare s text;
+begin
+  for s in select distinct h.sym from public.holdings h
+           left join public.price_cache c on c.sym = h.sym
+           where c.at is null or c.at < now() - interval '2 minutes' limit 40 loop
+    begin perform public._price(s); exception when others then null; end;
+  end loop;
+end $$;
+
+create or replace function public._values() returns table(id uuid, nickname text, value numeric, created_at timestamptz)
+language sql stable security definer set search_path = public, extensions as $$
+  select p.id, p.nickname::text,
+         p.cash
+         + coalesce((select sum(h.q * c.price) from public.holdings h join public.price_cache c on c.sym = h.sym where h.user_id = p.id), 0)
+         + coalesce((select sum(b.stake) from public.bets b where b.user_id = p.id and b.status = 'open'), 0),
+         p.created_at
+  from public.profiles p $$;
+
+-- board: 'value' (total value), 'week' (profit on trades and markets closed in the last 7 days), 'wins' (15 min win rate, 5+ markets)
+create or replace function public.leaderboard(board text default 'value', lim int default 50) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare r jsonb;
+begin
+  perform public._refresh_held_prices();
+  if board = 'wins' then
+    select coalesce(jsonb_agg(x order by rk), '[]') into r from (
+      select row_number() over (order by rate desc, n desc) rk, jsonb_build_object('rank', row_number() over (order by rate desc, n desc), 'nickname', nickname, 'score', rate, 'n', n) x
+      from (select p.nickname::text nickname, count(*) n,
+                   round(100.0 * count(*) filter (where b.status = 'win') / nullif(count(*) filter (where b.status in ('win','lose')),0), 1) rate
+            from public.bets b join public.profiles p on p.id = b.user_id
+            where b.status in ('win','lose') group by p.nickname having count(*) >= 5) s
+      order by rate desc, n desc limit lim) t;
+  elsif board = 'week' then
+    select coalesce(jsonb_agg(x order by rk), '[]') into r from (
+      select row_number() over (order by g desc) rk, jsonb_build_object('rank', row_number() over (order by g desc), 'nickname', nickname, 'score', round(g, 2)) x
+      from (select p.nickname::text nickname, sum(b.pay - b.stake) g
+            from public.bets b join public.profiles p on p.id = b.user_id
+            where b.status <> 'open' and b.closed_at > now() - interval '7 days' group by p.nickname) s
+      order by g desc limit lim) t;
+  else
+    select coalesce(jsonb_agg(x order by rk), '[]') into r from (
+      select row_number() over (order by value desc) rk, jsonb_build_object('rank', row_number() over (order by value desc), 'nickname', nickname, 'score', round(value, 2)) x
+      from public._values() order by value desc limit lim) t;
+  end if;
+  return r;
+end $$;
+
+create or replace function public.profile(nick text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare v record; rk bigint; pid uuid;
+begin
+  select * into v from public._values() where nickname::extensions.citext = nick::extensions.citext;
+  if not found then raise exception 'No player called %', nick; end if;
+  pid := v.id;
+  select count(*) + 1 into rk from public._values() x where x.value > v.value;
+  return jsonb_build_object(
+    'nickname', v.nickname, 'value', round(v.value, 2), 'gain', round(v.value - 10000, 2), 'rank', rk,
+    'players', (select count(*) from public.profiles), 'since', v.created_at,
+    'trades', (select count(*) from public.trades where user_id = pid),
+    'won',  (select count(*) from public.bets where user_id = pid and status = 'win'),
+    'lost', (select count(*) from public.bets where user_id = pid and status = 'lose'),
+    'sold', (select count(*) from public.bets where user_id = pid and status = 'cashout'),
+    'best', coalesce((select max(pay - stake) from public.bets where user_id = pid and status <> 'open'), 0),
+    'fav',  (select sym from (select sym from public.trades where user_id = pid union all select sym from public.bets where user_id = pid) s group by sym order by count(*) desc limit 1)
+  );
+end $$;
+
+-- Who may call what
+revoke all on function public._get(text), public._kind(text), public._price(text), public._bars(text),
+  public._bar15(text, timestamptz), public._target(text, timestamptz), public._vol(text),
+  public._chance_up(text, numeric, timestamptz, numeric), public._me(), public._refresh_held_prices(), public._values()
+  from public, anon, authenticated;
+grant execute on function public.nickname_free(text), public.leaderboard(text, int), public.profile(text) to anon, authenticated;
+grant execute on function public.claim_nickname(text), public.import_wallet(numeric, jsonb), public.buy(text, numeric),
+  public.sell(text, numeric), public.place_bet(text, text, numeric), public.cash_out(bigint), public.settle_my_bets(),
+  public.claim_bonus(), public.start_over(), public.my_state() to authenticated;
+revoke execute on function public.claim_nickname(text), public.import_wallet(numeric, jsonb), public.buy(text, numeric),
+  public.sell(text, numeric), public.place_bet(text, text, numeric), public.cash_out(bigint), public.settle_my_bets(),
+  public.claim_bonus(), public.start_over(), public.my_state() from anon, public;
