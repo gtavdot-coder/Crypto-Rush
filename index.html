@@ -252,6 +252,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 .arow input{background:var(--bg);border:1px solid var(--line);border-radius:12px;min-height:42px;padding:0 10px;font-size:16px;font-weight:700;width:100%;outline:0;text-align:right}.arow input:focus{border-color:var(--acc)}
 .useg{display:flex;background:var(--bg);border-radius:12px;padding:3px}.useg button{min-height:36px;min-width:36px;padding:0 8px;background:transparent;font-size:14px;border-radius:9px}.useg button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
 .autochip{display:inline-block;font-size:11px;font-weight:700;color:var(--acc);border:1px solid #ffd23f66;border-radius:999px;padding:0 7px;margin-inline-start:6px;vertical-align:middle}
+.tapc{cursor:pointer;transition:background .15s}.tapc:hover{background:var(--panel2)}.tapc:active{transform:scale(.99)}
 </style>
 </head>
 <body data-tab="home" class="noacct">
@@ -479,7 +480,7 @@ function rHome(){const w=worth(),pl=w-START,ri=rankOf(w),nx=RANKS[ri+1];
   $('hTot').textContent=money(w,2);$('hRank').textContent=RANKS[ri][1];$('hPl').textContent=sgn(pl)+' all time';$('hCash').textContent='Cash '+money(st.cash,2);
   if(nx){const a=RANKS[ri][0],p=Math.max(0,Math.min(100,(w-a)/(nx[0]-a)*100));$('hProg').style.width=p+'%';$('hNext').textContent=`${money(nx[0]-w,2)} more to reach ${nx[1]}`}else{$('hProg').style.width='100%';$('hNext').textContent='Top rank reached'}
   const got=st.bonus===today();$('bonus').disabled=got;$('bonusT').textContent=got?'Bonus claimed':'Daily $500';
-  $('hBets').innerHTML=st.bets.length?st.bets.slice(0,2).map(betCard).join('')+(st.bets.length>2?`<button class="link" data-go="predict">${st.bets.length-2} more open</button>`:''):'<div class="card"><p class="empty" style="margin:0">No open positions. Try a 15 min market.</p></div>';
+  $('hBets').innerHTML=st.bets.length?st.bets.slice(0,2).map(b=>betCard(b,1)).join('')+(st.bets.length>2?`<button class="link" data-go="predict">${st.bets.length-2} more open</button>`:''):'<div class="card"><p class="empty" style="margin:0">No open positions. Try a 15 min market.</p></div>';
   const mv=ALL.map(a=>M[a[0]]).filter(c=>chg(c)!=null).sort((a,b)=>Math.abs(chg(b))-Math.abs(chg(a))).slice(0,8);
   $('movers').innerHTML=mv.length?mv.map(c=>{const ch=chg(c);return `<button class="mv" data-s="${c.s}">${ic(c,30)}<b>${c.n}</b><span class="num">${money(c.price)}</span><span class="num ${ch>=0?'up':'down'}">${pct(ch)}</span>${spark(c,'sp')}</button>`}).join(''):'<p class="empty">Waiting for prices…</p>';
   $('hHold').innerHTML=holdRows(4)||'<p class="empty" style="padding:8px">Nothing yet. Open Markets and buy something.</p>'}
@@ -490,12 +491,12 @@ function rMarkets(){const q=$('q').value.trim().toLowerCase();
   const list=ALL.filter(a=>(st.cat==='all'||(st.cat==='held'?st.hold[a[0]]:a[4]===st.cat))&&(!q||a[0].toLowerCase().includes(q)||a[1].toLowerCase().includes(q))).map(a=>M[a[0]]);
   $('mCount').textContent=list.length+(list.length===1?' market':' markets');
   $('list').innerHTML=list.length?list.map(c=>row(c,c.s+(c.stock?' · stock':'')+(st.hold[c.s]?' · owned':'')+(simSet.has(c.s)?' · practice':''))).join(''):`<p class="empty">${st.cat==='held'?'You don’t own anything yet.':'No markets match.'}</p>`}
-function betCard(b){const c=M[b.s],l=Math.max(0,b.end-Date.now()),cur=c?.price||b.p0,w=cur===b.p0?null:(b.dir==='hi')===(cur>b.p0);
+function betCard(b,link){const c=M[b.s],l=Math.max(0,b.end-Date.now()),cur=c?.price||b.p0,w=cur===b.p0?null:(b.dir==='hi')===(cur>b.p0);
   const mm=Math.floor(l/60000),ss=String(Math.floor(l%60000/1000)).padStart(2,'0'),n=bShares(b);
-  return `<div class="bet"><b>${b.s} 15 min · <span class="${b.dir==='hi'?'up':'down'}">${b.dir==='hi'?'Up':'Down'}</span> · ${money(b.stake,2)}</b><span class="tm num">${mm}:${ss}</span><span class="num dim">${n.toFixed(1)} shares${b.cents?' at '+b.cents+'¢':''} · pays ${money(n,2)} if right</span><span class="${w===null?'dim':w?'up':'down'}" style="text-align:end;font-weight:700">${w===null?'Even':w?'Winning':'Losing'}</span><span class="num dim">To beat ${money(b.p0)} · now ${money(cur)}</span><span></span><span class="bar2"><i style="width:${(1-l/BET_MS)*100}%"></i></span><button class="co num" data-co="${b.id}">Sell now for ${money(cashValue(b),2)}</button></div>`}
+  return `<div class="bet${link?' tapc':''}"${link?` data-s="${b.s}" data-tf0="1" role="button" tabindex="0" aria-label="Open ${b.s} 15 min market"`:''}><b>${b.s} 15 min · <span class="${b.dir==='hi'?'up':'down'}">${b.dir==='hi'?'Up':'Down'}</span> · ${money(b.stake,2)}</b><span class="tm num">${mm}:${ss}</span><span class="num dim">${n.toFixed(1)} shares${b.cents?' at '+b.cents+'¢':''} · pays ${money(n,2)} if right</span><span class="${w===null?'dim':w?'up':'down'}" style="text-align:end;font-weight:700">${w===null?'Even':w?'Winning':'Losing'}</span><span class="num dim">To beat ${money(b.p0)} · now ${money(cur)}</span><span></span><span class="bar2"><i style="width:${(1-l/BET_MS)*100}%"></i></span><button class="co num" data-co="${b.id}">Sell now for ${money(cashValue(b),2)}</button></div>`}
 function rPredict(){$('pWin').textContent='Round '+win(Date.now());
   $('pHot').innerHTML=HOT.map(s=>`<div class="mk" style="margin:0">${mkCard(M[s],1)}</div>`).join('');
-  $('pBets').innerHTML=st.bets.length?st.bets.map(betCard).join(''):'<div class="card"><p class="empty" style="margin:0">No open positions right now.</p></div>';
+  $('pBets').innerHTML=st.bets.length?st.bets.map(b=>betCard(b,1)).join(''):'<div class="card"><p class="empty" style="margin:0">No open positions right now.</p></div>';
   $('pRes').innerHTML=st.betLog.length?st.betLog.slice(0,5).map(actBet).join(''):'<p class="empty">Results show up here when a round ends.</p>'}
 function actBet(b){const net=b.pay-b.stake,lab=b.res==='win'?'Won':b.res==='lose'?'Lost':b.res==='cashout'?'Sold early':'Even';
   return `<div class="act"><span><b>${b.s} 15 min ${b.dir==='hi'?'Up':'Down'}</b> · ${money(b.stake,2)}<br><span class="dim num" style="font-size:13px">${money(b.p0)} → ${money(b.p1)} · ${when(b.end)}</span></span><span class="r num ${net>0?'up':net<0?'down':'dim'}">${lab}<br>${b.res==='push'?'':sgn(net)}</span></div>`}
