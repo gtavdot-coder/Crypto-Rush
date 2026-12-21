@@ -304,6 +304,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 </nav>
 
 <div class="toast" id="toast" role="status"></div>
+<div class="modal" id="ask" role="dialog" aria-modal="true"><div><p id="askT"></p><div class="btns"><button id="askYes" style="background:var(--acc);color:var(--acc-ink)">Sell</button><button id="askNo">Cancel</button></div></div></div>
 <div class="modal" id="modal"><div><p>Start over with a fresh $10,000 wallet? Your holdings, bets and history will be cleared.</p><div class="btns"><button id="mYes" style="background:var(--down);color:#2b0309">Start over</button><button id="mNo">Keep playing</button></div></div></div>
 
 <script>
@@ -436,7 +437,7 @@ function draw(){if(!detailOpen)return;
   const axis=(hi,lo)=>{x.fillStyle='#a99fcc';x.font='12px Sora,sans-serif';x.fillText(money(hi),6,pad+12);x.fillText(money(lo),6,hgt-PB-4)};
   const hm=t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/i,'');
   const tick=(xx,t,strong)=>{x.strokeStyle='#ffffff14';x.lineWidth=1;x.beginPath();x.moveTo(xx,pad);x.lineTo(xx,hgt-PB);x.stroke();x.fillStyle=strong?'#d9d1ff':'#a99fcc';x.font=(strong?'bold ':'')+'11px Sora,sans-serif';const tx=hm(t),tw=x.measureText(tx).width;x.fillText(tx,Math.max(0,Math.min(w-tw,xx-tw/2)),hgt-6)};
-  const betLines=Y=>myB.forEach(b=>{const yy=Y(b.p0);x.save();x.setLineDash([5,5]);x.strokeStyle='#ffd23f';x.lineWidth=1.5;x.beginPath();x.moveTo(0,yy);x.lineTo(w,yy);x.stroke();x.restore();x.fillStyle='#ffd23f';x.font='12px Sora,sans-serif';x.fillText((b.dir==='hi'?'▲ ':'▼ ')+'your bet',w-84,yy-5)});
+  const betLines=(Y,X)=>myB.forEach((b,i)=>{const v=b.px||b.p0,yy=Y(v),xs=X?Math.max(0,Math.min(w,X(b.t0))):0,col=b.dir==='hi'?'#ffd23f':'#ff9f43';x.save();x.setLineDash([5,5]);x.strokeStyle=col;x.lineWidth=1.5;x.beginPath();x.moveTo(xs,yy);x.lineTo(w,yy);x.stroke();x.restore();if(X){x.beginPath();x.arc(xs,yy,4.5,0,7);x.fillStyle=col;x.fill();x.strokeStyle='#140d2b';x.lineWidth=2;x.stroke()}x.fillStyle=col;x.font='bold 11px Sora,sans-serif';const lab=(b.dir==='hi'?'▲ Up ':'▼ Down ')+(b.cents?b.cents+'¢ ':'')+'at '+money(v);x.fillText(lab,Math.max(4,w-x.measureText(lab).width-6),yy-5-(i%2)*13)});
   const hd=st.hold[c.s],avg=hd&&hd.q>0?hd.cost/hd.q:0,trs=st.hist.filter(h=>h.s===c.s);
   const ownLine=Y=>{if(!avg)return;const yy=Y(avg),gain=c.price>=avg;x.save();x.setLineDash([8,5]);x.strokeStyle='#5ab0ff';x.lineWidth=2;x.beginPath();x.moveTo(0,yy);x.lineTo(w,yy);x.stroke();x.restore();
     const t=`You bought at ${money(avg)}${c.price?' · '+(gain?'+':'')+((c.price/avg-1)*100).toFixed(2)+'%':''}`;x.font='bold 12px Sora,sans-serif';const tw=x.measureText(t).width+12,bx=4,by=Math.min(Math.max(yy-22,0),hgt-20);
@@ -447,7 +448,7 @@ function draw(){if(!detailOpen)return;
   if(st.tf===900){loadBars(c.s);const nb=Math.max(8,Math.min(24,Math.floor(w/46))),b=barsOf(c).slice(-nb);
     if(!b.length){note.textContent='Loading 15-minute bars…';return}
     const ch=(b[b.length-1][4]/b[0][1]-1)*100;note.innerHTML=`15-minute bars, ${hm(b[0][0])} to ${hm(b[b.length-1][0]+900000)} · <span class="${ch>=0?'up':'down'}">${pct(ch)}</span>`;
-    let lo=Infinity,hi=-Infinity;b.forEach(k=>{lo=Math.min(lo,k[3]);hi=Math.max(hi,k[2])});myB.forEach(q=>{lo=Math.min(lo,q.p0);hi=Math.max(hi,q.p0)});if(avg){lo=Math.min(lo,avg);hi=Math.max(hi,avg)}if(hi===lo){hi+=hi*.001;lo-=lo*.001}
+    let lo=Infinity,hi=-Infinity;b.forEach(k=>{lo=Math.min(lo,k[3]);hi=Math.max(hi,k[2])});myB.forEach(q=>{const v=q.px||q.p0;lo=Math.min(lo,v);hi=Math.max(hi,v)});if(avg){lo=Math.min(lo,avg);hi=Math.max(hi,avg)}if(hi===lo){hi+=hi*.001;lo-=lo*.001}
     const Y=v=>pad+(hi-v)/(hi-lo)*(hgt-pad-PB),slot=(w-4)/nb,bw=Math.max(3,slot*.62);
     b.forEach((k,i)=>tick(4+slot*i+slot/2,k[0],new Date(k[0]).getMinutes()===0));
     b.forEach((k,i)=>{const cx=4+slot*i+slot/2,col=k[4]>=k[1]?'#21d07a':'#ff5470';x.strokeStyle=col;x.fillStyle=col;x.lineWidth=1;x.beginPath();x.moveTo(cx,Y(k[2]));x.lineTo(cx,Y(k[3]));x.stroke();
@@ -458,7 +459,7 @@ function draw(){if(!detailOpen)return;
   const lab=TF.find(t=>t[0]===mins)[2];
   if(pts.length<2){note.textContent=lab;x.fillStyle='#a99fcc';x.font='14px Sora,sans-serif';x.fillText('Chart builds as prices arrive…',8,hgt/2);return}
   const ch=(pts[pts.length-1][1]/pts[0][1]-1)*100;note.innerHTML=`${lab} · <span class="${ch>=0?'up':'down'}">${pct(ch)}</span>`;
-  let lo=Infinity,hi=-Infinity;pts.forEach(p=>{lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])});myB.forEach(b=>{lo=Math.min(lo,b.p0);hi=Math.max(hi,b.p0)});if(tg){lo=Math.min(lo,tg);hi=Math.max(hi,tg)}if(avg){lo=Math.min(lo,avg);hi=Math.max(hi,avg)}trs.forEach(h=>{if(h.t>=from){lo=Math.min(lo,h.p);hi=Math.max(hi,h.p)}});if(hi===lo){hi+=hi*.001;lo-=lo*.001}
+  let lo=Infinity,hi=-Infinity;pts.forEach(p=>{lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])});myB.forEach(b=>{const v=b.px||b.p0;lo=Math.min(lo,v);hi=Math.max(hi,v)});if(tg){lo=Math.min(lo,tg);hi=Math.max(hi,tg)}if(avg){lo=Math.min(lo,avg);hi=Math.max(hi,avg)}trs.forEach(h=>{if(h.t>=from){lo=Math.min(lo,h.p);hi=Math.max(hi,h.p)}});if(hi===lo){hi+=hi*.001;lo-=lo*.001}
   const t0=Math.min(from,pts[0][0]),X=i=>(pts[i][0]-t0)/Math.max(1,tEnd-t0)*(w-8),Y=v=>pad+(hi-v)/(hi-lo)*(hgt-pad-PB);
   const upc=pts[pts.length-1][1]>=pts[0][1],col=upc?'#21d07a':'#ff5470';
   const g=x.createLinearGradient(0,0,0,hgt);g.addColorStop(0,upc?'#21d07a55':'#ff547055');g.addColorStop(1,'#21d07a00');
@@ -471,7 +472,7 @@ function draw(){if(!detailOpen)return;
       if(cur){x.fillStyle='#ffd23f12';x.fillRect(xt(qs),pad,xt(Math.min(qe,tEnd))-xt(qs),hgt-pad-PB)}
       if(o&&cl){const ch=(cl/o-1)*100,up=cl>=o;x.font='bold 12px Sora,sans-serif';x.fillStyle=up?'#21d07a':'#ff5470';const tx=(up?'▲ ':'▼ ')+Math.abs(ch).toFixed(2)+'%'+(cur?' so far':'');x.fillText(tx,xt(qs)+6,pad+34)}}}
   if(tg){const yy=Y(tg);x.save();x.setLineDash([3,4]);x.strokeStyle='#ff5470';x.lineWidth=1.5;x.beginPath();x.moveTo(0,yy);x.lineTo(w,yy);x.stroke();x.restore();x.fillStyle='#ff9aac';x.font='bold 11px Sora,sans-serif';x.fillText('TO BEAT '+money(tg),w/2-50,yy-6)}
-  if(!tg)betLines(Y);ownLine(Y);marks(t=>(t-t0)/Math.max(1,tEnd-t0)*(w-8),Y,t0,now);x.beginPath();x.arc(X(pts.length-1),Y(pts[pts.length-1][1]),5,0,7);x.fillStyle=col;x.fill();axis(hi,lo)}
+  betLines(Y,t=>(t-t0)/Math.max(1,tEnd-t0)*(w-8));ownLine(Y);marks(t=>(t-t0)/Math.max(1,tEnd-t0)*(w-8),Y,t0,now);x.beginPath();x.arc(X(pts.length-1),Y(pts[pts.length-1][1]),5,0,7);x.fillStyle=col;x.fill();axis(hi,lo)}
 const ro=new ResizeObserver(draw);ro.observe(cv);
 let dk=0;setInterval(()=>{if(detailOpen&&(st.tf<=1||++dk%10===0))draw()},500);
 
@@ -534,6 +535,8 @@ function rSheet(){const c=M[st.sel];$('sIc').style.background=c.c;$('sIc').textC
 const dockMode=()=>detailOpen&&matchMedia('(min-width:1000px)').matches;
 function openSheet(m,s){if(s&&s!==st.sel){st.sel=s}if(s&&!detailOpen&&matchMedia('(min-width:1000px)').matches){st.lastMode=m;openDetail(s,m==='bet');return}const wasOpen=!!sheetMode;sheetMode=m;$('sheet').classList.toggle('dock',dockMode());$('fTrade').hidden=m!=='trade';$('fBet').hidden=m!=='bet';$('sheet').classList.add('on');$('sheet').setAttribute('aria-hidden','false');rSheet();if(!wasOpen&&!dockMode())pushNav()}
 function closeSheet(fromPop){if(!sheetMode)return;const was=$('sheet').classList.contains('dock');sheetMode='';$('sheet').classList.remove('on','dock');$('sheet').setAttribute('aria-hidden','true');if(!fromPop&&!was)popNav()}
+let askFn=null;function ask(t,yes,fn){$('askT').textContent=t;$('askYes').textContent=yes;askFn=fn;$('ask').classList.add('on')}
+function askClose(){$('ask').classList.remove('on');askFn=null}
 function trade(){const c=M[st.sel],a=amount('amt');if(!c.price||a<=0)return;const h=st.hold[c.s]||(st.hold[c.s]={q:0,cost:0});
   if(st.side==='buy'){if(a>st.cash+1e-9)return;const q=a/c.price;st.cash-=a;h.q+=q;h.cost+=a;st.hist.unshift({side:'buy',s:c.s,q,p:c.price,usd:a,t:Date.now()});toast(`Bought ${qty(q)} ${c.s}`)}
   else{const have=h.q*c.price;let q=a/c.price;if(a>=have-.005)q=h.q;if(q>h.q||q<=0){if(!h.q)delete st.hold[c.s];return}const usd=q*c.price;h.cost-=h.cost*(q/h.q);h.q-=q;st.cash+=usd;if(h.q<1e-12)delete st.hold[c.s];
@@ -579,7 +582,7 @@ function priceAt(c,t){if(Date.now()-t<20000)return c.price;let v=0;for(const q o
 function placeBet(){const c=M[st.sel],a=amount('stake'),now=Date.now();if(!c.price||a<=0||a>st.cash+1e-9)return;
   if(rEnd(now)-now<10000){toast('This round is closing. Try again in a few seconds.');return}
   const k=cents(c),cc=st.dir==='hi'?k.up:k.dn,n=a/(cc/100);
-  st.cash-=a;st.bets.push({id:now,s:c.s,dir:st.dir,stake:a,p0:target(c),t0:now,end:rEnd(now),cents:cc,n});save();
+  st.cash-=a;st.bets.push({id:now,s:c.s,dir:st.dir,stake:a,p0:target(c),px:c.price,t0:now,end:rEnd(now),cents:cc,n});save();
   toast(`Bought ${n.toFixed(1)} ${st.dir==='hi'?'Up':'Down'} shares of ${c.s} at ${cc}¢`);if(!dockMode())closeSheet();renderAll(true);draw()}
 function cashOut(id){const i=st.bets.findIndex(b=>b.id===id);if(i<0)return;const b=st.bets[i],v=cashValue(b);st.bets.splice(i,1);st.cash+=v;
   st.betLog.unshift(Object.assign({},b,{p1:M[b.s]?.price||b.p0,res:'cashout',pay:v,end:Date.now()}));st.betLog=st.betLog.slice(0,100);save();toast(`Sold for ${money(v,2)} · ${b.s} ${b.dir==='hi'?'Up':'Down'}`);renderAll(true);draw()}
@@ -601,8 +604,8 @@ function openDetail(s,round){if(!M[s])return;if(sheetMode)closeSheet();st.sel=s;
 function closeDetail(fromPop){if(!detailOpen)return;if(sheetMode)closeSheet(true);detailOpen=false;$('detail').classList.remove('on');$('detail').setAttribute('aria-hidden','true');$('dact').hidden=true;if(!fromPop)popNav();renderAll(true)}
 
 document.addEventListener('click',e=>{const t=e.target;
-  const fl=t.closest('[data-flip]');if(fl){const b=st.bets.find(x=>x.id===+fl.dataset.flip);if(b){const v=cashValue(b);cashOut(b.id);$('stake').value=v.toFixed(2);st.dir=b.dir==='hi'?'lo':'hi';st.lastMode='bet';openSheet('bet',b.s);toast(`Sold for ${money(v,2)}. Pick Up or Down to bet again.`)}return}
-  const co=t.closest('[data-co]');if(co){cashOut(+co.dataset.co);return}
+  const fl=t.closest('[data-flip]');if(fl){const b=st.bets.find(x=>x.id===+fl.dataset.flip);if(b)ask(`Sell your ${b.s} ${b.dir==='hi'?'Up':'Down'} position for about ${money(cashValue(b),2)} and bet again?`,'Sell & re-bet',()=>{if(!st.bets.includes(b))return;const v=cashValue(b);cashOut(b.id);$('stake').value=v.toFixed(2);st.dir=b.dir==='hi'?'lo':'hi';st.lastMode='bet';openSheet('bet',b.s);toast(`Sold for ${money(v,2)}. Pick Up or Down to bet again.`)});return}
+  const co=t.closest('[data-co]');if(co){const b=st.bets.find(x=>x.id===+co.dataset.co);if(b)ask(`Sell your ${b.s} ${b.dir==='hi'?'Up':'Down'} position for about ${money(cashValue(b),2)}?`,'Sell',()=>cashOut(b.id));return}
   const bt=t.closest('[data-bet]');if(bt){st.dir=bt.dataset.d;st.lastMode='bet';openSheet('bet',bt.dataset.bet);return}
   const g=t.closest('[data-go]');if(g){tab(g.dataset.go);return}
   const md=t.closest('[data-mode]');if(md){st.lastMode=md.dataset.mode;openSheet(md.dataset.mode);return}
@@ -615,13 +618,14 @@ $('back').onclick=()=>closeDetail();
 $('dTrade').onclick=()=>{st.lastMode='trade';openSheet('trade')};
 $('dPredict').onclick=()=>{st.lastMode='bet';openSheet('bet')};
 $('sheetBg').onclick=()=>closeSheet();
-addEventListener('keydown',e=>{if(e.key==='Escape'){if(sheetMode)closeSheet();else if(detailOpen)closeDetail()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('ask').classList.contains('on'))askClose();else if(sheetMode)closeSheet();else if(detailOpen)closeDetail()}});
 $('bBuy').onclick=()=>{st.side='buy';rSheet()};$('bSell').onclick=()=>{st.side='sell';rSheet()};
 $('bHi').onclick=()=>{st.dir='hi';rSheet()};$('bLo').onclick=()=>{st.dir='lo';rSheet()};
 $('amt').addEventListener('input',rSheet);$('stake').addEventListener('input',rSheet);
 $('tq').addEventListener('click',e=>{const q=+e.target.dataset.q;if(!q)return;const c=M[st.sel],h=st.hold[st.sel],base=st.side==='buy'?st.cash:(h?h.q*c.price:0);$('amt').value=(Math.floor(base*q*100)/100).toFixed(2);rSheet()});
 $('bq').addEventListener('click',e=>{const v=e.target.closest('button')?.dataset.v;if(!v)return;$('stake').value=v;rSheet()});
-$('tGo').onclick=trade;$('bGo').onclick=placeBet;
+$('tGo').onclick=()=>{if(st.side!=='sell')return trade();const c=M[st.sel],h=st.hold[c.s],a=amount('amt');if(!c.price||a<=0||!h||!h.q)return trade();const all=a>=h.q*c.price-.005;ask(`Sell ${all?'all your':money(a,2)+' of'} ${c.n}${all?' (about '+money(h.q*c.price,2)+')':''}?`,'Sell',trade)};
+$('askYes').onclick=()=>{const f=askFn;askClose();f&&f()};$('askNo').onclick=askClose;$('ask').onclick=e=>{if(e.target.id==='ask')askClose()};$('bGo').onclick=placeBet;
 $('bonus').onclick=()=>{if(st.bonus===today())return;st.bonus=today();st.cash+=500;save();renderAll(true);toast('+$500 play money added')};
 $('reset').onclick=()=>$('modal').classList.add('on');
 $('mNo').onclick=()=>$('modal').classList.remove('on');
