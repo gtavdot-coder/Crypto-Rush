@@ -29,7 +29,7 @@ h2{font-size:18px}
 .up{color:var(--up)}.down{color:var(--down)}.dim{color:var(--dim)}
 .num{font-variant-numeric:tabular-nums}
 .wrap{max-width:760px;margin:0 auto;padding-left:calc(16px + var(--sl));padding-right:calc(16px + var(--sr))}
-.bar{position:sticky;top:0;z-index:6;background:#140d2bee;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding-top:env(safe-area-inset-top);border-bottom:1px solid #ffffff0d}
+.bar{position:sticky;top:0;z-index:13;background:#140d2bee;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding-top:env(safe-area-inset-top);border-bottom:1px solid #ffffff0d}
 .bar .wrap{display:flex;align-items:center;gap:10px;height:60px}
 .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;flex:none}
 .logo svg{width:28px;height:28px}
@@ -107,10 +107,10 @@ body[data-tab=home] #v-home,body[data-tab=markets] #v-markets,body[data-tab=pred
 .act{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 4px;border-bottom:1px solid var(--line);font-size:14px}
 .act:last-child{border-bottom:0}
 .act .r{text-align:end;font-weight:700}
-.page{position:fixed;inset:0;z-index:8;background:var(--bg);overflow-y:auto;padding-bottom:130px;transform:translateX(100%);transition:transform .22s ease;visibility:hidden}
+.page{position:fixed;inset:calc(61px + env(safe-area-inset-top)) 0 0 0;z-index:8;background:var(--bg);overflow-y:auto;padding-bottom:130px;transform:translateX(100%);transition:transform .22s ease;visibility:hidden}
 .page.on{transform:none;visibility:visible}
-.page .top{position:sticky;top:0;z-index:2;background:#140d2bee;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding-top:env(safe-area-inset-top)}
-.page .top .wrap{display:flex;align-items:center;gap:10px;height:60px}
+.page .top{position:sticky;top:0;z-index:2;background:#140d2bee;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.page .top .wrap{display:flex;align-items:center;gap:10px;height:52px}
 .dh{display:flex;align-items:center;gap:12px;margin-top:8px}
 .dprice{font-size:clamp(34px,9vw,48px);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin-top:12px}
 .tf{display:flex;gap:6px;overflow-x:auto;margin:14px 0 4px;scrollbar-width:none}.tf::-webkit-scrollbar{display:none}
