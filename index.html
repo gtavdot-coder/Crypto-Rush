@@ -320,7 +320,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset">Start over</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
-    <footer>Crypto Rush v3.2 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v3.3 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -869,6 +869,16 @@ function rAcc(){const B=$('accBox');
     <form class="fm" id="npF"><input id="npPw" type="password" autocomplete="new-password" placeholder="New password" minlength="6" required><input id="npPw2" type="password" autocomplete="new-password" placeholder="Type it again" minlength="6" required><div class="hint" id="npH"></div><button class="cta" style="background:var(--acc);color:var(--acc-ink)">Save password</button></form>`;
     $('npF').onsubmit=async e=>{e.preventDefault();const h=$('npH');if($('npPw').value!==$('npPw2').value){h.className='hint down';h.textContent="Those don't match";return}
       try{const {error}=await sb.auth.updateUser({password:$('npPw').value});if(error)throw error;toast('Password changed');closeAcct();refreshMe()}catch(x){h.className='hint down';h.textContent=x.message||'Could not save'}};return}
+  if(accView==='admin'){if(!online()||!me.is_admin){closeAcct();return}B.innerHTML=`${X}<h2 style="margin-bottom:4px">Admin panel</h2><p class="dim" style="font-size:14px;margin:0 0 10px">Owner only. Your account never shows on the leaderboards.</p>
+    <div class="pst num" style="grid-template-columns:1fr;margin:0 0 12px"><div><small>Your cash</small><b id="admCash">${money(st.cash,2)}</b></div></div>
+    <div class="schips" style="grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 8px">${[1000,10000,100000,1000000].map(v=>`<button data-adm="${v}" class="hi">+${v>=1e6?v/1e6+'M':v/1e3+'K'}</button>`).join('')}${[1000,10000,100000,1000000].map(v=>`<button data-adm="${-v}" class="lo">−${v>=1e6?v/1e6+'M':v/1e3+'K'}</button>`).join('')}</div>
+    <form class="fm" id="admF" style="margin-top:12px"><input id="admV" inputmode="decimal" placeholder="Amount, like 2500"><div class="btns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><button type="button" data-admf="add">Add</button><button type="button" data-admf="sub">Remove</button><button type="button" data-admf="set">Set to</button></div><div class="hint" id="admH"></div></form>
+    <button class="link" id="admBack">Back to profile</button>`;
+    const run=async(args,msg)=>{try{const r=await rpc('admin_cash',args);await sync();$('admCash').textContent=money(+r.cash,2);$('admH').className='hint up';$('admH').textContent=msg}catch(x){$('admH').className='hint down';$('admH').textContent=x.message}};
+    B.querySelectorAll('[data-adm]').forEach(b=>b.onclick=()=>{const v=+b.dataset.adm;run({amount:v},(v>0?'Added ':'Removed ')+money(Math.abs(v),0))});
+    B.querySelectorAll('[data-admf]').forEach(b=>b.onclick=()=>{const v=parseFloat(($('admV').value||'').replace(/[^0-9.]/g,''));if(!(v>=0)){$('admH').className='hint down';$('admH').textContent='Type an amount first';return}
+      const f=b.dataset.admf;run(f==='set'?{amount:0,set_to:v}:{amount:f==='add'?v:-v},f==='set'?'Cash set to '+money(v,2):(f==='add'?'Added ':'Removed ')+money(v,2))});
+    $('admBack').onclick=()=>showProfile(me.nickname);return}
   if(accView==='nick'){const g=guestHas();B.innerHTML=`<h2 style="margin-bottom:4px">Pick your nickname</h2><p class="dim" style="font-size:14px;margin:0 0 12px">This is your name on the leaderboards. Nobody else can have it.</p>
     <form class="fm" id="nickF"><input id="nk" maxlength="16" autocomplete="nickname" autocapitalize="off" spellcheck="false" placeholder="3 to 16 letters, numbers or _" required><div class="hint dim" id="nkH"></div>
     ${g?`<label class="ck"><input type="checkbox" id="nkImp" checked><span>Bring my guest wallet over (${money(g.cash+(g.bets||[]).reduce((a,b)=>a+b.stake,0),2)} cash plus holdings, up to $100,000 total)</span></label>`:''}
@@ -882,13 +892,13 @@ function rAcc(){const B=$('accBox');
   if(accView==='me'||accView==='view')return showProfile(accView==='me'?me.nickname:accView.prof)}
 async function showProfile(nick){const B=$('accBox');accView=nick===me?.nickname?'me':{prof:nick};B.innerHTML=X+'<p class="dim">Loading…</p>';$('acc').classList.add('on');
   try{const p=await rpc('profile',{nick});const tot=p.won+p.lost,wr=tot?Math.round(p.won/tot*100)+'%':'—',mine=me&&me.nickname&&p.nickname.toLowerCase()===me.nickname.toLowerCase();
-    B.innerHTML=`${X}<div style="display:flex;gap:12px;align-items:center;margin-bottom:4px"><span class="pav">${esc(p.nickname[0].toUpperCase())}</span><span><h2>${esc(p.nickname)}</h2><span class="dim" style="font-size:13px">#${p.rank} of ${p.players} · ${RANKS[rankOf(+p.value)][1]} · since ${new Date(p.since).toLocaleDateString([], {month:'short',year:'numeric'})}</span></span></div>
+    B.innerHTML=`${X}<div style="display:flex;gap:12px;align-items:center;margin-bottom:4px"><span class="pav">${esc(p.nickname[0].toUpperCase())}</span><span><h2>${esc(p.nickname)}</h2><span class="dim" style="font-size:13px">${p.hidden?(mine&&me.is_admin?'Owner':'Hidden')+' · not ranked':'#'+p.rank+' of '+p.players} · ${RANKS[rankOf(+p.value)][1]} · since ${new Date(p.since).toLocaleDateString([], {month:'short',year:'numeric'})}</span></span></div>
     <div class="pst num"><div><small>Total value</small><b>${money(+p.value,2)}</b></div><div><small>All-time gain</small><b class="${p.gain>=0?'up':'down'}">${sgn(+p.gain)}</b></div>
     <div><small>15 min record</small><b>${p.won}W · ${p.lost}L</b></div><div><small>Win rate</small><b>${wr}</b></div>
     <div><small>Sold early</small><b>${p.sold}</b></div><div><small>Best result</small><b class="${p.best>0?'up':p.best<0?'down':''}">${sgn(+p.best)}</b></div>
     <div><small>Trades made</small><b>${p.trades}</b></div><div><small>Slot spins</small><b>${p.spins??0}</b></div><div><small>Best slot win</small><b class="${p.slot_best>0?'up':''}">${sgn(+(p.slot_best||0))}</b></div><div><small>Favorite market</small><b>${esc(p.fav||'—')}</b></div></div>
-    ${mine?'<div class="btns"><button id="pPw">Change password</button><button id="pOut">Sign out</button></div>':''}`;
-    if(mine)$('pPw').onclick=()=>{accView='newpw';rAcc()};if(mine)$('pOut').onclick=async()=>{await sb.auth.signOut();closeAcct();toast('Signed out. Playing as guest.')}}
+    ${mine?'<div class="btns">'+(me.is_admin?'<button id="pAdm" style="background:var(--acc);color:var(--acc-ink)">Admin panel</button>':'')+'<button id="pPw">Change password</button><button id="pOut">Sign out</button></div>':''}`;
+    if(mine&&me.is_admin)$('pAdm').onclick=()=>{accView='admin';rAcc()};if(mine)$('pPw').onclick=()=>{accView='newpw';rAcc()};if(mine)$('pOut').onclick=async()=>{await sb.auth.signOut();closeAcct();toast('Signed out. Playing as guest.')}}
   catch(e){B.innerHTML=X+`<p>${esc(e.message)}</p>`}}
 
 /* leaderboard */

@@ -70,6 +70,8 @@ create table if not exists public.bets (
   closed_at   timestamptz
 );
 alter table public.bets add column if not exists entry numeric;
+alter table public.profiles add column if not exists hidden boolean not null default false;
+alter table public.profiles add column if not exists is_admin boolean not null default false;
 create index if not exists bets_user on public.bets(user_id, status, round_end);
 
 -- Price caches filled by the server (never by players)
@@ -419,7 +421,7 @@ begin
   select * into pr from public.profiles where id = u;
   if not found then return jsonb_build_object('nickname', null); end if;
   return jsonb_build_object(
-    'nickname', pr.nickname::text, 'cash', pr.cash, 'imported', pr.imported, 'created_at', pr.created_at,
+    'nickname', pr.nickname::text, 'cash', pr.cash, 'imported', pr.imported, 'is_admin', pr.is_admin, 'hidden', pr.hidden, 'created_at', pr.created_at,
     'bonus_ready', pr.bonus_day is null or pr.bonus_day < (now() at time zone 'utc')::date,
     'hold', coalesce((select jsonb_object_agg(sym, jsonb_build_object('q', q, 'cost', cost)) from public.holdings where user_id = u and q > 0), '{}'),
     'bets', coalesce((select jsonb_agg(to_jsonb(b) order by b.placed_at) from public.bets b where b.user_id = u and b.status = 'open'), '[]'),
@@ -442,13 +444,14 @@ begin
   end loop;
 end $$;
 
-create or replace function public._values() returns table(id uuid, nickname text, value numeric, created_at timestamptz)
+drop function if exists public._values();
+create or replace function public._values() returns table(id uuid, nickname text, value numeric, created_at timestamptz, hidden boolean)
 language sql stable security definer set search_path = public, extensions as $$
   select p.id, p.nickname::text,
          p.cash
          + coalesce((select sum(h.q * c.price) from public.holdings h join public.price_cache c on c.sym = h.sym where h.user_id = p.id), 0)
          + coalesce((select sum(b.stake) from public.bets b where b.user_id = p.id and b.status = 'open'), 0),
-         p.created_at
+         p.created_at, p.hidden
   from public.profiles p $$;
 
 -- board: 'value' (total value), 'week' (profit on trades and markets closed in the last 7 days), 'wins' (15 min win rate, 5+ markets)
@@ -463,19 +466,19 @@ begin
       from (select p.nickname::text nickname, count(*) n,
                    round(100.0 * count(*) filter (where b.status = 'win') / nullif(count(*) filter (where b.status in ('win','lose')),0), 1) rate
             from public.bets b join public.profiles p on p.id = b.user_id
-            where b.status in ('win','lose') group by p.nickname having count(*) >= 5) s
+            where b.status in ('win','lose') and not p.hidden group by p.nickname having count(*) >= 5) s
       order by rate desc, n desc limit lim) t;
   elsif board = 'week' then
     select coalesce(jsonb_agg(x order by rk), '[]') into r from (
       select row_number() over (order by g desc) rk, jsonb_build_object('rank', row_number() over (order by g desc), 'nickname', nickname, 'score', round(g, 2)) x
       from (select p.nickname::text nickname, sum(b.pay - b.stake) g
             from public.bets b join public.profiles p on p.id = b.user_id
-            where b.status <> 'open' and b.closed_at > now() - interval '7 days' group by p.nickname) s
+            where b.status <> 'open' and b.closed_at > now() - interval '7 days' and not p.hidden group by p.nickname) s
       order by g desc limit lim) t;
   else
     select coalesce(jsonb_agg(x order by rk), '[]') into r from (
       select row_number() over (order by value desc) rk, jsonb_build_object('rank', row_number() over (order by value desc), 'nickname', nickname, 'score', round(value, 2)) x
-      from public._values() order by value desc limit lim) t;
+      from public._values() where not hidden order by value desc limit lim) t;
   end if;
   return r;
 end $$;
@@ -487,10 +490,10 @@ begin
   select * into v from public._values() where nickname::extensions.citext = nick::extensions.citext;
   if not found then raise exception 'No player called %', nick; end if;
   pid := v.id;
-  select count(*) + 1 into rk from public._values() x where x.value > v.value;
+  select case when v.hidden then null else count(*) + 1 end into rk from public._values() x where x.value > v.value and not x.hidden;
   return jsonb_build_object(
     'nickname', v.nickname, 'value', round(v.value, 2), 'gain', round(v.value - 10000, 2), 'rank', rk,
-    'players', (select count(*) from public.profiles), 'since', v.created_at,
+    'players', (select count(*) from public.profiles where not hidden), 'hidden', v.hidden, 'since', v.created_at,
     'trades', (select count(*) from public.trades where user_id = pid),
     'won',  (select count(*) from public.bets where user_id = pid and status = 'win'),
     'lost', (select count(*) from public.bets where user_id = pid and status = 'lose'),
@@ -565,3 +568,24 @@ end $$;
 revoke all on function public._reel() from public, anon, authenticated;
 grant execute on function public.spin(numeric) to authenticated;
 revoke execute on function public.spin(numeric) from anon, public;
+
+------------------------------------------------------------------
+-- Owner tools. Only players with is_admin = true can use these.
+-- Admins and hidden players never appear on leaderboards.
+------------------------------------------------------------------
+create or replace function public.admin_cash(amount numeric, set_to numeric default null) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); c numeric;
+begin
+  if not (select is_admin from public.profiles where id = u) then raise exception 'Owner only'; end if;
+  if set_to is not null then
+    if set_to < 0 or set_to > 1000000000 then raise exception 'Pick an amount from $0 to $1,000,000,000'; end if;
+    update public.profiles set cash = round(set_to, 2) where id = u returning cash into c;
+  else
+    if amount is null or abs(amount) > 1000000000 then raise exception 'Amount too big'; end if;
+    update public.profiles set cash = greatest(0, round(cash + amount, 2)) where id = u returning cash into c;
+  end if;
+  return jsonb_build_object('cash', c);
+end $$;
+grant execute on function public.admin_cash(numeric, numeric) to authenticated;
+revoke execute on function public.admin_cash(numeric, numeric) from anon, public;
