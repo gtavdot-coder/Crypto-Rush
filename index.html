@@ -41,8 +41,22 @@ footer{padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .chip{background:#ffffff14;border-radius:999px;padding:6px 12px;font-size:14px;font-variant-numeric:tabular-nums}
 .chip.rank{background:var(--acc);color:var(--acc-ink);font-weight:700}
-main{padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}#side{order:2}main>section:nth-child(n+3){order:3}
-@media(min-width:900px){main{grid-template-columns:minmax(0,340px) minmax(0,1fr)}#side{grid-row:span 3;order:0}main>section:nth-child(n+3){order:0}}
+main{padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr);max-width:780px}
+main>section{display:none}body[data-tab=home] [data-t=home],body[data-tab=markets] [data-t=markets],body[data-tab=live] [data-t=live],body[data-tab=mine] [data-t=mine]{display:block}
+body:not([data-tab=home]) header .chips,body:not([data-tab=home]) .worth small{display:none}
+body:not([data-tab=home]) .worth b{font-size:26px}
+body:not([data-tab=home]) header{padding-bottom:12px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:7;background:#1b1338f2;backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left))}
+nav button{background:transparent;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--dim);padding:6px 0;min-height:52px;position:relative}
+nav svg{width:24px;height:24px}
+nav button[aria-current=page]{color:var(--acc)}
+nav .badge{position:absolute;top:4px;left:calc(50% + 8px);background:var(--acc);color:var(--acc-ink);border-radius:999px;font-size:11px;padding:0 6px;line-height:18px}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.movers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mv{display:grid;gap:2px;text-align:start;background:var(--bg);padding:12px;border-radius:16px;min-height:0;font-weight:400}
+.mv b{font-size:15px}.mv .ic{width:28px;height:28px;font-size:10px;margin-bottom:4px}
+.big2{font-size:15px;font-variant-numeric:tabular-nums}
+.link{background:transparent;color:var(--acc);padding:0;min-height:36px}
 section{background:var(--panel);border-radius:20px;padding:16px}
 h2{font-size:17px;margin:0 0 10px}
 .coins{display:grid;gap:6px}
@@ -83,8 +97,8 @@ td{padding:9px 4px;border-bottom:1px solid var(--line)}
 td:not(:first-child),th:not(:first-child){text-align:end}
 .empty{color:var(--dim);font-size:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(140%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;transition:transform .25s;z-index:9;max-width:90vw;text-align:center}
-.toast.on{transform:translateX(-50%) translateY(0)}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(140%);opacity:0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;transition:transform .25s;z-index:9;max-width:90vw;text-align:center}
+.toast.on{transform:translateX(-50%) translateY(0);opacity:1}
 .modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:16px;z-index:8}
 .modal.on{display:grid}
 .modal div{background:var(--panel);border-radius:20px;padding:20px;max-width:380px}
@@ -110,12 +124,28 @@ footer{padding:4px 16px 28px;color:var(--dim);font-size:13px;text-align:center}
 </div></header>
 
 <main class="wrap">
-  <section id="side">
+  <section data-t="home">
+    <h2>Biggest moves today</h2>
+    <div class="movers" id="movers"></div>
+  </section>
+
+  <section data-t="home">
+    <h2>Daily bonus</h2>
+    <p class="meta" style="margin:0 0 10px">Free play money every day. Come back tomorrow for more.</p>
+    <button id="bonus" class="go" style="width:100%">Claim daily $500 bonus</button>
+  </section>
+
+  <section data-t="home">
+    <h2>Recent trades</h2>
+    <div id="recent"></div>
+  </section>
+
+  <section data-t="markets">
     <h2>Markets</h2>
     <div class="coins" id="coins"></div>
   </section>
 
-  <section>
+  <section data-t="live">
     <div class="hero">
       <div class="ic" id="selIc" style="width:44px;height:44px"></div>
       <div><div style="font-weight:700" id="selName">Bitcoin</div><div class="big" id="selPrice">—</div></div>
@@ -135,19 +165,25 @@ footer{padding:4px 16px 28px;color:var(--dim);font-size:13px;text-align:center}
     </div>
   </section>
 
-  <section>
+  <section data-t="mine">
     <h2>Your coins</h2>
     <div id="hold"></div>
   </section>
 
-  <section>
+  <section data-t="mine">
     <h2>Trade history</h2>
     <div id="hist"></div>
-    <div class="row"><button id="bonus">Claim daily $500 bonus</button><button id="reset">Start over</button></div>
+    <div class="row"><button id="reset">Start over</button></div>
   </section>
 </main>
 <footer>Just for fun. Play money only: nothing can be bought, paid in or cashed out. <span id="src">Prices from the Coinbase public market feed.</span></footer>
 
+<nav id="nav" aria-label="Sections">
+<button data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+<button data-go="markets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Markets</button>
+<button data-go="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 7-9"/><circle cx="19" cy="5" r="1.5" fill="currentColor"/></svg>Live</button>
+<button data-go="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18"/></svg>My coins<span class="badge" id="badge" hidden></span></button>
+</nav>
 <div class="toast" id="toast" role="status"></div>
 <div class="modal" id="modal"><div><p>Start over with a fresh $10,000 wallet? Your coins and history will be cleared.</p><div class="row"><button id="mYes" style="background:var(--down);color:#2b0309">Start over</button><button id="mNo">Keep playing</button></div></div></div>
 
@@ -161,7 +197,7 @@ const COINS=[
 ];
 const START=10000,KEY='cryptoRush.v1';
 const M={};COINS.forEach(([s,n,c,ref])=>M[s]={s,n,c,price:0,open:0,hi:0,lo:0,series:[],ticks:[],ref});
-let st={cash:START,hold:{},hist:[],bonus:'',sel:'BTC',side:'buy',tf:60};const TF={1:'minute (live)',5:'5 minutes',15:'15 minutes',30:'30 minutes',60:'1 hour',120:'2 hours',180:'3 hours'};
+let st={cash:START,hold:{},hist:[],bonus:'',sel:'BTC',side:'buy',tf:60,tab:'home'};const TF={1:'minute (live)',5:'5 minutes',15:'15 minutes',30:'30 minutes',60:'1 hour',120:'2 hours',180:'3 hours'};
 let mode='wait';
 const $=i=>document.getElementById(i);
 const money=(v,d)=>{const a=Math.abs(v);d=d??(a>=1?2:a>=.01?4:8);return (v<0?'-$':'$')+a.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
@@ -177,7 +213,11 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 function worth(){let w=st.cash;for(const s in st.hold)w+=st.hold[s].q*(M[s]?.price||0);return w}
 function rank(w){return w>=100000?'Legend':w>=50000?'Whale':w>=20000?'Shark':w>=12500?'Trader':w>=START?'Rookie':'Bag holder'}
 
-function renderCoins(){
+function renderMovers(){
+  const list=COINS.map(c=>M[c[0]]).filter(c=>c.open&&c.price).sort((a,b)=>Math.abs(b.price/b.open-1)-Math.abs(a.price/a.open-1)).slice(0,6);
+  $('movers').innerHTML=list.length?list.map(c=>{const ch=(c.price/c.open-1)*100;return `<button class="mv" data-s="${c.s}"><span class="ic" style="background:${c.c}">${c.s.slice(0,4)}</span><b>${c.n}</b><span class="big2">${money(c.price)}</span><span class="${ch>=0?'up':'down'}">${pct(ch)}</span></button>`}).join(''):'<p class="empty">Waiting for prices…</p>';
+}
+function renderCoins(){renderMovers();
   $('coins').innerHTML=COINS.map(([s])=>{const c=M[s];const ch=c.open?(c.price/c.open-1)*100:0;
    return `<button class="coin" data-s="${s}" aria-pressed="${st.sel===s}"><span class="ic" style="background:${c.c}">${s.slice(0,4)}</span><span class="n"><b>${c.n}</b><span>${s}${st.hold[s]?' · held':''}</span></span><span class="p"><b data-p="${s}">${c.price?money(c.price):'—'}</b><span data-c="${s}" class="${ch>=0?'up':'down'}">${c.open?pct(ch):''}</span></span></button>`}).join('');
 }
@@ -202,6 +242,8 @@ function renderWallet(){
   const rows=Object.entries(st.hold).filter(([,h])=>h.q>0);
   $('hold').innerHTML=rows.length?`<table><thead><tr><th>Coin</th><th>Amount</th><th>Value</th><th>Gain</th></tr></thead><tbody>${rows.map(([s,h])=>{const v=h.q*M[s].price,g=v-h.cost;return `<tr><td><b>${s}</b></td><td>${qty(h.q)}</td><td>${money(v,2)}</td><td class="${g>=0?'up':'down'}">${(g>=0?'+':'')+money(g,2)}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">No coins yet. Pick a market and hit Buy.</p>';
   $('hist').innerHTML=st.hist.length?`<table><thead><tr><th>Trade</th><th>Price</th><th>Total</th></tr></thead><tbody>${st.hist.slice(0,25).map(h=>`<tr><td><span class="${h.side==='buy'?'up':'down'}">${h.side==='buy'?'Bought':'Sold'}</span> ${qty(h.q)} ${h.s}<br><span class="meta">${new Date(h.t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</span></td><td>${money(h.p)}</td><td>${money(h.usd,2)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Your trades will show up here.</p>';
+  $('recent').innerHTML=st.hist.length?`<table><tbody>${st.hist.slice(0,3).map(h=>`<tr><td><span class="${h.side==='buy'?'up':'down'}">${h.side==='buy'?'Bought':'Sold'}</span> ${qty(h.q)} ${h.s}</td><td>${money(h.usd,2)}</td></tr>`).join('')}</tbody></table><button class="link" data-go="mine">See all trades</button>`:'<p class="empty">No trades yet.</p><button class="link" data-go="markets">Browse markets</button>';
+  const n=rows.length;$('badge').hidden=!n;$('badge').textContent=n;
   $('bonus').disabled=st.bonus===today();$('bonus').textContent=st.bonus===today()?'Bonus claimed today':'Claim daily $500 bonus';
   updTrade();
 }
@@ -259,7 +301,7 @@ function setPrice(s,p,o,hi,lo){
 }
 let selT,walT;
 function schedSel(){if(!selT)selT=setTimeout(()=>{selT=0;renderSel()},400)}
-function schedWallet(){if(!walT)walT=setTimeout(()=>{walT=0;renderWallet()},1000)}
+function schedWallet(){if(!walT)walT=setTimeout(()=>{walT=0;renderWallet();if(st.tab==='home')renderMovers()},1000)}
 
 function setMode(m){mode=m;const d=$('dot'),f=$('feed');
   d.className='dot '+(m==='live'?'live':m==='sim'?'sim':'');
@@ -297,9 +339,12 @@ function startSim(){
 function stopSim(){clearInterval(simT);simT=0}
 
 /* events */
-$('coins').addEventListener('click',e=>{const b=e.target.closest('.coin');if(!b)return;st.sel=b.dataset.s;save();
-  document.querySelectorAll('.coin').forEach(x=>x.setAttribute('aria-pressed',x===b));renderSel();
-  if(innerWidth<900)$('selPrice').scrollIntoView({behavior:'smooth',block:'center'})});
+function tab(t){if(!['home','markets','live','mine'].includes(t))t='home';st.tab=t;document.body.dataset.tab=t;
+  document.querySelectorAll('#nav button').forEach(b=>b.dataset.go===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  if(t==='live')renderSel();if(t==='home')renderMovers();save();scrollTo(0,0)}
+function pick(s){if(!M[s])return;st.sel=s;document.querySelectorAll('.coin').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===s));tab('live')}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){tab(g.dataset.go);return}
+  const c=e.target.closest('.coin,.mv');if(c)pick(c.dataset.s)});
 $('tf').addEventListener('click',e=>{const m=+e.target.dataset.m;if(!m)return;st.tf=m;save();draw()});
 let dk=0;setInterval(()=>{if(st.tf===1||++dk%10===0)draw()},500);
 $('bBuy').onclick=()=>{st.side='buy';updTrade()};
@@ -327,7 +372,7 @@ $('fs').onclick=()=>{autoFs=false;isFs()?exitFs():goFs()};
 if(!(D.fullscreenEnabled||D.webkitFullscreenEnabled))$('fs').hidden=true;
 
 function start(d){
-  load(d&&d.st);renderCoins();renderSel();renderWallet();connect();
+  load(d&&d.st);renderCoins();renderSel();renderWallet();tab(st.tab);connect();
 }
 window.claude?.hot?.snapshot?.(()=>({st}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
