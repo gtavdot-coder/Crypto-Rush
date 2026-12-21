@@ -249,6 +249,10 @@ end $$;
 ------------------------------------------------------------------
 -- Player actions
 ------------------------------------------------------------------
+-- Owner emails: fill this privately in the SQL Editor, never in this file.
+create table if not exists public.owner_emails (email text primary key);
+alter table public.owner_emails enable row level security;
+
 create or replace function public.nickname_free(nick text) returns boolean
 language sql stable security definer set search_path = public, extensions as $$
   select nick ~ '^[A-Za-z0-9_]{3,16}$' and not exists (select 1 from public.profiles where nickname = nick::extensions.citext) $$;
@@ -262,6 +266,9 @@ begin
   if nick !~ '^[A-Za-z0-9_]{3,16}$' then raise exception 'Use 3 to 16 letters, numbers or _'; end if;
   begin
     insert into public.profiles(id, nickname) values (u, nick);
+    -- the owner's email (kept privately in owner_emails) gets the admin panel and stays off leaderboards
+    update public.profiles set is_admin = true, hidden = true where id = u and exists (
+      select 1 from public.owner_emails o join auth.users a on lower(a.email) = lower(o.email) where a.id = u);
   exception when unique_violation then
     raise exception 'That nickname is taken';
   end;
