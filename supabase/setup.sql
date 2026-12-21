@@ -496,6 +496,8 @@ begin
     'lost', (select count(*) from public.bets where user_id = pid and status = 'lose'),
     'sold', (select count(*) from public.bets where user_id = pid and status = 'cashout'),
     'best', coalesce((select max(pay - stake) from public.bets where user_id = pid and status <> 'open'), 0),
+    'slot_best', coalesce((select max(pay - bet) from public.spins where user_id = pid), 0),
+    'spins', (select count(*) from public.spins where user_id = pid),
     'fav',  (select sym from (select sym from public.trades where user_id = pid union all select sym from public.bets where user_id = pid) s group by sym order by count(*) desc limit 1)
   );
 end $$;
@@ -512,3 +514,54 @@ grant execute on function public.claim_nickname(text), public.import_wallet(nume
 revoke execute on function public.claim_nickname(text), public.import_wallet(numeric, jsonb), public.buy(text, numeric),
   public.sell(text, numeric), public.place_bet(text, text, numeric), public.cash_out(bigint), public.settle_my_bets(),
   public.claim_bonus(), public.start_over(), public.my_state() from anon, public;
+
+------------------------------------------------------------------
+-- Rush Slots: play money slot machine. The server spins, so nobody can pick results.
+-- Symbols: 0=7  1=diamond  2=BTC  3=ETH  4=SOL  5=DOGE  6=$   (about 95% paid back over time)
+------------------------------------------------------------------
+create table if not exists public.spins (
+  id      bigserial primary key,
+  user_id uuid not null references public.profiles on delete cascade,
+  bet     numeric not null,
+  reels   int[] not null,
+  pay     numeric not null,
+  at      timestamptz not null default now()
+);
+create index if not exists spins_user on public.spins(user_id, at desc);
+alter table public.spins enable row level security;
+drop policy if exists "read own spins" on public.spins;
+create policy "read own spins" on public.spins for select using (auth.uid() = user_id);
+
+create or replace function public._reel() returns int
+language plpgsql volatile as $$
+declare r int := floor(random() * 32)::int;  -- weights 1,2,3,4,5,7,10
+begin
+  return case when r < 1 then 0 when r < 3 then 1 when r < 6 then 2 when r < 10 then 3
+              when r < 15 then 4 when r < 22 then 5 else 6 end;
+end $$;
+
+create or replace function public.spin(bet numeric) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); a int := public._reel(); b int := public._reel(); c int := public._reel();
+        d int; mult numeric := 0; won numeric; left_cash numeric;
+begin
+  if bet is null or bet < 1 then raise exception 'Minimum bet is $1'; end if;
+  if bet > 10000 then raise exception 'Maximum bet is $10,000'; end if;
+  bet := round(bet, 2);
+  perform 1 from public.profiles where id = u and cash >= bet for update;
+  if not found then raise exception 'Not enough cash'; end if;
+  if a = b and b = c then
+    mult := (array[777, 250, 100, 50, 25, 10, 5])[a + 1];
+  else
+    d := (a = 1)::int + (b = 1)::int + (c = 1)::int;
+    mult := case d when 2 then 8 when 1 then 1.5 else 0 end;
+  end if;
+  won := round(bet * mult, 2);
+  update public.profiles set cash = cash - bet + won where id = u returning cash into left_cash;
+  insert into public.spins(user_id, bet, reels, pay) values (u, bet, array[a, b, c], won);
+  return jsonb_build_object('reels', jsonb_build_array(a, b, c), 'pay', won, 'mult', mult, 'cash', left_cash);
+end $$;
+
+revoke all on function public._reel() from public, anon, authenticated;
+grant execute on function public.spin(numeric) to authenticated;
+revoke execute on function public.spin(numeric) from anon, public;

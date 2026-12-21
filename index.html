@@ -194,6 +194,47 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 }
 @media(min-width:700px){.pgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.slotv{position:fixed;inset:calc(61px + env(safe-area-inset-top)) 0 0 0;z-index:12;background:radial-gradient(120% 80% at 50% 0%,#3a1d6e 0%,#140d2b 60%);overflow-y:auto;transform:translateY(100%);transition:transform .25s ease;visibility:hidden;padding:14px 16px 40px}
+.slotv.on{transform:none;visibility:visible}
+.slotv .in{max-width:460px;margin:0 auto}
+.sl-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sl-top h2{flex:1;font-size:20px;letter-spacing:.04em}
+.cab{position:relative;border-radius:30px;padding:18px 16px 18px;background:linear-gradient(180deg,#2c1a5c,#1a1038);box-shadow:0 0 0 2px #ffd23f55 inset,0 0 0 6px #120a26,0 0 0 8px #ffd23f44,0 18px 50px #0009}
+.marq{text-align:center;font-weight:800;font-size:22px;letter-spacing:.18em;margin-bottom:12px;background:linear-gradient(90deg,#ffd23f,#fff3b8,#ffd23f);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 18px #ffd23f55}
+.lights{display:flex;justify-content:space-between;padding:0 6px;margin:-4px 0 10px}.lights i{width:8px;height:8px;border-radius:50%;background:#ffd23f;opacity:.25;animation:blink 1.2s infinite}.lights i:nth-child(even){animation-delay:.6s}
+.cab.won .lights i{animation-duration:.25s}
+@keyframes blink{50%{opacity:1;box-shadow:0 0 8px #ffd23f}}
+.reels{--h:84px;position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px;border-radius:20px;background:#0b0618;box-shadow:inset 0 6px 18px #000c}
+.reel{height:calc(var(--h)*3);overflow:hidden;border-radius:14px;background:linear-gradient(180deg,#d9d3ee,#fff 30%,#fff 70%,#d9d3ee);position:relative}
+.reel::before,.reel::after{content:"";position:absolute;left:0;right:0;height:34%;z-index:2;pointer-events:none}
+.reel::before{top:0;background:linear-gradient(#0b0618cc,#0b061800)}.reel::after{bottom:0;background:linear-gradient(#0b061800,#0b0618cc)}
+.strip{will-change:transform}
+.sym{height:var(--h);display:grid;place-items:center;font-size:44px;font-weight:800;line-height:1}
+.sym b{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;font-size:32px;color:#fff}
+.s7{color:#e3242b;font-size:56px;font-style:italic;text-shadow:2px 2px 0 #ffd23f,0 0 1px #000}
+.sBTC b{background:#f7931a}.sETH b{background:#627eea}.sSOL b{background:linear-gradient(135deg,#9945ff,#14f195)}.sDOGE b{background:#c2a633}
+.sUSD{color:#139a52;font-size:56px;text-shadow:0 2px 0 #0b5d31}
+.pay{position:absolute;left:-2px;right:-2px;top:calc(8px + var(--h));height:var(--h);border-top:2px solid #ffd23f99;border-bottom:2px solid #ffd23f99;pointer-events:none;z-index:3;border-radius:6px}
+.cab.won .pay{border-color:#ffd23f;box-shadow:0 0 18px #ffd23f,inset 0 0 18px #ffd23f88}
+.res{text-align:center;min-height:56px;margin:12px 0 4px;display:grid;place-items:center}
+.res b{font-size:30px;color:var(--acc);text-shadow:0 0 16px #ffd23f88}.res.big b{font-size:40px;animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.sbet{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center;margin-top:6px}
+.sbet button{min-height:52px;font-size:24px;border-radius:16px;padding:0}
+.sbet .amt{margin:0}
+.schips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0 12px}.schips button{min-height:40px;padding:0;font-size:14px;border-radius:12px}
+.spinb{width:100%;min-height:64px;font-size:22px;font-weight:800;letter-spacing:.08em;border-radius:20px;background:linear-gradient(180deg,#ffe066,#ffb703);color:#2a1700;box-shadow:0 6px 0 #b77900,0 10px 24px #ffb70355;transition:transform .08s,box-shadow .08s}
+.spinb:active{transform:translateY(4px);box-shadow:0 2px 0 #b77900}
+.spinb:disabled{opacity:.6}
+.ptab{margin-top:16px;background:#ffffff0a;border-radius:18px;padding:10px 14px;font-size:14px}
+.ptab summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+.ptab .pr{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-top:1px solid #ffffff10}.ptab .pr span{font-size:20px;letter-spacing:4px}
+.ptab .mini{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:14px;color:#fff;font-weight:800;margin-right:2px}
+.slast{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;font-size:13px}.slast span{background:#ffffff10;border-radius:999px;padding:3px 10px}
+#slotBtn svg{width:24px;height:24px}
+@media(max-width:430px){.acb span{display:none}.acb{padding:0;min-width:40px;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.strip{transition-duration:.01s!important}}
+@media(max-width:430px){.logo span{display:none}}
 </style>
 </head>
 <body data-tab="home" class="noacct">
@@ -202,6 +243,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
   <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#ffd23f"/><path d="M9 20l5-6 4 3 6-8" stroke="#1a1200" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Crypto Rush</span></div>
   <button class="wal" id="wal" data-go="mine" aria-label="Your wallet"><b class="num" id="wTot">$10,000.00</b><small class="num" id="wPl">+$0.00</small></button>
   <span class="dot" id="dot" title="Price feed"></span>
+  <button class="ib" id="slotBtn" aria-label="Slots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="15" height="15" rx="3"/><path d="M6 9.5v6M10 9.5v6M14 9.5v6M20.5 6v7M20.5 13h-3"/><circle cx="20.5" cy="4.5" r="1.6" fill="currentColor"/></svg></button>
   <button class="ib acb acc-only" id="acctBtn" aria-label="Your account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span id="acctName">Sign in</span></button>
   <button class="ib" id="fs" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </div></header>
@@ -260,7 +302,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset">Start over</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
-    <footer>Crypto Rush v3.0 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v3.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -318,6 +360,22 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     </div>
   </div></div>
 </div>
+
+<section class="slotv" id="slotv" aria-hidden="true" aria-label="Rush Slots"><div class="in">
+  <div class="sl-top"><button class="ib" id="slBack" aria-label="Close slots"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><h2>Rush Slots</h2><span class="num" style="font-weight:700" id="slCash"></span></div>
+  <div class="cab" id="cab">
+    <div class="marq">7 7 7 · RUSH · 💎</div>
+    <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="reels" id="reels"><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><div class="pay"></div></div>
+    <div class="res" id="sRes" role="status"></div>
+  </div>
+  <div class="sbet"><button id="sMinus" aria-label="Lower bet">−</button><div class="amt"><span>$</span><input id="sBet" inputmode="decimal" autocomplete="off" value="10" aria-label="Bet per spin"></div><button id="sPlus" aria-label="Raise bet">+</button></div>
+  <div class="schips" id="sChips"><button data-sb="1">$1</button><button data-sb="10">$10</button><button data-sb="100">$100</button><button data-sb="1000">$1K</button><button data-sb="10000">$10K</button></div>
+  <button class="spinb" id="spinB">SPIN</button>
+  <div class="slast" id="sLast"></div>
+  <details class="ptab"><summary>Payouts (× your bet)</summary><div id="sPay"></div></details>
+  <p class="dim" style="font-size:12px;text-align:center;margin-top:14px">Play money only. Bets from $1 to $10,000. Pays back about 95% over time.</p>
+</div></section>
 
 <nav id="nav" aria-label="Sections">
 <button data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
@@ -440,7 +498,7 @@ function rTF(){$('tf').innerHTML=TF.map(([m,l])=>`<button data-m="${m}" aria-pre
 let touching=false;
 addEventListener('pointerdown',()=>touching=true,true);
 for(const ev of['pointerup','pointercancel'])addEventListener(ev,()=>setTimeout(()=>touching=false,80),true);
-function renderAll(force){if(touching&&!force)return;rTop();
+function renderAll(force){if(touching&&!force)return;rTop();if(slotOn&&!spinning)$('slCash').textContent=money(st.cash,2);
   if(st.tab==='home')rHome();else if(st.tab==='markets')rMarkets();else if(st.tab==='predict')rPredict();else rMine();
   rDetail();if(sheetMode)rSheet()}
 let dirty=true;setInterval(()=>{settleBets();if(dirty||st.bets.length){dirty=false;renderAll()}},1000);
@@ -449,7 +507,7 @@ const cv=$('chart');
 async function loadBars(s){const c=M[s];if(Date.now()-c.barsAt<60000)return;c.barsAt=Date.now();let b=[];
   try{if(!c.stock){const r=await fetch(`https://api.exchange.coinbase.com/products/${s}-USD/candles?granularity=900`);const d=await r.json();if(Array.isArray(d))b=d.slice(0,96).reverse().map(k=>[k[0]*1000,+k[3],+k[2],+k[1],+k[4]])}
     else{const r=await fetch(`https://api.kraken.com/0/public/OHLC?asset_class=tokenized_asset&interval=15&pair=${s}xUSD`);const j=await r.json();const k=j.result&&Object.keys(j.result).find(x=>x!=='last');if(k)b=j.result[k].slice(-96).map(v=>[v[0]*1000,+v[1],+v[2],+v[3],+v[4]])}}catch(e){}
-  if(b.length){c.bars=b;if(st.sel===s&&st.tf===900)draw()}}
+  if(b.length){c.bars=b;dirty=true;if(detailOpen&&st.sel===s)draw()}}
 function barsOf(c){let b=c.bars.map(x=>x.slice());
   if(!b.length){const m={};for(const [t,p] of c.series){const k=Math.floor(t/900000)*900000,o=m[k];if(!o)m[k]=[k,p,p,p,p];else{o[2]=Math.max(o[2],p);o[3]=Math.min(o[3],p);o[4]=p}}b=Object.values(m).sort((a,z)=>a[0]-z[0])}
   if(c.price){const k=Math.floor(Date.now()/900000)*900000,l=b[b.length-1];
@@ -570,10 +628,17 @@ function trade(){if(online())return srvTrade();const c=M[st.sel],a=amount('amt')
 
 /* 15-minute rounds, like Kalshi: price to beat = price when the round opened */
 const rStart=t=>Math.floor(t/BET_MS)*BET_MS,rEnd=t=>rStart(t)+BET_MS;
-function target(c){const k=rStart(Date.now());c.tg=c.tg||{};if(c.tg[k])return c.tg[k];if(!c.price)return 0;
+function target(c){const now=Date.now(),k=rStart(now);c.tg=c.tg||{};if(c.tg[k])return c.tg[k];
+  const mb=st.bets.find(b=>b.s===c.s&&b.end===k+BET_MS&&b.p0);if(mb)return c.tg[k]=mb.p0;   /* your bet's price to beat */
+  const bar=c.bars.find(b=>b[0]===k);if(bar&&bar[1]>0&&!simSet.has(c.s))return c.tg[k]=bar[1];  /* the round's real opening price */
+  if(!c.price)return 0;
   let v=0,best=Infinity;for(const q of c.series){const d=Math.abs(q[0]-k);if(d<best&&d<=60000){best=d;v=q[1]}}
   for(const q of c.ticks){const d=Math.abs(q[0]-k);if(d<best&&d<=60000){best=d;v=q[1]}}
-  return c.tg[k]=v||c.price}
+  const sim=simSet.has(c.s),tried=c.barsAt&&now-c.barsAt>8000;
+  if(!sim&&!tried)loadBars(c.s);               /* fetch the 15 min bar; until it arrives show a best guess */
+  if(v)return sim||tried?c.tg[k]=v:v;
+  if(now-k<60000||sim)return c.tg[k]=c.price;
+  return c.price}
 function priceNear(c,t){let v=0,best=Infinity;for(const arr of [c.series,c.ticks])for(const q of arr){const d=Math.abs(q[0]-t);if(d<best&&d<=90000){best=d;v=q[1]}}return v}
 const hmm=t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/i,'');
 function myPos(c){const now=Date.now(),mine=st.bets.filter(b=>b.s===c.s&&b.end===rEnd(now));if(!mine.length)return'';
@@ -622,8 +687,8 @@ let navDepth=0;
 function pushNav(){try{history.pushState({cr:++navDepth},'')}catch(e){}}
 let ignorePop=0;
 function popNav(){if(navDepth>0){navDepth--;ignorePop++;try{history.back()}catch(e){ignorePop--}}}
-addEventListener('popstate',()=>{if(ignorePop>0){ignorePop--;return}if(sheetMode&&!$('sheet').classList.contains('dock'))closeSheet(true);else if(detailOpen)closeDetail(true);navDepth=Math.max(0,navDepth-1)});
-function tab(t){if(!['home','markets','predict','mine'].concat(SB_ON?['ranks']:[]).includes(t))t='home';if(sheetMode)closeSheet(true);if(detailOpen)closeDetail();st.tab=t;document.body.dataset.tab=t;
+addEventListener('popstate',()=>{if(ignorePop>0){ignorePop--;return}if(slotOn)closeSlots(true);else if(sheetMode&&!$('sheet').classList.contains('dock'))closeSheet(true);else if(detailOpen)closeDetail(true);navDepth=Math.max(0,navDepth-1)});
+function tab(t){if(typeof slotOn!=='undefined'&&slotOn)closeSlots();if(!['home','markets','predict','mine'].concat(SB_ON?['ranks']:[]).includes(t))t='home';if(sheetMode)closeSheet(true);if(detailOpen)closeDetail();st.tab=t;document.body.dataset.tab=t;
   document.querySelectorAll('#nav button').forEach(b=>b.dataset.go===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));save();scrollTo(0,0);renderAll(true);if(t==='ranks')rRanks()}
 function openDetail(s,round){if(!M[s])return;if(sheetMode)closeSheet();st.sel=s;if(round)st.tf=0;save();detailOpen=true;rTF();$('detail').classList.add('on');$('detail').setAttribute('aria-hidden','false');$('detail').scrollTop=0;$('dact').hidden=false;pushNav();$('dact').classList.toggle('dock',matchMedia('(min-width:1000px)').matches);rDetail();requestAnimationFrame(draw);if(dockMode())openSheet(st.lastMode||'bet')}
 function closeDetail(fromPop){if(!detailOpen)return;if(sheetMode)closeSheet(true);detailOpen=false;$('detail').classList.remove('on');$('detail').setAttribute('aria-hidden','true');$('dact').hidden=true;if(!fromPop)popNav();renderAll(true)}
@@ -643,7 +708,7 @@ $('back').onclick=()=>closeDetail();
 $('dTrade').onclick=()=>{st.lastMode='trade';openSheet('trade')};
 $('dPredict').onclick=()=>{st.lastMode='bet';openSheet('bet')};
 $('sheetBg').onclick=()=>closeSheet();
-addEventListener('keydown',e=>{if(e.key==='Escape'){if($('ask').classList.contains('on'))askClose();else if(sheetMode)closeSheet();else if(detailOpen)closeDetail()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('ask').classList.contains('on'))askClose();else if(slotOn)closeSlots();else if(sheetMode)closeSheet();else if(detailOpen)closeDetail()}});
 $('bBuy').onclick=()=>{st.side='buy';rSheet()};$('bSell').onclick=()=>{st.side='sell';rSheet()};
 $('bHi').onclick=()=>{st.dir='hi';rSheet()};$('bLo').onclick=()=>{st.dir='lo';rSheet()};
 $('amt').addEventListener('input',rSheet);$('stake').addEventListener('input',rSheet);
@@ -735,7 +800,7 @@ async function showProfile(nick){const B=$('accBox');accView=nick===me?.nickname
     <div class="pst num"><div><small>Total value</small><b>${money(+p.value,2)}</b></div><div><small>All-time gain</small><b class="${p.gain>=0?'up':'down'}">${sgn(+p.gain)}</b></div>
     <div><small>15 min record</small><b>${p.won}W · ${p.lost}L</b></div><div><small>Win rate</small><b>${wr}</b></div>
     <div><small>Sold early</small><b>${p.sold}</b></div><div><small>Best result</small><b class="${p.best>0?'up':p.best<0?'down':''}">${sgn(+p.best)}</b></div>
-    <div><small>Trades made</small><b>${p.trades}</b></div><div><small>Favorite market</small><b>${esc(p.fav||'—')}</b></div></div>
+    <div><small>Trades made</small><b>${p.trades}</b></div><div><small>Slot spins</small><b>${p.spins??0}</b></div><div><small>Best slot win</small><b class="${p.slot_best>0?'up':''}">${sgn(+(p.slot_best||0))}</b></div><div><small>Favorite market</small><b>${esc(p.fav||'—')}</b></div></div>
     ${mine?'<div class="btns"><button id="pPw">Change password</button><button id="pOut">Sign out</button></div>':''}`;
     if(mine)$('pPw').onclick=()=>{accView='newpw';rAcc()};if(mine)$('pOut').onclick=async()=>{await sb.auth.signOut();closeAcct();toast('Signed out. Playing as guest.')}}
   catch(e){B.innerHTML=X+`<p>${esc(e.message)}</p>`}}
@@ -755,6 +820,45 @@ document.addEventListener('click',e=>{const t=e.target;
   const lb=t.closest('[data-lb]');if(lb){lbBoard=lb.dataset.lb;rRanks();return}});
 $('acctBtn').onclick=()=>openAcct();$('lbRefresh').onclick=()=>rRanks();
 setInterval(()=>{if(online()&&!busy&&!touching&&document.visibilityState==='visible')sync()},60000);
+
+/* ===== Rush Slots (play money). Signed in: the server spins. Guest: spins on this device. ===== */
+const SYM=[['7','s7','7'],['Diamond','',"💎"],['BTC','sBTC','₿'],['ETH','sETH','Ξ'],['SOL','sSOL','◎'],['DOGE','sDOGE','Ð'],['Dollar','sUSD','$']];
+const SW=[1,2,3,4,5,7,10],TRIPLE=[777,250,100,50,25,10,5],BETS=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000];
+let slotOn=false,spinning=false,lastSpins=[],reelNow=[[6,0,5],[4,1,3],[5,2,6]];
+const symH=i=>{const [n,c,g]=SYM[i];return i===0?`<div class="sym s7">7</div>`:i===1?`<div class="sym">💎</div>`:i===6?`<div class="sym sUSD">$</div>`:`<div class="sym ${c}"><b>${g}</b></div>`};
+function rnd(){const a=new Uint32Array(1);crypto.getRandomValues(a);let r=a[0]%32;for(let i=0;i<SW.length;i++){if(r<SW[i])return i;r-=SW[i]}return 6}
+function slotMult(a,b,c){if(a===b&&b===c)return TRIPLE[a];const d=[a,b,c].filter(x=>x===1).length;return d===2?8:d===1?1.5:0}
+const mini=i=>i===0?'<b style="color:#e3242b;font-style:italic">7</b>':i===1?'💎':i===6?'<b style="color:#21d07a">$</b>':`<span class="mini ${SYM[i][1]}" style="background:${['','','#f7931a','#627eea','linear-gradient(135deg,#9945ff,#14f195)','#c2a633'][i]}">${SYM[i][2]}</span>`;
+$('sPay').innerHTML=TRIPLE.map((m,i)=>`<div class="pr"><span>${mini(i)}${mini(i)}${mini(i)}</span><b class="num">×${m}</b></div>`).join('')+`<div class="pr"><span>💎💎 any</span><b class="num">×8</b></div><div class="pr"><span>💎 any</span><b class="num">×1.5</b></div>`;
+function drawReels(){document.querySelectorAll('#reels .strip').forEach((el,i)=>{el.style.transition='none';el.style.transform='translateY(0)';el.innerHTML=reelNow[i].map(symH).join('')})}
+function rSlot(){$('slCash').textContent=money(st.cash,2);const v=amount('sBet');document.querySelectorAll('#sChips button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sb===v));
+  $('spinB').textContent=spinning?'SPINNING…':`SPIN · ${money(v||0,v%1?2:0)}`;$('spinB').disabled=spinning;
+  $('sLast').innerHTML=lastSpins.map(x=>`<span class="num ${x>0?'up':'dim'}">${x>0?'+'+money(x,2):'–'}</span>`).join('')}
+function openSlots(){if(slotOn)return;if(sheetMode)closeSheet();slotOn=true;$('slotv').classList.add('on');$('slotv').setAttribute('aria-hidden','false');pushNav();if(!$('sRes').innerHTML)$('sRes').innerHTML='<span class="dim">Line up 3 of a kind. Any 💎 pays.</span>';drawReels();rSlot()}
+function closeSlots(fromPop){if(!slotOn)return;slotOn=false;$('slotv').classList.remove('on');$('slotv').setAttribute('aria-hidden','true');if(!fromPop)popNav()}
+function setBet(v){v=Math.max(1,Math.min(10000,v));$('sBet').value=v%1?v.toFixed(2):String(v);rSlot()}
+$('sMinus').onclick=()=>{const v=amount('sBet');setBet([...BETS].reverse().find(b=>b<v)||1)};
+$('sPlus').onclick=()=>{const v=amount('sBet');setBet(BETS.find(b=>b>v)||10000)};
+$('sChips').onclick=e=>{const b=e.target.closest('[data-sb]');if(b)setBet(+b.dataset.sb)};
+$('sBet').addEventListener('input',rSlot);
+$('slotBtn').onclick=()=>slotOn?closeSlots():openSlots();$('slBack').onclick=()=>closeSlots();
+async function spin(){if(spinning)return;const bet=Math.round(amount('sBet')*100)/100;
+  if(bet<1)return toast('Minimum bet is $1');if(bet>10000)return toast('Maximum bet is $10,000');if(bet>st.cash+1e-9)return toast('Not enough cash for that bet');
+  spinning=true;$('cab').classList.remove('won');$('sRes').innerHTML='<span class="dim">Good luck…</span>';let reels,pay,cashAfter=null;
+  st.cash-=bet;rTop();rSlot();
+  if(online()){try{const r=await rpc('spin',{bet});reels=r.reels.map(Number);pay=+r.pay;cashAfter=+r.cash}catch(e){st.cash+=bet;spinning=false;rTop();rSlot();$('sRes').innerHTML='';return toast(e.message)}}
+  else{reels=[rnd(),rnd(),rnd()];pay=Math.round(bet*slotMult(...reels)*100)/100}
+  const strips=[...document.querySelectorAll('#reels .strip')],H=strips[0].parentElement.clientHeight/3;let longest=0;
+  strips.forEach((el,i)=>{const R=reels[i],fin=[rnd(),R,rnd()],n=16+i*7,mid=Array.from({length:n},rnd),cells=fin.concat(mid,reelNow[i]);
+    reelNow[i]=fin;el.style.transition='none';el.innerHTML=cells.map(symH).join('');el.style.transform=`translateY(${-(cells.length-3)*H}px)`;el.offsetHeight;
+    const dur=1.1+i*.45;longest=Math.max(longest,dur);el.style.transition=`transform ${dur}s cubic-bezier(.2,.72,.25,1.05)`;el.style.transform='translateY(0)'});
+  await new Promise(r=>setTimeout(r,longest*1000+80));
+  st.cash=cashAfter!=null?cashAfter:st.cash+pay;if(!online())save();spinning=false;lastSpins.unshift(pay-bet>0?pay:0);lastSpins=lastSpins.slice(0,8);
+  const m=slotMult(...reels),big=m>=25;$('sRes').className='res'+(big?' big':'');
+  if(pay>0){$('cab').classList.add('won');$('sRes').innerHTML=`<b class="num">${m===777?'JACKPOT! ':m===250?'DIAMONDS! ':big?'BIG WIN! ':''}+${money(pay,2)}</b>`;try{navigator.vibrate&&navigator.vibrate(big?[80,60,80,60,200]:60)}catch(e){}}
+  else $('sRes').innerHTML='<span class="dim">No win this time</span>';
+  renderAll(true);rSlot()}
+$('spinB').onclick=spin;
 
 const D=document,isFs=()=>!!(D.fullscreenElement||D.webkitFullscreenElement),installed=()=>matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches||navigator.standalone;
 function goFs(){const e=D.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f||isFs())return;try{const p=f.call(e,{navigationUI:'hide'});p&&p.catch&&p.catch(()=>{})}catch(x){}}
