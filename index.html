@@ -130,6 +130,7 @@ body[data-tab=home] #v-home,body[data-tab=markets] #v-markets,body[data-tab=pred
 .cta{width:100%;min-height:56px;font-size:18px;font-weight:800}
 .toast{position:fixed;left:50%;bottom:130px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;transition:.25s;z-index:20;max-width:90vw;text-align:center;pointer-events:none}
 .toast.on{transform:translateX(-50%);opacity:1}
+.sheet.on:not(.dock)~.toast{bottom:auto;top:calc(70px + env(safe-area-inset-top))}
 .modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:16px;z-index:21}
 .modal.on{display:grid}
 .modal>div{background:var(--panel);border-radius:22px;padding:20px;max-width:380px}
@@ -156,6 +157,8 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 .ud button.dn{border-color:var(--down);color:var(--down)}
 .chance{display:flex;align-items:baseline;justify-content:space-between;margin:2px 0 10px;font-size:14px;color:var(--dim)}.chance b{font-size:24px;color:var(--ink)}
 .prow{display:grid;gap:10px}
+.pos{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:13px}
+.pos .pb{display:flex;gap:6px}.pos .co{margin:0;min-height:40px;padding:0 14px}.flip{min-height:40px;padding:0 12px;background:var(--panel2);font-size:13px}
 .qs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}
 .qc{background:var(--bg);border-radius:12px;padding:6px 4px;text-align:center;display:grid;line-height:1.2}
 .qc small{font-size:11px;color:var(--dim)}.qc b{font-size:14px}.qc.now{outline:2px solid var(--acc)}.qc .live{font-size:11px}.qc .live::before{width:6px;height:6px}
@@ -284,6 +287,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
       <div class="seg"><button class="b" id="bHi" aria-pressed="true">Up</button><button class="s" id="bLo" aria-pressed="false">Down</button></div>
       <label class="amt"><span>$</span><input id="stake" type="text" inputmode="decimal" value="10" aria-label="Dollars to spend"></label>
       <div class="quick" id="bq"><button data-v="10">$10</button><button data-v="50">$50</button><button data-v="100">$100</button><button data-v="500">$500</button></div>
+      <div id="bPos"></div>
       <div class="kv"><span>Odds</span><b id="bOdds">—</b></div>
       <div class="kv"><span>Max payout</span><b class="big num" id="bPay">—</b></div>
       <div class="hint num" id="bHint"></div>
@@ -522,6 +526,7 @@ function rSheet(){const c=M[st.sel];$('sIc').style.background=c.c;$('sIc').textC
   else{const a=amount('stake'),hi=st.dir==='hi',k=cents(c),cc=hi?k.up:k.dn,n=cc?a/(cc/100):0,t=target(c);
     $('bHi').setAttribute('aria-pressed',hi);$('bLo').setAttribute('aria-pressed',!hi);$('bHi').textContent='Up '+k.up+'¢';$('bLo').textContent='Down '+k.dn+'¢';
     $('bQ').innerHTML=c.price?`<b>${c.s} 15 min</b> · ${win(Date.now())}<br><span class="dim num">To beat <b style="color:var(--ink)">${money(t)}</b> · ends in ${left()}</span>`:'';
+    $('bPos').innerHTML=myPos(c);
     $('bOdds').textContent=(hi?Math.round(k.p*100):100-Math.round(k.p*100))+'% chance';$('bPay').textContent=money(n,2);
     const ok=c.price>0&&a>0&&a<=st.cash+1e-9;$('bHint').textContent=a>st.cash+1e-9?'Not enough cash. You have '+money(st.cash,2):`${n.toFixed(2)} shares at ${cc}¢ · each pays $1 if ${c.s} finishes ${hi?'above':'below'} ${money(t)}`;
     $('bGo').textContent=`Buy ${hi?'Up':'Down'}${a>0?' · '+money(a,2):''}`;$('bGo').className='cta '+(hi?'hi':'lo');$('bGo').disabled=!ok}
@@ -543,6 +548,8 @@ function target(c){const k=rStart(Date.now());c.tg=c.tg||{};if(c.tg[k])return c.
   return c.tg[k]=v||c.price}
 function priceNear(c,t){let v=0,best=Infinity;for(const arr of [c.series,c.ticks])for(const q of arr){const d=Math.abs(q[0]-t);if(d<best&&d<=90000){best=d;v=q[1]}}return v}
 const hmm=t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/i,'');
+function myPos(c){const now=Date.now(),mine=st.bets.filter(b=>b.s===c.s&&b.end===rEnd(now));if(!mine.length)return'';
+  return mine.map(b=>{const v=cashValue(b),g=v-b.stake;return `<div class="pos"><span><b class="${b.dir==='hi'?'up':'down'}">Your ${b.dir==='hi'?'Up':'Down'}</b> · ${money(b.stake,2)} in<br><span class="num">Worth now <b class="${g>=0?'up':'down'}">${money(v,2)}</b> (${sgn(g)})</span></span><span class="pb"><button class="co" data-co="${b.id}">Sell</button><button class="flip" data-flip="${b.id}">Sell & re-bet</button></span></div>`}).join('')}
 function quarters(c){const now=Date.now(),hs=Math.floor(now/3600000)*3600000;let out='';
   for(let q=0;q<4;q++){const qs=hs+q*BET_MS,qe=qs+BET_MS;let cls='dim',lab='·';
     if(qe<=now){const o=priceNear(c,qs),cl=priceNear(c,qe);if(o&&cl){cls=cl>=o?'up':'down';lab=cl>=o?'▲':'▼'}else lab='–'}
@@ -558,6 +565,7 @@ function mkCard(c,compact){const t=target(c),k=cents(c),d=c.price-t,pc=t?d/t*100
   return `${compact?`<button class="t" data-s="${c.s}" data-tf0="1" style="display:flex;align-items:center;gap:10px;background:none;padding:0;min-height:0;text-align:start;font-weight:400;width:100%">${ic(c,36)}<span><b style="display:block;font-size:16px">${c.s} 15 min</b><span class="dim num" style="font-size:13px">${win(Date.now())}</span></span><span class="live" style="margin-inline-start:auto;font-size:12px">LIVE</span></button>`:`<div class="top2"><b style="color:var(--ink);font-size:16px">${c.s} 15 min</b><span class="num">${win(Date.now())}</span><span class="live">LIVE</span></div>`}
   <div class="tb num"><div><small>TO BEAT</small><b>${t?money(t):'—'}</b></div><div><small>NOW</small><b class="${d>=0?'up':'down'}">${c.price?money(c.price):'—'}</b><div class="${d>=0?'up':'down'}" style="font-size:12px">${c.price&&t?sgn(d).replace('$','$')+' ('+pct(pc)+')':''}</div></div><div class="cd"><small>ENDS IN</small><b>${left()}</b></div></div>
   ${quarters(c)}
+  ${myPos(c)}
   <div class="chance"><span>Chance it finishes up</span><b class="num">${Math.round(k.p*100)}%</b></div>
   <div class="ud"><button data-bet="${c.s}" data-d="hi">Up ${k.up}¢</button><button class="dn" data-bet="${c.s}" data-d="lo">Down ${k.dn}¢</button></div>`}
 function vol(c){const now=Date.now(),pts=c.series.filter(q=>q[0]>now-1800000);let sum=0,n=0;
@@ -593,6 +601,7 @@ function openDetail(s,round){if(!M[s])return;if(sheetMode)closeSheet();st.sel=s;
 function closeDetail(fromPop){if(!detailOpen)return;if(sheetMode)closeSheet(true);detailOpen=false;$('detail').classList.remove('on');$('detail').setAttribute('aria-hidden','true');$('dact').hidden=true;if(!fromPop)popNav();renderAll(true)}
 
 document.addEventListener('click',e=>{const t=e.target;
+  const fl=t.closest('[data-flip]');if(fl){const b=st.bets.find(x=>x.id===+fl.dataset.flip);if(b){const v=cashValue(b);cashOut(b.id);$('stake').value=v.toFixed(2);st.dir=b.dir==='hi'?'lo':'hi';st.lastMode='bet';openSheet('bet',b.s);toast(`Sold for ${money(v,2)}. Pick Up or Down to bet again.`)}return}
   const co=t.closest('[data-co]');if(co){cashOut(+co.dataset.co);return}
   const bt=t.closest('[data-bet]');if(bt){st.dir=bt.dataset.d;st.lastMode='bet';openSheet('bet',bt.dataset.bet);return}
   const g=t.closest('[data-go]');if(g){tab(g.dataset.go);return}
