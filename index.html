@@ -253,6 +253,12 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 .useg{display:flex;background:var(--bg);border-radius:12px;padding:3px}.useg button{min-height:36px;min-width:36px;padding:0 8px;background:transparent;font-size:14px;border-radius:9px}.useg button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
 .autochip{display:inline-block;font-size:11px;font-weight:700;color:var(--acc);border:1px solid #ffd23f66;border-radius:999px;padding:0 7px;margin-inline-start:6px;vertical-align:middle}
 .tapc{cursor:pointer;transition:background .15s}.tapc:hover{background:var(--panel2)}.tapc:active{transform:scale(.99)}
+.fsearch input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:14px;min-height:46px;padding:0 14px;font-size:16px;outline:0;margin:4px 0 6px}.fsearch input:focus{border-color:var(--acc)}
+.fsec{margin:12px 2px 4px}.fsec>b{display:block;font-size:13px;color:var(--dim);margin:0 6px 6px;font-weight:600}
+.frow{display:flex;align-items:center;gap:8px;padding:6px 6px;border-radius:12px}.frow:hover{background:#ffffff08}
+.fn{flex:1;text-align:start;background:transparent;padding:0;min-height:40px;font-weight:700}.fbs{display:flex;gap:6px}
+.fb{min-height:36px;padding:0 14px;font-size:14px;border-radius:12px}.fb.hi{background:var(--up);color:#032b16}.fst{font-size:13px;font-weight:700;padding:0 8px}
+.lbr .dim{display:block}
 </style>
 </head>
 <body data-tab="home" class="noacct">
@@ -320,12 +326,12 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset">Start over</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
-    <footer>Crypto Rush v3.3 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v4.0 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
     <div class="head"><h2>Leaderboard</h2><button class="link" id="lbRefresh">Refresh</button></div>
-    <div class="cats" id="lbF" role="group" aria-label="Leaderboard"><button data-lb="value" aria-pressed="true">Top players</button><button data-lb="week" aria-pressed="false">This week</button><button data-lb="wins" aria-pressed="false">15 min win rate</button></div>
+    <div class="cats" id="lbF" role="group" aria-label="Leaderboard"><button data-lb="value" aria-pressed="true">Top players</button><button data-lb="friends" aria-pressed="false">Friends</button><button data-lb="week" aria-pressed="false">This week</button><button data-lb="wins" aria-pressed="false">15 min win rate</button></div>
     <p class="dim" style="font-size:13px;margin:8px 2px" id="lbNote"></p>
     <div class="card" style="padding:6px" id="lb"></div>
     <div class="card" id="lbJoin" hidden><b>Get on the board</b><p class="dim" style="margin:6px 0 12px;font-size:14px">Make a free account with a nickname nobody else has. Your wallet follows you between phone and PC.</p><button class="cta" data-acct="1" style="background:var(--acc);color:var(--acc-ink)">Sign in or sign up</button></div>
@@ -409,7 +415,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 <button data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
 <button data-go="markets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 7-9"/><circle cx="19" cy="5" r="1.5" fill="currentColor"/></svg>Markets</button>
 <button data-go="predict"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11l5-6 5 6M7 19l5-6 5 6"/></svg>Predict<span class="badge" id="bBadge" hidden></span></button>
-<button data-go="ranks" class="acc-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>Ranks</button>
+<button data-go="ranks" class="acc-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>Ranks<span class="badge" id="rBadge" hidden></span></button>
 <button data-go="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18"/></svg>Portfolio</button>
 </nav>
 
@@ -830,7 +836,7 @@ function applyState(d){st.cash=num(d.cash);st.hold={};for(const k in d.hold||{})
   st.bets=(d.bets||[]).filter(b=>M[b.sym]).map(b=>({id:b.id,s:b.sym,dir:b.dir,stake:num(b.stake),p0:num(b.target),px:num(b.entry)||num(b.target),t0:Date.parse(b.placed_at),end:Date.parse(b.round_end),cents:b.cents,n:num(b.shares)}));
   st.betLog=(d.log||[]).map(b=>({id:b.id,s:b.sym,dir:b.dir,stake:num(b.stake),p0:num(b.target),p1:num(b.end_price)||num(b.target),res:b.status,pay:num(b.pay),end:Date.parse(b.closed_at||b.round_end),cents:b.cents,n:num(b.shares)}));
   st.hist=(d.hist||[]).map(h=>({side:h.side,s:h.sym,q:num(h.q),p:num(h.price),usd:num(h.usd),t:Date.parse(h.at)}));
-  st.bonus=d.bonus_ready?'':today();dirty=true;renderAll(true);if(detailOpen)draw();if(sheetMode)rSheet()}
+  st.bonus=d.bonus_ready?'':today();if(me&&me.nickname)me.requests=+d.requests||0;setTimeout(rBadge);dirty=true;renderAll(true);if(detailOpen)draw();if(sheetMode)rSheet()}
 async function sync(){if(!online())return;try{applyState(await rpc('my_state'))}catch(e){}}
 async function act(fn,args,done){if(busy)return;busy=true;document.body.classList.add('busy');
   try{const r=await rpc(fn,args);await sync();done&&done(r)}catch(e){toast(e.message)}finally{busy=false;document.body.classList.remove('busy')}}
@@ -898,13 +904,13 @@ async function showProfile(nick){const B=$('accBox');accView=nick===me?.nickname
     <div><small>15 min record</small><b>${p.won}W · ${p.lost}L</b></div><div><small>Win rate</small><b>${wr}</b></div>
     <div><small>Sold early</small><b>${p.sold}</b></div><div><small>Best result</small><b class="${p.best>0?'up':p.best<0?'down':''}">${sgn(+p.best)}</b></div>
     <div><small>Trades made</small><b>${p.trades}</b></div><div><small>Slot spins</small><b>${p.spins??0}</b></div><div><small>Best slot win</small><b class="${p.slot_best>0?'up':''}">${sgn(+(p.slot_best||0))}</b></div><div><small>Favorite market</small><b>${esc(p.fav||'—')}</b></div></div>
-    ${mine?'<div class="btns">'+(me.is_admin?'<button id="pAdm" style="background:var(--acc);color:var(--acc-ink)">Admin panel</button>':'')+'<button id="pPw">Change password</button><button id="pOut">Sign out</button></div>':''}`;
+    ${!mine&&online()&&p.friend?'<div class="btns" style="margin-bottom:8px">'+(p.friend==='friends'?'<span class="fst up" style="align-self:center">Friends ✓</span><button class="fb" data-fx="'+esc(p.nickname)+'">Remove friend</button>':fBtn(p.nickname,p.friend)+(p.friend==='received'?'<button class="fb" data-fd="'+esc(p.nickname)+'">Deny</button>':''))+'</div>':''}${mine?'<div class="btns">'+(me.is_admin?'<button id="pAdm" style="background:var(--acc);color:var(--acc-ink)">Admin panel</button>':'')+'<button id="pPw">Change password</button><button id="pOut">Sign out</button></div>':''}`;
     if(mine&&me.is_admin)$('pAdm').onclick=()=>{accView='admin';rAcc()};if(mine)$('pPw').onclick=()=>{accView='newpw';rAcc()};if(mine)$('pOut').onclick=async()=>{await sb.auth.signOut();closeAcct();toast('Signed out. Playing as guest.')}}
   catch(e){B.innerHTML=X+`<p>${esc(e.message)}</p>`}}
 
 /* leaderboard */
 async function rRanks(){if(!SB_ON)return;document.querySelectorAll('#lbF button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lb===lbBoard));
-  $('lbJoin').hidden=online();$('lbNote').textContent=lbBoard==='value'?'Cash plus holdings and open bets.':lbBoard==='week'?'Profit from 15 min markets closed in the last 7 days.':'Players with 5 or more finished 15 min markets.';
+  $('lbJoin').hidden=online();if(lbBoard==='friends'){$('lbNote').textContent='Add friends by nickname. Your friends board ranks you against them.';return rFriends()}$('lbNote').textContent=lbBoard==='value'?'Cash plus holdings and open bets.':lbBoard==='week'?'Profit from 15 min markets closed in the last 7 days.':'Players with 5 or more finished 15 min markets.';
   if(!sb){$('lb').innerHTML='<p class="dim" style="padding:10px">Loading…</p>';return}
   try{const rows=await rpc('leaderboard',{board:lbBoard,lim:50});const mn=me?.nickname?.toLowerCase();
     $('lb').innerHTML=rows.length?rows.map(r=>`<button class="lbr${r.nickname.toLowerCase()===mn?' me':''}" data-prof="${esc(r.nickname)}"><span class="rk num">${r.rank}</span><b style="overflow:hidden;text-overflow:ellipsis">${esc(r.nickname)}</b><span class="num ${lbBoard==='week'?(r.score>=0?'up':'down'):''}">${lbBoard==='value'?money(+r.score,2):lbBoard==='week'?sgn(+r.score):r.score+'% · '+r.n}</span></button>`).join(''):'<p class="dim" style="padding:10px">Nobody here yet. Be the first!</p>'}
@@ -983,6 +989,31 @@ function autoCheck(){if(busy||spinning)return;const now=Date.now();
       autoWait[k]=now+8000;delete AUTO[k];saveAuto();const msg=`Auto sold all ${k}: ${why==='tp'?'profit target':'stop loss'} hit (${sgn(g)}, ${pct(pc)})`;
       if(online())act('sell',{s:k,usd:v*1.01+1},()=>toast(msg));else{sellAllLocal(k);toast(msg);renderAll(true)}if(sheetMode)autoUI();return}}}
 setInterval(autoCheck,1000);
+/* ===== Friends ===== */
+const ago=t=>{if(!t)return'';const s=(Date.now()-Date.parse(t))/1000;return s<120?'online now':s<3600?'active '+Math.round(s/60)+'m ago':s<86400?'active '+Math.round(s/3600)+'h ago':'active '+Math.round(s/86400)+'d ago'};
+const fBtn=(nick,stt)=>stt==='friends'?`<span class="fst up">Friends ✓</span>`:stt==='sent'?`<button class="fb" data-fx="${esc(nick)}">Cancel</button>`:stt==='received'?`<button class="fb hi" data-fa="${esc(nick)}">Accept</button>`:stt==='me'?'':`<button class="fb hi" data-fr="${esc(nick)}">Add friend</button>`;
+let fq='',fqT=0;
+async function rFriends(){const L=$('lb');if(!online()){L.innerHTML='<p class="dim" style="padding:10px">Sign in to add friends.</p>';return}
+  let d;try{d=await rpc('my_friends')}catch(e){L.innerHTML=`<p class="dim" style="padding:10px">${/schema cache|Could not find/i.test(e.message)?'Friends turn on as soon as the owner runs the latest database update.':esc(e.message)}</p>`;return}
+  if(lbBoard!=='friends')return;me.requests=d.incoming.length;rBadge();
+  const fr=d.board.filter(r=>!r.me).length;
+  L.innerHTML=`<div class="fsearch"><input id="fQ" placeholder="Find players by nickname" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(fq)}"><div id="fRes"></div></div>
+   ${d.incoming.length?`<div class="fsec"><b>Friend requests</b>${d.incoming.map(n=>`<div class="frow"><button class="fn" data-prof="${esc(n)}">${esc(n)}</button><span class="fbs"><button class="fb hi" data-fa="${esc(n)}">Accept</button><button class="fb" data-fd="${esc(n)}">Deny</button></span></div>`).join('')}</div>`:''}
+   <div class="fsec"><b>${fr?'You and your friends':'No friends yet'}</b>${fr?'':'<p class="dim" style="font-size:13px;margin:4px 0">Search a nickname above to send a friend request.</p>'}
+   ${d.board.map(r=>`<button class="lbr${r.me?' me':''}" data-prof="${esc(r.nickname)}"><span class="rk num">${r.rank}</span><span style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(r.nickname)}${r.me?' (you)':''}</b><span class="dim" style="font-size:12px">${r.me?'':ago(r.seen)}${r.in&&r.in.length?(r.me?'':' · ')+'in '+r.in.map(esc).join(', '):''}</span></span><span class="num">${money(+r.score,2)}</span></button>`).join('')}</div>
+   ${d.outgoing.length?`<div class="fsec"><b>Waiting for them to accept</b>${d.outgoing.map(n=>`<div class="frow"><button class="fn" data-prof="${esc(n)}">${esc(n)}</button><button class="fb" data-fx="${esc(n)}">Cancel</button></div>`).join('')}</div>`:''}`;
+  const q=$('fQ');q.oninput=()=>{fq=q.value.trim();clearTimeout(fqT);fqT=setTimeout(fSearch,300)};if(fq)fSearch()}
+async function fSearch(){const R=$('fRes');if(!R)return;if(!fq){R.innerHTML='';return}const mine=fq;
+  try{const rows=await rpc('search_players',{q:mine});if(mine!==fq||!$('fRes'))return;
+    $('fRes').innerHTML=rows.length?rows.map(r=>`<div class="frow"><button class="fn" data-prof="${esc(r.nickname)}">${esc(r.nickname)}</button>${fBtn(r.nickname,r.friend)}</div>`).join(''):'<p class="dim" style="font-size:13px;margin:6px 2px">No players start with that.</p>'}catch(e){}}
+async function fAct(fn,args,msg){try{await rpc(fn,args);if(msg)toast(msg)}catch(e){toast(e.message)}
+  if(lbBoard==='friends'&&st.tab==='ranks')rFriends();if($('acc').classList.contains('on')&&accView&&accView.prof)showProfile(accView.prof)}
+document.addEventListener('click',e=>{const t=e.target;
+  const r=t.closest('[data-fr]');if(r){fAct('friend_request',{nick:r.dataset.fr},'Friend request sent to '+r.dataset.fr);return}
+  const a=t.closest('[data-fa]');if(a){fAct('friend_respond',{nick:a.dataset.fa,accept:true},'You and '+a.dataset.fa+' are now friends');return}
+  const d=t.closest('[data-fd]');if(d){fAct('friend_respond',{nick:d.dataset.fd,accept:false},'Request denied');return}
+  const x=t.closest('[data-fx]');if(x){fAct('friend_remove',{nick:x.dataset.fx},'Removed');return}},true);
+function rBadge(){const b=$('rBadge');if(!b)return;const n=online()?(me.requests||0):0;b.hidden=!n;b.textContent=n}
 const D=document,isFs=()=>!!(D.fullscreenElement||D.webkitFullscreenElement),installed=()=>matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches||navigator.standalone;
 function goFs(){const e=D.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f||isFs())return;try{const p=f.call(e,{navigationUI:'hide'});p&&p.catch&&p.catch(()=>{})}catch(x){}}
 function exitFs(){const f=D.exitFullscreen||D.webkitExitFullscreen;try{const p=f&&f.call(D);p&&p.catch&&p.catch(()=>{})}catch(x){}}

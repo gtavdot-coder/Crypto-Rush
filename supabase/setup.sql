@@ -72,6 +72,7 @@ create table if not exists public.bets (
 alter table public.bets add column if not exists entry numeric;
 alter table public.profiles add column if not exists hidden boolean not null default false;
 alter table public.profiles add column if not exists is_admin boolean not null default false;
+alter table public.profiles add column if not exists last_seen timestamptz;
 create index if not exists bets_user on public.bets(user_id, status, round_end);
 
 -- Price caches filled by the server (never by players)
@@ -425,10 +426,11 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare u uuid := auth.uid(); pr record;
 begin
   if u is null then return null; end if;
-  select * into pr from public.profiles where id = u;
+  update public.profiles set last_seen = now() where id = u returning * into pr;
   if not found then return jsonb_build_object('nickname', null); end if;
   return jsonb_build_object(
-    'nickname', pr.nickname::text, 'cash', pr.cash, 'imported', pr.imported, 'is_admin', pr.is_admin, 'hidden', pr.hidden, 'created_at', pr.created_at,
+    'nickname', pr.nickname::text, 'cash', pr.cash, 'imported', pr.imported, 'is_admin', pr.is_admin, 'hidden', pr.hidden,
+    'requests', (select count(*) from public.friendships f where f.b = u and f.status = 'pending'), 'created_at', pr.created_at,
     'bonus_ready', pr.bonus_day is null or pr.bonus_day < (now() at time zone 'utc')::date,
     'hold', coalesce((select jsonb_object_agg(sym, jsonb_build_object('q', q, 'cost', cost)) from public.holdings where user_id = u and q > 0), '{}'),
     'bets', coalesce((select jsonb_agg(to_jsonb(b) order by b.placed_at) from public.bets b where b.user_id = u and b.status = 'open'), '[]'),
@@ -499,7 +501,7 @@ begin
   pid := v.id;
   select case when v.hidden then null else count(*) + 1 end into rk from public._values() x where x.value > v.value and not x.hidden;
   return jsonb_build_object(
-    'nickname', v.nickname, 'value', round(v.value, 2), 'gain', round(v.value - 10000, 2), 'rank', rk,
+    'nickname', v.nickname, 'value', round(v.value, 2), 'friend', public._fstatus(pid), 'gain', round(v.value - 10000, 2), 'rank', rk,
     'players', (select count(*) from public.profiles where not hidden), 'hidden', v.hidden, 'since', v.created_at,
     'trades', (select count(*) from public.trades where user_id = pid),
     'won',  (select count(*) from public.bets where user_id = pid and status = 'win'),
@@ -596,3 +598,103 @@ begin
 end $$;
 grant execute on function public.admin_cash(numeric, numeric) to authenticated;
 revoke execute on function public.admin_cash(numeric, numeric) from anon, public;
+
+------------------------------------------------------------------
+-- Friends: requests (send / accept / deny), friends list, friends leaderboard
+------------------------------------------------------------------
+create table if not exists public.friendships (
+  a          uuid not null references public.profiles on delete cascade,  -- who asked
+  b          uuid not null references public.profiles on delete cascade,  -- who was asked
+  status     text not null default 'pending' check (status in ('pending','accepted')),
+  created_at timestamptz not null default now(),
+  primary key (a, b),
+  check (a <> b)
+);
+create unique index if not exists friendships_pair on public.friendships (least(a, b), greatest(a, b));
+create index if not exists friendships_b on public.friendships (b, status);
+alter table public.friendships enable row level security;
+drop policy if exists "read own friendships" on public.friendships;
+create policy "read own friendships" on public.friendships for select using (auth.uid() in (a, b));
+
+-- How the signed in player relates to another player: none, friends, sent, received
+create or replace function public._fstatus(other uuid) returns text
+language sql stable security definer set search_path = public, extensions as $$
+  select coalesce((select case when f.status = 'accepted' then 'friends' when f.a = auth.uid() then 'sent' else 'received' end
+                   from public.friendships f where (f.a = auth.uid() and f.b = other) or (f.b = auth.uid() and f.a = other)),
+                  case when other = auth.uid() then 'me' else 'none' end) $$;
+
+create or replace function public._pid(nick text) returns uuid
+language sql stable security definer set search_path = public, extensions as $$
+  select id from public.profiles where nickname = nick::extensions.citext $$;
+
+create or replace function public.search_players(q text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me();
+begin
+  q := regexp_replace(coalesce(q, ''), '[^A-Za-z0-9_]', '', 'g');
+  if length(q) < 1 then return '[]'; end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('nickname', nickname::text, 'friend', public._fstatus(id)) order by length(nickname::text), nickname)
+    from (select id, nickname from public.profiles where id <> u and nickname::text ilike q || '%' order by length(nickname::text), nickname limit 20) t), '[]');
+end $$;
+
+create or replace function public.friend_request(nick text) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); o uuid := public._pid(nick); st text;
+begin
+  if o is null then raise exception 'No player called %', nick; end if;
+  if o = u then raise exception 'That''s you!'; end if;
+  st := public._fstatus(o);
+  if st = 'friends' then return 'friends'; end if;
+  if st = 'sent' then return 'sent'; end if;
+  if st = 'received' then
+    update public.friendships set status = 'accepted' where a = o and b = u;
+    return 'friends';
+  end if;
+  if (select count(*) from public.friendships where a = u and status = 'pending') >= 50 then raise exception 'Too many requests waiting'; end if;
+  insert into public.friendships(a, b) values (u, o);
+  return 'sent';
+end $$;
+
+create or replace function public.friend_respond(nick text, accept boolean) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); o uuid := public._pid(nick);
+begin
+  if accept then
+    update public.friendships set status = 'accepted' where a = o and b = u and status = 'pending';
+    if not found then raise exception 'That request is gone'; end if;
+    return 'friends';
+  end if;
+  delete from public.friendships where a = o and b = u and status = 'pending';
+  return 'none';
+end $$;
+
+-- Unfriend, or cancel a request you sent
+create or replace function public.friend_remove(nick text) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); o uuid := public._pid(nick);
+begin
+  delete from public.friendships where (a = u and b = o) or (a = o and b = u);
+  return 'none';
+end $$;
+
+-- Friends (you included) ranked by total value, plus requests waiting both ways
+create or replace function public.my_friends() returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me();
+begin
+  perform public._refresh_held_prices();
+  return jsonb_build_object(
+    'board', coalesce((select jsonb_agg(jsonb_build_object('rank', rk, 'nickname', nickname, 'score', round(value, 2), 'me', id = u,
+                'seen', last_seen, 'in', (select jsonb_agg(distinct sym) from public.bets where user_id = t.id and status = 'open')) order by rk)
+       from (select v.id, v.nickname, v.value, p.last_seen, row_number() over (order by v.value desc) rk
+             from public._values() v join public.profiles p on p.id = v.id
+             where v.id = u or exists (select 1 from public.friendships f where f.status = 'accepted' and ((f.a = u and f.b = v.id) or (f.b = u and f.a = v.id)))) t), '[]'),
+    'incoming', coalesce((select jsonb_agg(p.nickname::text order by f.created_at desc) from public.friendships f join public.profiles p on p.id = f.a where f.b = u and f.status = 'pending'), '[]'),
+    'outgoing', coalesce((select jsonb_agg(p.nickname::text order by f.created_at desc) from public.friendships f join public.profiles p on p.id = f.b where f.a = u and f.status = 'pending'), '[]'));
+end $$;
+
+revoke all on function public._fstatus(uuid), public._pid(text) from public, anon, authenticated;
+grant execute on function public.search_players(text), public.friend_request(text), public.friend_respond(text, boolean),
+  public.friend_remove(text), public.my_friends() to authenticated;
+revoke execute on function public.search_players(text), public.friend_request(text), public.friend_respond(text, boolean),
+  public.friend_remove(text), public.my_friends() from anon, public;
