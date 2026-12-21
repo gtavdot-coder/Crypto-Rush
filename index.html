@@ -61,6 +61,11 @@ body{padding-bottom:110px}
 section{background:var(--panel);border-radius:20px;padding:16px}
 h2{font-size:17px;margin:0 0 10px}
 .coins{display:grid;gap:6px}
+.hl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#bHi{background:var(--up);color:#032b16;font-size:17px;font-weight:800;min-height:52px}#bLo{background:var(--down);color:#2b0309;font-size:17px;font-weight:800;min-height:52px}
+#bHi:disabled,#bLo:disabled{opacity:.45;cursor:default}
+.bet{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;background:var(--bg);border-radius:14px;padding:10px 12px;margin-top:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.bet b{font-size:15px}.bet .tm{font-size:20px;font-weight:800;text-align:end}
 .cats{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.cats button{flex:none;border-radius:999px;background:var(--bg);font-size:14px;min-height:40px}.cats button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
 .coin{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:start;background:transparent;padding:8px 10px;border-radius:14px;min-height:56px;font-weight:400}
 .coin[aria-pressed=true]{background:var(--panel2)}
@@ -169,9 +174,23 @@ footer{padding:4px 16px 28px;color:var(--dim);font-size:13px;text-align:center}
     </div>
   </section>
 
+  <section data-t="live" id="predict">
+    <h2>Higher or lower in 15 minutes?</h2>
+    <p id="pq" style="margin:0 0 10px"></p>
+    <label class="amt"><span>$</span><input id="stake" type="text" inputmode="decimal" value="100" aria-label="Bet amount in dollars"></label>
+    <div class="hl"><button id="bHi">▲ Higher</button><button id="bLo">▼ Lower</button></div>
+    <p class="hint" style="margin:8px 0 0">Guess right and you get double your bet back. If the price ends exactly the same, you get your bet back.</p>
+    <div id="bets"></div>
+  </section>
+
   <section data-t="mine">
     <h2>Your holdings</h2>
     <div id="hold"></div>
+  </section>
+
+  <section data-t="mine">
+    <h2>Prediction results</h2>
+    <div id="betlog"></div>
   </section>
 
   <section data-t="mine">
@@ -213,7 +232,7 @@ const ALL=COINS.map(c=>[c[0],c[1],c[2],c[3],'crypto']).concat(STOCKS);
 const START=10000,KEY='cryptoRush.v1';
 const M={};ALL.forEach(([s,n,c,ref,cat])=>M[s]={s,n,c,price:0,open:0,hi:0,lo:0,series:[],ticks:[],bars:[],barsAt:0,ref,cat,stock:cat!=='crypto'});
 const simSet=new Set();
-let st={cash:START,hold:{},hist:[],bonus:'',sel:'BTC',side:'buy',tf:60,tab:'home',cat:'all'};const TF={900:'24 hours in 15-minute bars',1:'minute (live)',5:'5 minutes',15:'15 minutes',30:'30 minutes',60:'1 hour',120:'2 hours',180:'3 hours'};
+let st={cash:START,hold:{},hist:[],bonus:'',sel:'BTC',side:'buy',tf:60,tab:'home',cat:'all',bets:[],betLog:[]};const TF={900:'24 hours in 15-minute bars',1:'minute (live)',5:'5 minutes',15:'15 minutes',30:'30 minutes',60:'1 hour',120:'2 hours',180:'3 hours'};
 let mode='wait';
 const $=i=>document.getElementById(i);
 const money=(v,d)=>{const a=Math.abs(v);d=d??(a>=1?2:a>=.01?4:8);return (v<0?'-$':'$')+a.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
@@ -227,7 +246,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 
-function worth(){let w=st.cash;for(const s in st.hold)w+=st.hold[s].q*(M[s]?.price||0);return w}
+function worth(){let w=st.cash;for(const b of st.bets||[])w+=b.stake;for(const s in st.hold)w+=st.hold[s].q*(M[s]?.price||0);return w}
 function rank(w){return w>=100000?'Legend':w>=50000?'Whale':w>=20000?'Shark':w>=12500?'Trader':w>=START?'Rookie':'Bag holder'}
 
 function renderMovers(){
@@ -250,7 +269,7 @@ function renderSel(){
   $('selName').textContent=c.n+' · '+c.s;$('selPrice').textContent=c.price?money(c.price):'—';
   if(c.open){const ch=(c.price/c.open-1)*100;$('selCh').textContent=pct(ch)+' today';$('selCh').className='ch '+(ch>=0?'up':'down')}else $('selCh').textContent='';
   $('selMeta').textContent=(c.hi?`${c.stock?'Today':'24h'} low ${money(c.lo)} · high ${money(c.hi)}`:'Range loading…')+(c.stock?' · '+(usOpen()?'US market open':'US market closed, so moves are small until it opens'):'')+(simSet.has(c.s)?' · practice price':'');
-  updTrade();draw();
+  updTrade();draw();renderBets();
 }
 function renderWallet(){
   const w=worth(),pl=w-START;
@@ -324,13 +343,14 @@ function draw(){
   document.querySelectorAll('#tf button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===mins));
   if(pts.length){const ch=(pts[pts.length-1][1]/pts[0][1]-1)*100;$('chartNote').textContent=`Last ${TF[mins]}: ${pct(ch)}`;$('chartNote').className='meta '+(ch>=0?'up':'down')}else{$('chartNote').textContent='Last '+TF[mins];$('chartNote').className='meta'}
   if(pts.length<2){x.fillStyle='#a99fcc';x.font='14px Sora,sans-serif';x.fillText('Chart builds as prices arrive…',8,hgt/2);return}
-  let lo=Infinity,hi=-Infinity;pts.forEach(p=>{lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])});if(hi===lo){hi+=hi*.001;lo-=lo*.001}
+  let lo=Infinity,hi=-Infinity;pts.forEach(p=>{lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])});const myB=(st.bets||[]).filter(b=>b.s===c.s);myB.forEach(b=>{lo=Math.min(lo,b.p0);hi=Math.max(hi,b.p0)});if(hi===lo){hi+=hi*.001;lo-=lo*.001}
   const pad=10,t0=Math.min(from,pts[0][0]),X=i=>(pts[i][0]-t0)/Math.max(1,now-t0)*(w-8),Y=v=>pad+(hi-v)/(hi-lo)*(hgt-pad*2);
   const upc=pts[pts.length-1][1]>=pts[0][1],col=upc?'#21d07a':'#ff5470';
   const g=x.createLinearGradient(0,0,0,hgt);g.addColorStop(0,upc?'#21d07a55':'#ff547055');g.addColorStop(1,'#21d07a00');
   x.beginPath();pts.forEach((p,i)=>i?x.lineTo(X(i),Y(p[1])):x.moveTo(X(0),Y(p[1])));
   x.lineTo(X(pts.length-1),hgt);x.lineTo(X(0),hgt);x.closePath();x.fillStyle=g;x.fill();
   x.beginPath();pts.forEach((p,i)=>i?x.lineTo(X(i),Y(p[1])):x.moveTo(X(0),Y(p[1])));x.strokeStyle=col;x.lineWidth=2.5;x.lineJoin='round';x.stroke();
+  myB.forEach(b=>{const yy=Y(b.p0);x.save();x.setLineDash([5,5]);x.strokeStyle='#ffd23f';x.lineWidth=1.5;x.beginPath();x.moveTo(0,yy);x.lineTo(w,yy);x.stroke();x.restore();x.fillStyle='#ffd23f';x.font='12px Sora,sans-serif';x.fillText((b.dir==='hi'?'▲ ':'▼ ')+'your bet',w-80,yy-5)});
   const lx=X(pts.length-1)+3,ly=Y(pts[pts.length-1][1]);x.beginPath();x.arc(lx-3,ly,5,0,7);x.fillStyle=col;x.fill();
   x.fillStyle='#a99fcc';x.font='12px Sora,sans-serif';x.fillText(money(hi),6,pad+12);x.fillText(money(lo),6,hgt-pad-2);
 }
@@ -431,6 +451,29 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
   const c=e.target.closest('.coin,.mv');if(c)pick(c.dataset.s)});
 $('cats').addEventListener('click',e=>{const k=e.target.dataset.cat;if(!k)return;st.cat=k;save();renderCoins()});
 $('tf').addEventListener('click',e=>{const m=+e.target.closest('button')?.dataset.m;if(!m)return;st.tf=m;save();draw()});
+/* higher / lower predictions */
+const BET_MS=900000,clock=t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+function stakeAmt(){return parseFloat(($('stake').value||'').replace(/[^0-9.]/g,''))||0}
+function priceAt(c,t){if(Date.now()-t<20000)return c.price;let v=0;for(const q of c.series){if(q[0]<=t)v=q[1];else break}
+  return v&&c.series.length&&c.series[c.series.length-1][0]>=t?v:c.price}
+function placeBet(dir){const c=M[st.sel],a=stakeAmt();if(!c.price||a<=0||a>st.cash+1e-9)return;
+  const now=Date.now();st.cash-=a;st.bets.push({id:now,s:c.s,dir,stake:a,p0:c.price,t0:now,end:now+BET_MS});save();
+  toast(`Bet ${money(a,2)} that ${c.s} goes ${dir==='hi'?'higher':'lower'} by ${clock(now+BET_MS)}`);renderBets();renderWallet();draw()}
+function settleBets(){const now=Date.now();let ch=0;
+  st.bets=st.bets.filter(b=>{const c=M[b.s];if(!c){st.cash+=b.stake;ch=1;return false}if(now<b.end||!c.price)return true;
+    const p1=priceAt(c,b.end),res=p1===b.p0?'push':(b.dir==='hi')===(p1>b.p0)?'win':'lose',pay=res==='win'?b.stake*2:res==='push'?b.stake:0;
+    st.cash+=pay;st.betLog.unshift(Object.assign({},b,{p1,res,pay}));ch=1;
+    toast(res==='win'?`You won ${money(pay,2)} on ${b.s}!`:res==='push'?`${b.s} ended flat, bet returned`:`${b.s} went the other way. Lost ${money(b.stake,2)}`);return false});
+  if(ch){st.betLog=st.betLog.slice(0,100);save();renderWallet();renderBetLog()}}
+function renderBets(){const c=M[st.sel],a=stakeAmt(),now=Date.now();
+  $('pq').innerHTML=c.price?`Will <b>${c.n}</b> be higher or lower than <b>${money(c.price)}</b> at <b>${clock(now+BET_MS)}</b>?`:'Waiting for a price…';
+  const ok=c.price>0&&a>0&&a<=st.cash+1e-9;$('bHi').disabled=$('bLo').disabled=!ok;
+  $('bets').innerHTML=st.bets.length?'<h2 style="margin:16px 0 0">Your open bets</h2>'+st.bets.map(b=>{const m=M[b.s],left=Math.max(0,b.end-now),cur=m?.price||b.p0,
+    win=cur===b.p0?null:(b.dir==='hi')===(cur>b.p0),mm=Math.floor(left/60000),ss=String(Math.floor(left%60000/1000)).padStart(2,'0');
+    return `<div class="bet"><b>${b.s} ${b.dir==='hi'?'▲ higher':'▼ lower'} · ${money(b.stake,2)}</b><span class="tm">${mm}:${ss}</span><span>Start ${money(b.p0)} · now ${money(cur)}</span><span class="${win===null?'':win?'up':'down'}" style="text-align:end;font-weight:700">${win===null?'Even':win?'Winning':'Losing'}</span></div>`}).join(''):'';}
+function renderBetLog(){$('betlog').innerHTML=st.betLog.length?`<table><thead><tr><th>Bet</th><th>Start → end</th><th>Result</th></tr></thead><tbody>${st.betLog.slice(0,25).map(b=>`<tr><td>${b.s} ${b.dir==='hi'?'▲':'▼'} ${money(b.stake,2)}<br><span class="meta">${clock(b.end)}</span></td><td>${money(b.p0)}<br>${money(b.p1)}</td><td class="${b.res==='win'?'up':b.res==='lose'?'down':''}">${b.res==='win'?'+'+money(b.pay-b.stake,2):b.res==='lose'?'-'+money(b.stake,2):'Even'}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No bets yet. Try Higher or Lower on the Live tab.</p>'}
+$('bHi').onclick=()=>placeBet('hi');$('bLo').onclick=()=>placeBet('lo');$('stake').addEventListener('input',renderBets);
+setInterval(()=>{settleBets();if(st.tab==='live')renderBets()},1000);
 let dk=0;setInterval(()=>{if(st.tf===1||++dk%10===0)draw()},500);
 $('bBuy').onclick=()=>{st.side='buy';updTrade()};
 $('bSell').onclick=()=>{st.side='sell';updTrade()};
@@ -442,7 +485,7 @@ $('go').onclick=trade;
 $('bonus').onclick=()=>{if(st.bonus===today())return;st.bonus=today();st.cash+=500;save();renderWallet();toast('+$500 play money added')};
 $('reset').onclick=()=>$('modal').classList.add('on');
 $('mNo').onclick=()=>$('modal').classList.remove('on');
-$('mYes').onclick=()=>{st={cash:START,hold:{},hist:[],bonus:'',sel:st.sel,side:'buy',tf:st.tf,tab:st.tab,cat:st.cat};save();$('modal').classList.remove('on');renderWallet();renderCoins();toast('Fresh $10,000 wallet')};
+$('mYes').onclick=()=>{st={cash:START,hold:{},hist:[],bonus:'',sel:st.sel,side:'buy',tf:st.tf,tab:st.tab,cat:st.cat,bets:[],betLog:[]};save();$('modal').classList.remove('on');renderWallet();renderCoins();toast('Fresh $10,000 wallet')};
 
 /* full screen: browsers only allow it after a tap, so the first tap anywhere turns it on */
 const D=document,isFs=()=>!!(D.fullscreenElement||D.webkitFullscreenElement),
@@ -457,7 +500,7 @@ $('fs').onclick=()=>{autoFs=false;isFs()?exitFs():goFs()};
 if(!(D.fullscreenEnabled||D.webkitFullscreenEnabled))$('fs').hidden=true;
 
 function start(d){
-  load(d&&d.st);renderCoins();renderSel();renderWallet();tab(st.tab);connect();startStocks();
+  load(d&&d.st);renderCoins();renderSel();renderWallet();st.bets=st.bets||[];st.betLog=st.betLog||[];renderBetLog();tab(st.tab);connect();startStocks();
 }
 window.claude?.hot?.snapshot?.(()=>({st}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
