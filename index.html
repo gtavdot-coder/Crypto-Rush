@@ -61,7 +61,7 @@ h2{font-size:17px;margin:0 0 10px}
 .hero .ch{font-size:16px;font-weight:600;padding-bottom:4px}
 .meta{font-size:13px;color:var(--dim);margin-top:4px}
 #chart{width:100%;height:240px;display:block;margin-top:10px;touch-action:pan-y}
-.tf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;background:var(--bg);border-radius:14px;padding:4px;margin-top:10px}
+.tf{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;background:var(--bg);border-radius:14px;padding:4px;margin-top:10px}
 .tf button{background:transparent;font-size:14px;padding:0;min-height:40px}
 .tf button[aria-pressed=true]{background:var(--panel2);color:var(--acc)}
 .trade{display:grid;gap:10px;margin-top:12px}
@@ -122,7 +122,7 @@ footer{padding:4px 16px 28px;color:var(--dim);font-size:13px;text-align:center}
       <div class="ch" id="selCh"></div>
     </div>
     <div class="meta" id="selMeta">24h range loading…</div>
-    <div class="tf" id="tf" role="group" aria-label="Chart time frame"><button data-m="5">5m</button><button data-m="15">15m</button><button data-m="30">30m</button><button data-m="60">1h</button><button data-m="120">2h</button><button data-m="180">3h</button></div>
+    <div class="tf" id="tf" role="group" aria-label="Chart time frame"><button data-m="1">Live</button><button data-m="5">5m</button><button data-m="15">15m</button><button data-m="30">30m</button><button data-m="60">1h</button><button data-m="120">2h</button><button data-m="180">3h</button></div>
     <canvas id="chart" aria-label="Price chart"></canvas>
     <div class="meta" id="chartNote"></div>
 
@@ -160,8 +160,8 @@ const COINS=[
  ['DOT','Polkadot','#e6007a',7],['SHIB','Shiba Inu','#ffa409',.000022],['SUI','Sui','#4da2ff',4]
 ];
 const START=10000,KEY='cryptoRush.v1';
-const M={};COINS.forEach(([s,n,c,ref])=>M[s]={s,n,c,price:0,open:0,hi:0,lo:0,series:[],ref});
-let st={cash:START,hold:{},hist:[],bonus:'',sel:'BTC',side:'buy',tf:60};const TF={5:'5 minutes',15:'15 minutes',30:'30 minutes',60:'1 hour',120:'2 hours',180:'3 hours'};
+const M={};COINS.forEach(([s,n,c,ref])=>M[s]={s,n,c,price:0,open:0,hi:0,lo:0,series:[],ticks:[],ref});
+let st={cash:START,hold:{},hist:[],bonus:'',sel:'BTC',side:'buy',tf:60};const TF={1:'minute (live)',5:'5 minutes',15:'15 minutes',30:'30 minutes',60:'1 hour',120:'2 hours',180:'3 hours'};
 let mode='wait';
 const $=i=>document.getElementById(i);
 const money=(v,d)=>{const a=Math.abs(v);d=d??(a>=1?2:a>=.01?4:8);return (v<0?'-$':'$')+a.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
@@ -231,7 +231,7 @@ const cv=$('chart');
 function draw(){
   const c=M[st.sel],w=cv.clientWidth,hgt=cv.clientHeight,r=devicePixelRatio||1;if(!w)return;
   cv.width=w*r;cv.height=hgt*r;const x=cv.getContext('2d');x.scale(r,r);x.clearRect(0,0,w,hgt);
-  const mins=TF[st.tf]?st.tf:60,now=Date.now(),from=now-mins*60000,pts=c.series.filter(p=>p[0]>=from);
+  const mins=TF[st.tf]?st.tf:60,now=Date.now(),from=now-mins*60000,pts=(mins===1?c.ticks:c.series).filter(p=>p[0]>=from);if(c.price){if(!pts.length)pts.push([from,c.price]);else if(pts[0][0]>from+5000)pts.unshift([from,pts[0][1]]);pts.push([now,c.price])}
   document.querySelectorAll('#tf button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===mins));
   if(pts.length){const ch=(pts[pts.length-1][1]/pts[0][1]-1)*100;$('chartNote').textContent=`Last ${TF[mins]}: ${pct(ch)}`;$('chartNote').className='meta '+(ch>=0?'up':'down')}else{$('chartNote').textContent='Last '+TF[mins];$('chartNote').className='meta'}
   if(pts.length<2){x.fillStyle='#a99fcc';x.font='14px Sora,sans-serif';x.fillText('Chart builds as prices arrive…',8,hgt/2);return}
@@ -253,6 +253,7 @@ function setPrice(s,p,o,hi,lo){
   const b=Math.floor(Date.now()/5000)*5000,last=c.series[c.series.length-1];
   if(last&&last[0]>=b)last[1]=p;else c.series.push([b,p]);
   const cut=Date.now()-190*60000;if(c.series.length&&c.series[0][0]<cut)c.series=c.series.filter(q=>q[0]>=cut);
+  const tn=Date.now();c.ticks.push([tn,p]);if(c.ticks[0][0]<tn-120000)c.ticks=c.ticks.filter(q=>q[0]>=tn-120000);
   tickCoin(s,old?Math.sign(p-old):0);
   if(s===st.sel)schedSel();schedWallet();
 }
@@ -300,7 +301,7 @@ $('coins').addEventListener('click',e=>{const b=e.target.closest('.coin');if(!b)
   document.querySelectorAll('.coin').forEach(x=>x.setAttribute('aria-pressed',x===b));renderSel();
   if(innerWidth<900)$('selPrice').scrollIntoView({behavior:'smooth',block:'center'})});
 $('tf').addEventListener('click',e=>{const m=+e.target.dataset.m;if(!m)return;st.tf=m;save();draw()});
-setInterval(draw,5000);
+let dk=0;setInterval(()=>{if(st.tf===1||++dk%10===0)draw()},500);
 $('bBuy').onclick=()=>{st.side='buy';updTrade()};
 $('bSell').onclick=()=>{st.side='sell';updTrade()};
 $('amt').addEventListener('input',updTrade);
