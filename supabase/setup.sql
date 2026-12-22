@@ -76,6 +76,33 @@ alter table public.profiles add column if not exists last_seen timestamptz;
 create index if not exists bets_user on public.bets(user_id, status, round_end);
 
 -- Price caches filled by the server (never by players)
+-- Sports and weather positions (see the bottom of this file)
+create table if not exists public.ebets (
+  id         bigserial primary key,
+  user_id    uuid not null references public.profiles on delete cascade,
+  kind       text not null check (kind in ('nfl','nba','wx')),
+  mkt        text not null,          -- ESPN game id, or CITY:YYYY-MM-DD for weather
+  mdate      text not null,          -- YYYYMMDD of the game (ESPN), or the weather day
+  side       text not null,          -- team abbreviation, or yes / no
+  label      text not null,
+  stake      numeric not null check (stake > 0),
+  cents      int not null,
+  shares     numeric not null,
+  status     text not null default 'open' check (status in ('open','win','lose','push','cashout')),
+  pay        numeric,
+  placed_at  timestamptz not null default now(),
+  closed_at  timestamptz
+);
+create index if not exists ebets_user on public.ebets(user_id, status);
+alter table public.ebets enable row level security;
+drop policy if exists "read own ebets" on public.ebets;
+create policy "read own ebets" on public.ebets for select using (auth.uid() = user_id);
+
+create table if not exists public.feed_cache (k text primary key, data jsonb not null, at timestamptz not null);
+create table if not exists public.wx_lines (city text not null, day date not null, line int not null, primary key (city, day));
+alter table public.feed_cache enable row level security;
+alter table public.wx_lines enable row level security;
+
 create table if not exists public.price_cache (sym text primary key, price numeric not null, at timestamptz not null);
 create table if not exists public.bars_cache  (sym text primary key, data jsonb not null, at timestamptz not null);
 create table if not exists public.bars15 (
@@ -416,6 +443,7 @@ declare u uuid := public._me();
 begin
   delete from public.holdings where user_id = u;
   delete from public.bets where user_id = u and status = 'open';
+  delete from public.ebets where user_id = u and status = 'open';
   update public.profiles set cash = 10000 where id = u;
   return public.my_state();
 end $$;
@@ -459,7 +487,8 @@ language sql stable security definer set search_path = public, extensions as $$
   select p.id, p.nickname::text,
          p.cash
          + coalesce((select sum(h.q * c.price) from public.holdings h join public.price_cache c on c.sym = h.sym where h.user_id = p.id), 0)
-         + coalesce((select sum(b.stake) from public.bets b where b.user_id = p.id and b.status = 'open'), 0),
+         + coalesce((select sum(b.stake) from public.bets b where b.user_id = p.id and b.status = 'open'), 0)
+         + coalesce((select sum(e.stake) from public.ebets e where e.user_id = p.id and e.status = 'open'), 0),
          p.created_at, p.hidden
   from public.profiles p $$;
 
@@ -698,3 +727,248 @@ grant execute on function public.search_players(text), public.friend_request(tex
   public.friend_remove(text), public.my_friends() to authenticated;
 revoke execute on function public.search_players(text), public.friend_request(text), public.friend_respond(text, boolean),
   public.friend_remove(text), public.my_friends() from anon, public;
+
+------------------------------------------------------------------
+-- Sports (NFL, NBA) and weather markets. Prices and results come from the server.
+-- Scores: ESPN public scoreboard. Weather: Open-Meteo. Neither needs a key.
+------------------------------------------------------------------
+create or replace function public._cities() returns table(code text, name text, lat numeric, lon numeric, tz text)
+language sql immutable as $$ values
+  ('CHI','Chicago',41.88,-87.63,'America/Chicago'), ('NYC','New York',40.71,-74.01,'America/New_York'),
+  ('LAX','Los Angeles',34.05,-118.24,'America/Los_Angeles'), ('MIA','Miami',25.76,-80.19,'America/New_York'),
+  ('DAL','Dallas',32.78,-96.80,'America/Chicago'), ('DEN','Denver',39.74,-104.99,'America/Denver') $$;
+
+drop function if exists public._cached(text, text, int);
+create or replace function public._cached(ck text, url text, secs int) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare d jsonb;
+begin
+  select f.data into d from public.feed_cache f where f.k = ck and f.at > now() - make_interval(secs => secs);
+  if d is not null then return d; end if;
+  d := public._get(url);
+  insert into public.feed_cache as f (k, data, at) values (ck, d, now())
+    on conflict on constraint feed_cache_pkey do update set data = excluded.data, at = excluded.at;
+  return d;
+end $$;
+
+-- One game, simplified: state pre/in/post, period, clock seconds, home/away abbr, score, record
+create or replace function public._game(kind text, mdate text, gid text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare d jsonb; e jsonb; c jsonb; h jsonb; a jsonb;
+begin
+  if kind not in ('nfl','nba') or mdate !~ '^[0-9]{8}$' then return null; end if;
+  d := public._cached(kind || ':' || mdate, 'https://site.api.espn.com/apis/site/v2/sports/' ||
+        case kind when 'nfl' then 'football/nfl' else 'basketball/nba' end || '/scoreboard?dates=' || mdate, 15);
+  select x into e from jsonb_array_elements(d->'events') x where x->>'id' = gid;
+  if e is null then return null; end if;
+  c := e->'competitions'->0;
+  select x into h from jsonb_array_elements(c->'competitors') x where x->>'homeAway' = 'home';
+  select x into a from jsonb_array_elements(c->'competitors') x where x->>'homeAway' = 'away';
+  return jsonb_build_object('state', e->'status'->'type'->>'state', 'name', e->'status'->'type'->>'name',
+    'period', coalesce((e->'status'->>'period')::int, 0), 'clock', coalesce((e->'status'->>'clock')::numeric, 0),
+    'home', jsonb_build_object('abbr', h->'team'->>'abbreviation', 'score', coalesce((h->>'score')::numeric, 0), 'rec', h->'records'->0->>'summary', 'win', (h->>'winner')::boolean),
+    'away', jsonb_build_object('abbr', a->'team'->>'abbreviation', 'score', coalesce((a->>'score')::numeric, 0), 'rec', a->'records'->0->>'summary', 'win', (a->>'winner')::boolean));
+end $$;
+
+create or replace function public._recp(rec text) returns float8
+language plpgsql immutable as $$
+declare p text[] := string_to_array(coalesce(rec, '0-0'), '-'); w float8 := coalesce(p[1], '0')::float8; l float8 := coalesce(p[2], '0')::float8; t float8 := coalesce(p[3], '0')::float8;
+begin
+  return (w + t / 2 + 2) / (w + l + t + 4);
+exception when others then return 0.5;
+end $$;
+
+-- Chance the home team wins: records + home edge before the game, then score and clock during it
+create or replace function public._home_p(kind text, g jsonb) returns float8
+language plpgsql immutable as $$
+declare a float8 := public._recp(g->'home'->>'rec'); b float8 := public._recp(g->'away'->>'rec');
+        sig float8 := case kind when 'nfl' then 13.5 else 12 end; q float8 := case kind when 'nfl' then 900 else 720 end;
+        p0 float8; m0 float8; r float8; per int := (g->>'period')::int; clk float8 := (g->>'clock')::float8;
+        mar float8 := (g->'home'->>'score')::float8 - (g->'away'->>'score')::float8;
+begin
+  if g->>'state' = 'post' then
+    return case when (g->'home'->>'win')::boolean then 1 when (g->'away'->>'win')::boolean then 0 else 0.5 end;
+  end if;
+  p0 := (a - a * b) / nullif(a + b - 2 * a * b, 0);
+  p0 := least(0.95, greatest(0.05, coalesce(p0, 0.5) + 0.03));
+  if g->>'state' <> 'in' then return p0; end if;
+  m0 := sig * ln(p0 / (1 - p0)) / 1.702;
+  r := case when per <= 4 then ((4 - per) * q + clk) / (4 * q) else clk / (4 * q) end;
+  r := greatest(0.008, least(1, r));
+  return public._ncdf((mar + m0 * r) / (sig * sqrt(r)));
+end $$;
+
+-- Weather for one city on one local day: high so far, forecast high for the rest of it, hours left in it
+drop function if exists public._wx(text);
+create or replace function public._wx(city text, wday date) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare c record; d jsonb; loc timestamp; obs numeric; fc numeric; cur numeric; i int; t timestamp; v numeric;
+begin
+  select * into c from public._cities() x where x.code = city;
+  if not found then return null; end if;
+  d := public._cached('wx:' || city, 'https://api.open-meteo.com/v1/forecast?latitude=' || c.lat || '&longitude=' || c.lon ||
+        '&hourly=temperature_2m&temperature_unit=fahrenheit&timezone=' || replace(c.tz, '/', '%2F') || '&forecast_days=2', 600);
+  loc := now() at time zone c.tz;
+  for i in 0 .. jsonb_array_length(d->'hourly'->'time') - 1 loop
+    t := (d->'hourly'->'time'->>i)::timestamp; v := (d->'hourly'->'temperature_2m'->>i)::numeric;
+    if v is null then continue; end if;
+    if t <= loc then cur := v; end if;
+    if t::date <> wday then continue; end if;
+    if t <= loc then obs := greatest(coalesce(obs, v), v); else fc := greatest(coalesce(fc, v), v); end if;
+  end loop;
+  return jsonb_build_object('city', c.code, 'name', c.name, 'day', wday, 'obs', obs, 'fc', fc, 'now', cur, 'today', loc::date = wday,
+    'local_hour', extract(hour from loc), 'hours_left', greatest(0, extract(epoch from (wday + 1) - loc) / 3600));
+end $$;
+
+create or replace function public._wx_p(w jsonb, line int) returns float8
+language plpgsql immutable as $$
+declare obs float8 := (w->>'obs')::float8; fc float8 := (w->>'fc')::float8; hl float8 := (w->>'hours_left')::float8;
+begin
+  if obs is not null and obs > line then return 1; end if;
+  if hl <= 0 or (fc is null and obs is null) then return 0; end if;
+  return public._ncdf((greatest(coalesce(fc, obs), coalesce(obs, fc)) - line - 0.5) / (1 + 2.5 * sqrt(least(hl, 48) / 24)));
+end $$;
+
+-- A weather market takes bets until 3 PM local time on its day
+create or replace function public._wx_open(w jsonb) returns boolean
+language sql immutable as $$ select not (w->>'today')::boolean or (w->>'local_hour')::int < 15 $$;
+
+-- Weather markets for today and tomorrow. The line is the forecast high, fixed the first time the day is shown.
+-- Today's market is only offered if its line was set before 10 AM local (so the answer is not already known).
+create or replace function public.weather_markets() returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare c record; w jsonb; lnv int; dd date; acc jsonb := '[]';
+begin
+  for c in select * from public._cities() loop
+    for dd in select (now() at time zone c.tz)::date + g from generate_series(0, 1) g loop
+      begin
+        w := public._wx(c.code, dd);
+        if not (w->>'today')::boolean or (w->>'local_hour')::int < 10 then
+          insert into public.wx_lines values (c.code, dd, round(coalesce(greatest((w->>'fc')::numeric, (w->>'obs')::numeric), (w->>'fc')::numeric)))
+            on conflict do nothing;
+        end if;
+        lnv := null;
+        select line into lnv from public.wx_lines where city = c.code and day = dd;
+        if lnv is null then continue; end if;
+        acc := acc || jsonb_build_object('mkt', c.code || ':' || dd, 'city', c.code, 'name', c.name, 'day', dd, 'today', w->'today', 'line', lnv,
+          'obs', w->'obs', 'fc', w->'fc', 'now', w->'now', 'hours_left', w->'hours_left', 'p', public._wx_p(w, lnv), 'open', public._wx_open(w));
+      exception when others then null;
+      end;
+    end loop;
+  end loop;
+  return acc;
+end $$;
+
+-- Price of one side right now: chance (0..1) that the side wins, plus a label
+create or replace function public._eprice(kind text, mkt text, mdate text, side text, out p float8, out label text, out live boolean)
+language plpgsql security definer set search_path = public, extensions as $$
+declare g jsonb; w jsonb; ln int; hp float8; other text; wd date;
+begin
+  if kind = 'wx' then
+    begin wd := split_part(mkt, ':', 2)::date; exception when others then raise exception 'Market not found'; end;
+    w := public._wx(split_part(mkt, ':', 1), wd);
+    if w is null then raise exception 'Market not found'; end if;
+    select line into ln from public.wx_lines where city = split_part(mkt, ':', 1) and day = wd;
+    if ln is null then raise exception 'Market not found'; end if;
+    hp := public._wx_p(w, ln);
+    if side not in ('yes','no') then raise exception 'Pick Yes or No'; end if;
+    p := case when side = 'yes' then hp else 1 - hp end;
+    label := (w->>'name') || ' ' || to_char(wd, 'Mon FMDD') || ' high ' || case when side = 'yes' then 'above ' else 'not above ' end || ln || '°F';
+    live := public._wx_open(w) and (w->>'hours_left')::float8 > 0 and hp > 0 and hp < 1;
+  else
+    g := public._game(kind, mdate, mkt);
+    if g is null then raise exception 'Game not found'; end if;
+    hp := public._home_p(kind, g);
+    if side = g->'home'->>'abbr' then p := hp; other := g->'away'->>'abbr';
+    elsif side = g->'away'->>'abbr' then p := 1 - hp; other := g->'home'->>'abbr';
+    else raise exception 'Pick a team'; end if;
+    label := side || ' beats ' || other;
+    live := g->>'state' in ('pre','in') and coalesce(g->>'name','') not in ('STATUS_POSTPONED','STATUS_CANCELED');
+  end if;
+end $$;
+
+create or replace function public.place_ebet(kind text, mkt text, mdate text, side text, stake numeric) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); pr record; cc int; n numeric; new_id bigint;
+begin
+  if stake is null or stake <= 0 then raise exception 'Enter an amount'; end if;
+  if stake > 100000 then raise exception 'Max $100,000 per bet'; end if;
+  perform 1 from public.profiles where id = u and cash >= stake - 0.000001 for update;
+  if not found then raise exception 'Not enough cash'; end if;
+  select * into pr from public._eprice(kind, mkt, mdate, side);
+  if not pr.live then raise exception 'This market is closed'; end if;
+  cc := greatest(1, least(99, round(pr.p * 100)::int + 1));
+  n := stake / (cc / 100.0);
+  update public.profiles set cash = greatest(cash - stake, 0) where id = u;
+  insert into public.ebets(user_id, kind, mkt, mdate, side, label, stake, cents, shares)
+    values (u, kind, mkt, mdate, side, pr.label, stake, cc, n) returning ebets.id into new_id;
+  return jsonb_build_object('id', new_id, 'cents', cc, 'shares', n, 'label', pr.label);
+end $$;
+
+create or replace function public.cash_ebet(bet_id bigint) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); b record; pr record; bid int; v numeric;
+begin
+  select * into b from public.ebets where id = bet_id and user_id = u and status = 'open' for update;
+  if not found then raise exception 'That position is already closed'; end if;
+  select * into pr from public._eprice(b.kind, b.mkt, b.mdate, b.side);
+  if not pr.live then raise exception 'This market is closed. It pays out soon.'; end if;
+  bid := greatest(0, least(99, round(pr.p * 100)::int - 1));
+  v := floor(b.shares * bid) / 100;
+  update public.ebets set status = 'cashout', pay = v, closed_at = now() where id = b.id;
+  update public.profiles set cash = cash + v where id = u;
+  return jsonb_build_object('pay', v);
+end $$;
+
+create or replace function public.settle_my_ebets() returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); b record; g jsonb; res text; amt numeric; acc jsonb := '[]'; d jsonb; c record; mx numeric; ln int; wday date;
+begin
+  for b in select * from public.ebets where user_id = u and status = 'open' order by placed_at for update loop
+    begin
+      res := null;
+      if b.kind = 'wx' then
+        select * into c from public._cities() x where x.code = split_part(b.mkt, ':', 1);
+        wday := split_part(b.mkt, ':', 2)::date;
+        if (now() at time zone c.tz)::date <= wday then
+          -- still today: settle early only if the high already passed the line
+          select line into ln from public.wx_lines where city = c.code and day = wday;
+          if (public._wx(c.code, wday)->>'obs')::numeric > ln then res := case when b.side = 'yes' then 'win' else 'lose' end; end if;
+        elsif now() at time zone c.tz > wday + interval '1 day 2 hours' then
+          d := public._cached('wxd:' || b.mkt, 'https://api.open-meteo.com/v1/forecast?latitude=' || c.lat || '&longitude=' || c.lon ||
+               '&daily=temperature_2m_max&temperature_unit=fahrenheit&timezone=' || replace(c.tz, '/', '%2F') || '&start_date=' || wday || '&end_date=' || wday, 3600);
+          mx := (d->'daily'->'temperature_2m_max'->>0)::numeric;
+          select line into ln from public.wx_lines where city = c.code and day = wday;
+          if mx is not null then res := case when (mx > ln) = (b.side = 'yes') then 'win' else 'lose' end; end if;
+        end if;
+      else
+        g := public._game(b.kind, b.mdate, b.mkt);
+        if g is not null and g->>'name' in ('STATUS_POSTPONED','STATUS_CANCELED') then res := 'push';
+        elsif g is not null and g->>'state' = 'post' then
+          if coalesce((g->'home'->>'win')::boolean, false) or coalesce((g->'away'->>'win')::boolean, false) then
+            res := case when (b.side = g->'home'->>'abbr') = coalesce((g->'home'->>'win')::boolean, false) then 'win' else 'lose' end;
+          else res := 'push'; end if;
+        end if;
+      end if;
+      if res is null then continue; end if;
+      amt := case res when 'win' then b.shares when 'push' then b.stake else 0 end;
+      update public.ebets set status = res, pay = amt, closed_at = now() where id = b.id;
+      update public.profiles set cash = cash + amt where id = u;
+      acc := acc || jsonb_build_object('id', b.id, 'label', b.label, 'res', res, 'pay', amt, 'stake', b.stake);
+    exception when others then continue;
+    end;
+  end loop;
+  return acc;
+end $$;
+
+create or replace function public.my_ebets() returns jsonb
+language sql stable security definer set search_path = public, extensions as $$
+  select jsonb_build_object(
+    'open', coalesce((select jsonb_agg(to_jsonb(b) order by b.placed_at) from public.ebets b where b.user_id = auth.uid() and b.status = 'open'), '[]'),
+    'log',  coalesce((select jsonb_agg(x order by x->>'closed_at' desc) from (select to_jsonb(b) x from public.ebets b where b.user_id = auth.uid() and b.status <> 'open' order by b.closed_at desc limit 50) t), '[]')) $$;
+
+revoke all on function public._cities(), public._cached(text, text, int), public._game(text, text, text), public._wx(text, date),
+  public._eprice(text, text, text, text) from public, anon, authenticated;
+grant execute on function public.weather_markets() to anon, authenticated;
+grant execute on function public.place_ebet(text, text, text, text, numeric), public.cash_ebet(bigint), public.settle_my_ebets(), public.my_ebets() to authenticated;
+revoke execute on function public.place_ebet(text, text, text, text, numeric), public.cash_ebet(bigint), public.settle_my_ebets(), public.my_ebets() from anon, public;

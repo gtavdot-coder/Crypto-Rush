@@ -146,6 +146,34 @@ body[data-tab=home] #v-home,body[data-tab=markets] #v-markets,body[data-tab=pred
 .sheet.on:not(.dock)~.toast{bottom:auto;top:calc(70px + env(safe-area-inset-top))}
 .modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:16px;z-index:21}
 .modal.on{display:grid}
+#rc{z-index:22;background:radial-gradient(120% 70% at 50% 20%,color-mix(in srgb,var(--rcc,#ffd23f) 45%,transparent),#000d 70%)}
+#rc .rcw{width:min(400px,100%);max-width:400px;display:grid;gap:14px;background:none;padding:0;border-radius:0}
+.rcard{position:relative;border-radius:26px;background:linear-gradient(160deg,#1f1640,#0d0820 70%);border:1px solid #ffffff22;overflow:hidden;box-shadow:0 20px 60px #0009;animation:rcIn .35s cubic-bezier(.2,1.3,.4,1)}
+@keyframes rcIn{from{transform:scale(.85) translateY(20px);opacity:0}}
+.rcard .rh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px dashed #ffffff26;font-size:13px;letter-spacing:.14em;font-weight:700}
+.rcard .rh .br{letter-spacing:0;color:var(--acc);font-size:17px;font-weight:800;display:flex;align-items:center;gap:6px}
+.rcard .rt{padding:18px 20px 6px;font-size:16px;font-weight:600}
+.rcard .rs{display:flex;align-items:center;gap:14px;padding:8px 20px 18px}.rcard .rs .ic{width:58px;height:58px;border-radius:16px;font-size:15px}
+.rcard .rs b{display:block;font-size:28px;line-height:1.1}.rcard .rs span{color:var(--dim);font-size:15px}
+.rcard .rst{background:color-mix(in srgb,var(--rcc,#ffd23f) 22%,#0d0820);color:var(--rcc,#ffd23f);font:700 13px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;padding:12px 0;white-space:nowrap;overflow:hidden;text-align:center}
+.rcard .rn{display:grid;grid-template-columns:1fr 1fr;padding:18px 20px 6px;gap:4px}.rcard .rn small{font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--dim)}.rcard .rn b{font-size:30px;display:block}
+.rcard .rp{display:flex;justify-content:space-between;padding:10px 20px;font-size:16px}.rcard .rp span{color:var(--dim)}
+.rcard .rf{display:flex;justify-content:space-between;padding:12px 20px 18px;font:12px ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+.rcb{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rcb button{min-height:52px;border-radius:999px;font-size:16px}
+.act[data-rc]{cursor:pointer}.act[data-rc]:active{background:var(--panel2)}
+#ebm{z-index:20}#ebm .ebx{position:relative;width:min(420px,100%);background:var(--panel);border-radius:22px;padding:20px}
+.gm{background:var(--panel);border-radius:20px;padding:12px 14px;margin-bottom:10px}
+.gm .gh{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--dim);margin-bottom:4px}.gm .gh .live{font-size:11px}
+.gm .tr{display:grid;grid-template-columns:36px minmax(0,1fr) auto 72px;align-items:center;gap:10px;padding:6px 0}
+.gm .lg{width:36px;height:36px;border-radius:50%;background:var(--tc);display:grid;place-items:center;overflow:hidden;position:relative}
+.gm .lg img{width:30px;height:30px;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 1px 1px #0006)}.gm .lg i{position:absolute;font-style:normal;font-size:10px;font-weight:800;color:#fff}
+.gm .lg img~i{display:none}.gm .tn{min-width:0}.gm .tn b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gm .tn small{font-size:12px}
+.gm .sc{font-size:20px;font-weight:800;color:var(--dim)}.gm .sc.w{color:var(--ink)}
+.gm .eb{min-height:42px;padding:0;border-radius:12px;background:#21d07a1f;color:var(--up);font-weight:800;font-size:16px;border:1.5px solid #21d07a66}
+.gm .eb.off{display:grid;place-items:center;background:none;border:0;color:var(--dim);font-size:14px}
+.gm .cb{display:flex;gap:2px;height:4px;border-radius:4px;overflow:hidden;margin:6px 0 2px;background:#ffffff14}.gm .cb i:last-child{flex:1}
+.gm .wq b{display:block;font-size:17px;margin:4px 0 2px}.gm .wq span{font-size:13px}.gm .ud{margin-top:10px}.gm .pos{margin-top:10px}
+.you{color:var(--acc);font-weight:700}
 .modal>div{background:var(--panel);border-radius:22px;padding:20px;max-width:380px}
 .modal p{margin:0 0 14px}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
@@ -283,10 +311,10 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     </div>
     <div class="qa">
       <button id="bonus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z"/></svg><span id="bonusT">Daily $500</span></button>
-      <button data-go="predict"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11l5-6 5 6M7 19l5-6 5 6"/></svg>15 min markets</button>
+      <button data-go="predict"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11l5-6 5 6M7 19l5-6 5 6"/></svg>Predict</button>
       <button data-go="markets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 7-9"/></svg>Markets</button>
     </div>
-    <div class="head"><h2>Open positions</h2><button class="link" data-go="predict">15 min markets</button></div>
+    <div class="head"><h2>Open positions</h2><button class="link" data-go="predict">Predict</button></div>
     <div id="hBets"></div>
     <div class="head"><h2>Biggest moves today</h2><button class="link" data-go="markets">All markets</button></div>
     <div class="hs" id="movers"></div>
@@ -302,6 +330,9 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
   </section>
 
   <section class="view" id="v-predict">
+    <div class="cats" id="pF" role="group" aria-label="Market type" style="margin-bottom:6px"></div>
+    <div id="pEv" hidden></div>
+    <div id="pPrice">
     <div class="head"><h2>15 minute markets</h2><span class="dim num" style="font-size:13px" id="pWin"></span></div>
     <p class="dim" style="margin:0 0 12px;font-size:14px">Will the price finish this 15-minute round above or below the price to beat? Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p>
     <div class="prow" id="pHot"></div>
@@ -309,6 +340,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div id="pBets"></div>
     <div class="head"><h2>Recent results</h2><button class="link" data-go="mine">All activity</button></div>
     <div class="card" style="padding:4px 14px" id="pRes"></div>
+    </div>
   </section>
 
   <section class="view" id="v-mine">
@@ -326,7 +358,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset">Start over</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
-    <footer>Crypto Rush v4.0 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v4.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -420,9 +452,17 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 </nav>
 
 <div class="toast" id="toast" role="status"></div>
+<div class="modal" id="ebm" role="dialog" aria-modal="true" aria-labelledby="ebT"><div class="ebx"><button class="x" id="ebX" aria-label="Close">✕</button>
+  <h3 id="ebT" style="margin:0 40px 2px 0;font-size:18px"></h3><div class="dim num" style="font-size:13px;margin-bottom:12px" id="ebS"></div>
+  <label class="amt"><span>$</span><input id="ebAmt" type="text" inputmode="decimal" value="10" aria-label="Dollars to spend" autocomplete="off"></label>
+  <div class="quick" id="ebQ"><button data-v="10">$10</button><button data-v="50">$50</button><button data-v="100">$100</button><button data-v="500">$500</button></div>
+  <div class="kv"><span>Price</span><b id="ebC" class="num">—</b></div><div class="kv"><span>Pays if right</span><b class="big num" id="ebPay">—</b></div>
+  <div class="hint num" id="ebH"></div><button class="cta gold" id="ebGo">Buy</button></div></div>
+<div class="modal" id="rc" role="dialog" aria-modal="true" aria-label="Closed position"><div class="rcw"><div class="rcard" id="rcCard"></div>
+  <div class="rcb"><button id="rcShare">Share</button><button id="rcClose" style="background:var(--acc);color:var(--acc-ink)">Close</button></div></div></div>
 <div class="modal" id="ask" role="dialog" aria-modal="true"><div><p id="askT"></p><div class="btns"><button id="askYes" style="background:var(--acc);color:var(--acc-ink)">Sell</button><button id="askNo">Cancel</button></div></div></div>
 <div class="modal" id="acc" role="dialog" aria-modal="true"><div style="position:relative" id="accBox"></div></div>
-<div class="modal" id="modal"><div><p>Start over with a fresh $10,000 wallet? Your holdings, bets and history will be cleared.</p><div class="btns"><button id="mYes" style="background:var(--down);color:#2b0309">Start over</button><button id="mNo">Keep playing</button></div></div></div>
+<div class="modal" id="modal"><div><p>Start over with a fresh $10,000 wallet? Your holdings, open positions and history will be cleared.</p><div class="btns"><button id="mYes" style="background:var(--down);color:#2b0309">Start over</button><button id="mNo">Keep playing</button></div></div></div>
 
 <script>
 {
@@ -450,7 +490,7 @@ const START=10000,KEY='cryptoRush.v1',BET_MS=900000;
 const TF=[[0,'Round','This 15-minute round'],[4,'Hour','This hour in 4 quarters'],[1,'Live','Last minute, live'],[5,'5m','Last 5 minutes'],[15,'15m','Last 15 minutes'],[30,'30m','Last 30 minutes'],[60,'1h','Last hour'],[120,'2h','Last 2 hours'],[180,'3h','Last 3 hours'],[900,'15m bars','15-minute bars']];
 const RANKS=[[0,'Bag holder'],[START,'Rookie'],[12500,'Trader'],[20000,'Shark'],[50000,'Whale'],[100000,'Legend']];
 
-let st={cash:START,hold:{},hist:[],bonus:'',sel:'BTC',side:'buy',tf:0,tab:'home',cat:'all',bets:[],betLog:[],dir:'hi',af:'all'};
+let st={cash:START,hold:{},hist:[],bonus:'',sel:'BTC',side:'buy',tf:0,tab:'home',cat:'all',bets:[],betLog:[],dir:'hi',af:'all',pf:'price',eb:[],ebLog:[]};
 let mode='wait',detailOpen=false,sheetMode='';
 const $=i=>document.getElementById(i);
 const money=(v,d)=>{const a=Math.abs(v);d=d??(a>=1?2:a>=.01?4:8);return (v<0?'-$':'$')+a.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
@@ -464,14 +504,14 @@ const chg=c=>c.open&&c.price?(c.price/c.open-1)*100:null;
 const ic=(c,sz)=>`<span class="ic" style="background:${c.c}${sz?';width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz/3.3)+'px':''}">${c.s.slice(0,4)}</span>`;
 
 function load(o){try{const s=o||JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.cash==='number')st=Object.assign(st,s)}catch(e){}
-  st.bets=st.bets||[];st.betLog=st.betLog||[];st.hist=st.hist||[];st.hold=st.hold||{};
+  st.bets=st.bets||[];st.betLog=st.betLog||[];st.eb=st.eb||[];st.ebLog=st.ebLog||[];if(!['price','nfl','nba','wx'].includes(st.pf))st.pf='price';st.hist=st.hist||[];st.hold=st.hold||{};
   for(const k in st.hold)if(!M[k]){st.cash+=st.hold[k].cost||0;delete st.hold[k]}
   if(!M[st.sel])st.sel='BTC';if(!CATS.some(c=>c[0]===st.cat))st.cat='all';if(!TF.some(t=>t[0]===st.tf))st.tf=0;
   if(st.tab==='live')st.tab='predict';if(!['home','markets','predict','mine','ranks'].includes(st.tab))st.tab='home'}
 function save(){if(online())return;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
 
-function worth(){let w=st.cash;for(const s in st.hold)w+=st.hold[s].q*(M[s]?.price||0);for(const b of st.bets)w+=b.stake;return w}
+function worth(){let w=st.cash;for(const s in st.hold)w+=st.hold[s].q*(M[s]?.price||0);for(const b of st.bets)w+=b.stake;for(const b of st.eb)w+=b.stake;return w}
 function rankOf(w){let i=0;RANKS.forEach((r,j)=>{if(w>=r[0])i=j});return i}
 function spark(c,cls){const now=Date.now();let p=c.series.filter(q=>q[0]>now-3600000);if(p.length<2)return `<svg class="${cls}"></svg>`;
   const step=Math.ceil(p.length/40);p=p.filter((_,i)=>i%step===0||i===p.length-1);if(c.price)p.push([now,c.price]);
@@ -481,12 +521,12 @@ function spark(c,cls){const now=Date.now();let p=c.series.filter(q=>q[0]>now-360
 function row(c,sub){const ch=chg(c);return `<button class="row" data-s="${c.s}">${ic(c)}<span class="n"><b>${c.n}</b><span>${sub}</span></span>${spark(c,'sp')}<span class="p num"><b>${c.price?money(c.price):'—'}</b><span class="${ch==null?'dim':ch>=0?'up':'down'}">${ch==null?'':pct(ch)}</span></span></button>`}
 
 function rTop(){const w=worth(),pl=w-START;$('wTot').textContent=money(w,2);$('wPl').textContent=sgn(pl);$('wPl').className='num '+(pl>=0?'up':'down');
-  const n=st.bets.length;$('bBadge').hidden=!n;$('bBadge').textContent=n}
+  const n=st.bets.length+st.eb.length;$('bBadge').hidden=!n;$('bBadge').textContent=n}
 function rHome(){const w=worth(),pl=w-START,ri=rankOf(w),nx=RANKS[ri+1];
   $('hTot').textContent=money(w,2);$('hRank').textContent=RANKS[ri][1];$('hPl').textContent=sgn(pl)+' all time';$('hCash').textContent='Cash '+money(st.cash,2);
   if(nx){const a=RANKS[ri][0],p=Math.max(0,Math.min(100,(w-a)/(nx[0]-a)*100));$('hProg').style.width=p+'%';$('hNext').textContent=`${money(nx[0]-w,2)} more to reach ${nx[1]}`}else{$('hProg').style.width='100%';$('hNext').textContent='Top rank reached'}
   const got=st.bonus===today();$('bonus').disabled=got;$('bonusT').textContent=got?'Bonus claimed':'Daily $500';
-  $('hBets').innerHTML=st.bets.length?st.bets.slice(0,2).map(b=>betCard(b,1)).join('')+(st.bets.length>2?`<button class="link" data-go="predict">${st.bets.length-2} more open</button>`:''):'<div class="card"><p class="empty" style="margin:0">No open positions. Try a 15 min market.</p></div>';
+  {const all=st.bets.map(b=>betCard(b,1)).concat(st.eb.map(b=>eCard(b,1)));$('hBets').innerHTML=all.length?all.slice(0,3).join('')+(all.length>3?`<button class="link" data-go="predict">${all.length-3} more open</button>`:''):'<div class="card"><p class="empty" style="margin:0">No open positions. Try a 15 min market, a game or the weather.</p></div>'}
   const mv=ALL.map(a=>M[a[0]]).filter(c=>chg(c)!=null).sort((a,b)=>Math.abs(chg(b))-Math.abs(chg(a))).slice(0,8);
   $('movers').innerHTML=mv.length?mv.map(c=>{const ch=chg(c);return `<button class="mv" data-s="${c.s}">${ic(c,30)}<b>${c.n}</b><span class="num">${money(c.price)}</span><span class="num ${ch>=0?'up':'down'}">${pct(ch)}</span>${spark(c,'sp')}</button>`}).join(''):'<p class="empty">Waiting for prices…</p>';
   $('hHold').innerHTML=holdRows(4)||'<p class="empty" style="padding:8px">Nothing yet. Open Markets and buy something.</p>'}
@@ -500,21 +540,21 @@ function rMarkets(){const q=$('q').value.trim().toLowerCase();
 function betCard(b,link){const c=M[b.s],l=Math.max(0,b.end-Date.now()),cur=c?.price||b.p0,w=cur===b.p0?null:(b.dir==='hi')===(cur>b.p0);
   const mm=Math.floor(l/60000),ss=String(Math.floor(l%60000/1000)).padStart(2,'0'),n=bShares(b);
   return `<div class="bet${link?' tapc':''}"${link?` data-s="${b.s}" data-tf0="1" role="button" tabindex="0" aria-label="Open ${b.s} 15 min market"`:''}><b>${b.s} 15 min · <span class="${b.dir==='hi'?'up':'down'}">${b.dir==='hi'?'Up':'Down'}</span> · ${money(b.stake,2)}</b><span class="tm num">${mm}:${ss}</span><span class="num dim">${n.toFixed(1)} shares${b.cents?' at '+b.cents+'¢':''} · pays ${money(n,2)} if right</span><span class="${w===null?'dim':w?'up':'down'}" style="text-align:end;font-weight:700">${w===null?'Even':w?'Winning':'Losing'}</span><span class="num dim">To beat ${money(b.p0)} · now ${money(cur)}</span><span></span><span class="bar2"><i style="width:${(1-l/BET_MS)*100}%"></i></span><button class="co num" data-co="${b.id}">Sell now for ${money(cashValue(b),2)}</button></div>`}
-function rPredict(){$('pWin').textContent='Round '+win(Date.now());
+function rPredict(){rPF();if(st.pf!=='price'){rEv();return}$('pWin').textContent='Round '+win(Date.now());
   $('pHot').innerHTML=HOT.map(s=>`<div class="mk" style="margin:0">${mkCard(M[s],1)}</div>`).join('');
   $('pBets').innerHTML=st.bets.length?st.bets.map(b=>betCard(b,1)).join(''):'<div class="card"><p class="empty" style="margin:0">No open positions right now.</p></div>';
   $('pRes').innerHTML=st.betLog.length?st.betLog.slice(0,5).map(actBet).join(''):'<p class="empty">Results show up here when a round ends.</p>'}
 function actBet(b){const net=b.pay-b.stake,lab=b.res==='win'?'Won':b.res==='lose'?'Lost':b.res==='cashout'?'Sold early':'Even';
-  return `<div class="act"><span><b>${b.s} 15 min ${b.dir==='hi'?'Up':'Down'}</b> · ${money(b.stake,2)}<br><span class="dim num" style="font-size:13px">${money(b.p0)} → ${money(b.p1)} · ${when(b.end)}</span></span><span class="r num ${net>0?'up':net<0?'down':'dim'}">${lab}<br>${b.res==='push'?'':sgn(net)}</span></div>`}
+  return `<div class="act" data-rc="b:${b.id}" role="button" tabindex="0"><span><b>${b.s} 15 min ${b.dir==='hi'?'Up':'Down'}</b> · ${money(b.stake,2)}<br><span class="dim num" style="font-size:13px">${money(b.p0)} → ${money(b.p1)} · ${when(b.end)}</span></span><span class="r num ${net>0?'up':net<0?'down':'dim'}">${lab}<br>${b.res==='push'?'':sgn(net)}</span></div>`}
 function actTrade(h){return `<div class="act"><span><b class="${h.side==='buy'?'up':'down'}">${h.side==='buy'?'Bought':'Sold'}</b> ${qty(h.q)} ${h.s}<br><span class="dim num" style="font-size:13px">at ${money(h.p)} · ${when(h.t)}</span></span><span class="r num">${money(h.usd,2)}</span></div>`}
-function rMine(){const w=worth(),pl=w-START;let hv=0;for(const s in st.hold)hv+=st.hold[s].q*(M[s]?.price||0);const bv=st.bets.reduce((a,b)=>a+b.stake,0);
+function rMine(){const w=worth(),pl=w-START;let hv=0;for(const s in st.hold)hv+=st.hold[s].q*(M[s]?.price||0);const bv=st.bets.reduce((a,b)=>a+b.stake,0)+st.eb.reduce((a,b)=>a+b.stake,0);
   $('mTot').textContent=money(w,2);$('mPl').innerHTML=`<span class="${pl>=0?'up':'down'}">${sgn(pl)}</span> <span class="dim">since you started with ${money(START,0)}</span>`;
   const parts=[['Cash',st.cash,'#a99fcc'],['Holdings',hv,'#21d07a'],['Open positions',bv,'#ffd23f']];
   $('alloc').innerHTML=parts.map(([,v,c])=>`<i style="width:${w>0?v/w*100:0}%;background:${c}"></i>`).join('');
   $('legend').innerHTML=parts.map(([l,v,c])=>`<span class="num" style="--c:${c}">${l} ${money(v,2)}</span>`).join('');
   $('mHold').innerHTML=holdRows()||'<p class="empty" style="padding:8px">You don’t own anything yet.</p>';
   document.querySelectorAll('#actF button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===st.af));
-  const items=[];if(st.af!=='bet')st.hist.forEach(h=>items.push([h.t,actTrade(h)]));if(st.af!=='trade')st.betLog.forEach(b=>items.push([b.end,actBet(b)]));
+  const items=[];if(st.af!=='bet')st.hist.forEach(h=>items.push([h.t,actTrade(h)]));if(st.af!=='trade'){st.betLog.forEach(b=>items.push([b.end,actBet(b)]));st.ebLog.forEach(b=>items.push([b.end,actE(b)]))}
   items.sort((a,b)=>b[0]-a[0]);$('act').innerHTML=items.length?items.slice(0,40).map(i=>i[1]).join(''):'<p class="empty">No activity yet.</p>'}
 function rDetail(){if(!detailOpen)return;const c=M[st.sel],ch=chg(c),h=st.hold[c.s];
   $('dTitle').textContent=c.s;$('dIc').style.background=c.c;$('dIc').textContent=c.s.slice(0,4);
@@ -768,15 +808,15 @@ function placeBet(){if(online())return srvBet();const c=M[st.sel],a=amount('stak
   st.cash-=a;st.bets.push({id:now,s:c.s,dir:st.dir,stake:a,p0:target(c),px:c.price,t0:now,end:rEnd(now),cents:cc,n});save();
   toast(`Bought ${n.toFixed(1)} ${st.dir==='hi'?'Up':'Down'} shares of ${c.s} at ${cc}¢`);if(!dockMode())closeSheet();renderAll(true);draw()}
 function cashOut(id){if(online())return srvCashOut(id);const i=st.bets.findIndex(b=>b.id===id);if(i<0)return;const b=st.bets[i],v=cashValue(b);st.bets.splice(i,1);st.cash+=v;
-  st.betLog.unshift(Object.assign({},b,{p1:M[b.s]?.price||b.p0,res:'cashout',pay:v,end:Date.now()}));st.betLog=st.betLog.slice(0,100);save();toast(`Sold for ${money(v,2)} · ${b.s} ${b.dir==='hi'?'Up':'Down'}`);renderAll(true);draw()}
+  st.betLog.unshift(Object.assign({},b,{p1:M[b.s]?.price||b.p0,res:'cashout',pay:v,end:Date.now()}));st.betLog=st.betLog.slice(0,100);save();toast(`Sold for ${money(v,2)} · ${b.s} ${b.dir==='hi'?'Up':'Down'}`);renderAll(true);draw();if(!flipping)showRC(rcBet(st.betLog[0]))}
 function settleBets(){if(online())return srvSettle();const now=Date.now();let ch=0;
   st.bets=st.bets.filter(b=>{const c=M[b.s];if(!c){st.cash+=b.stake;ch=1;return false}if(now<b.end||!c.price)return true;
     const p1=priceAt(c,b.end),res=p1===b.p0?'push':(b.dir==='hi')===(p1>b.p0)?'win':'lose',pay=res==='win'?bShares(b):res==='push'?b.stake:0;
-    st.cash+=pay;st.betLog.unshift(Object.assign({},b,{p1,res,pay}));ch=1;
+    st.cash+=pay;st.betLog.unshift(Object.assign({},b,{p1,res,pay}));ch=1;showRC(rcBet(st.betLog[0]));
     toast(res==='win'?`${b.s} ${b.dir==='hi'?'Up':'Down'} won! +${money(pay,2)}`:res==='push'?`${b.s} ended exactly even, money returned`:`${b.s} ${b.dir==='hi'?'Up':'Down'} lost ${money(b.stake,2)}`);return false});
   if(ch){st.betLog=st.betLog.slice(0,100);save();dirty=true}}
 
-let navDepth=0;
+let navDepth=0,flipping=false;
 function pushNav(){try{history.pushState({cr:++navDepth},'')}catch(e){}}
 let ignorePop=0;
 function popNav(){if(navDepth>0){navDepth--;ignorePop++;try{history.back()}catch(e){ignorePop--}}}
@@ -787,7 +827,7 @@ function openDetail(s,round){if(!M[s])return;if(sheetMode)closeSheet();st.sel=s;
 function closeDetail(fromPop){if(!detailOpen)return;if(sheetMode)closeSheet(true);detailOpen=false;$('detail').classList.remove('on');$('detail').setAttribute('aria-hidden','true');$('dact').hidden=true;if(!fromPop)popNav();renderAll(true)}
 
 document.addEventListener('click',e=>{const t=e.target;
-  const fl=t.closest('[data-flip]');if(fl){const b=st.bets.find(x=>x.id===+fl.dataset.flip);if(b)ask(`Sell your ${b.s} ${b.dir==='hi'?'Up':'Down'} position for about ${money(cashValue(b),2)} and bet again?`,'Sell & re-bet',()=>{if(!st.bets.includes(b))return;const v=cashValue(b);cashOut(b.id);$('stake').value=v.toFixed(2);st.dir=b.dir==='hi'?'lo':'hi';st.lastMode='bet';openSheet('bet',b.s);toast(`Sold for ${money(v,2)}. Pick Up or Down to bet again.`)});return}
+  const fl=t.closest('[data-flip]');if(fl){const b=st.bets.find(x=>x.id===+fl.dataset.flip);if(b)ask(`Sell your ${b.s} ${b.dir==='hi'?'Up':'Down'} position for about ${money(cashValue(b),2)} and bet again?`,'Sell & re-bet',()=>{if(!st.bets.includes(b))return;const v=cashValue(b);flipping=true;cashOut(b.id);flipping=false;$('stake').value=v.toFixed(2);st.dir=b.dir==='hi'?'lo':'hi';st.lastMode='bet';openSheet('bet',b.s);toast(`Sold for ${money(v,2)}. Pick Up or Down to bet again.`)});return}
   const co=t.closest('[data-co]');if(co){const b=st.bets.find(x=>x.id===+co.dataset.co);if(b)ask(`Sell your ${b.s} ${b.dir==='hi'?'Up':'Down'} position for about ${money(cashValue(b),2)}?`,'Sell',()=>cashOut(b.id));return}
   const bt=t.closest('[data-bet]');if(bt){st.dir=bt.dataset.d;st.lastMode='bet';openSheet('bet',bt.dataset.bet);return}
   const g=t.closest('[data-go]');if(g){tab(g.dataset.go);return}
@@ -812,7 +852,7 @@ $('askYes').onclick=()=>{const f=askFn;askClose();f&&f()};$('askNo').onclick=ask
 $('bonus').onclick=()=>{if(online())return srvBonus();if(st.bonus===today())return;st.bonus=today();st.cash+=500;save();renderAll(true);toast('+$500 play money added')};
 $('reset').onclick=()=>$('modal').classList.add('on');
 $('mNo').onclick=()=>$('modal').classList.remove('on');
-$('mYes').onclick=()=>{if(online()){$('modal').classList.remove('on');return srvReset()}st={cash:START,hold:{},hist:[],bonus:'',sel:st.sel,side:'buy',tf:st.tf,tab:st.tab,cat:st.cat,bets:[],betLog:[],dir:'hi',af:'all'};save();$('modal').classList.remove('on');renderAll(true);toast('Fresh $10,000 wallet')};
+$('mYes').onclick=()=>{if(online()){$('modal').classList.remove('on');return srvReset()}st={cash:START,hold:{},hist:[],bonus:'',sel:st.sel,side:'buy',tf:st.tf,tab:st.tab,cat:st.cat,bets:[],betLog:[],dir:'hi',af:'all',pf:st.pf,eb:[],ebLog:[]};save();$('modal').classList.remove('on');renderAll(true);toast('Fresh $10,000 wallet')};
 
 /* ===== V3.0 accounts: Supabase. Leave SUPA_URL empty to play as a guest only. ===== */
 const SUPA_URL='https://zennddnmvnkjpkjsovmj.supabase.co',SUPA_KEY='sb_publishable_bMXdvZama6vx4wmM2vyd_A_RP8y0yxg';
@@ -836,7 +876,7 @@ function applyState(d){st.cash=num(d.cash);st.hold={};for(const k in d.hold||{})
   st.bets=(d.bets||[]).filter(b=>M[b.sym]).map(b=>({id:b.id,s:b.sym,dir:b.dir,stake:num(b.stake),p0:num(b.target),px:num(b.entry)||num(b.target),t0:Date.parse(b.placed_at),end:Date.parse(b.round_end),cents:b.cents,n:num(b.shares)}));
   st.betLog=(d.log||[]).map(b=>({id:b.id,s:b.sym,dir:b.dir,stake:num(b.stake),p0:num(b.target),p1:num(b.end_price)||num(b.target),res:b.status,pay:num(b.pay),end:Date.parse(b.closed_at||b.round_end),cents:b.cents,n:num(b.shares)}));
   st.hist=(d.hist||[]).map(h=>({side:h.side,s:h.sym,q:num(h.q),p:num(h.price),usd:num(h.usd),t:Date.parse(h.at)}));
-  st.bonus=d.bonus_ready?'':today();if(me&&me.nickname)me.requests=+d.requests||0;setTimeout(rBadge);dirty=true;renderAll(true);if(detailOpen)draw();if(sheetMode)rSheet()}
+  st.bonus=d.bonus_ready?'':today();loadE();if(me&&me.nickname)me.requests=+d.requests||0;setTimeout(rBadge);dirty=true;renderAll(true);if(detailOpen)draw();if(sheetMode)rSheet()}
 async function sync(){if(!online())return;try{applyState(await rpc('my_state'))}catch(e){}}
 async function act(fn,args,done){if(busy)return;busy=true;document.body.classList.add('busy');
   try{const r=await rpc(fn,args);await sync();done&&done(r)}catch(e){toast(e.message)}finally{busy=false;document.body.classList.remove('busy')}}
@@ -845,12 +885,12 @@ function srvTrade(){const c=M[st.sel],a=amount('amt');if(a<=0)return;
   else act('sell',{s:c.s,usd:a},r=>{toast(`Sold ${qty(+r.q)} ${c.s} for ${money(+r.usd,2)}`);closeSheet()})}
 function srvBet(){const c=M[st.sel],a=amount('stake');if(a<=0)return;if(a>st.cash+1e-9)return toast('Not enough cash');const d=st.dir;
   act('place_bet',{s:c.s,dir:d,stake:a},r=>{toast(`Bought ${(+r.shares).toFixed(1)} ${d==='hi'?'Up':'Down'} shares of ${c.s} at ${r.cents}¢`);if(!dockMode())closeSheet();draw()})}
-function srvCashOut(id){const b=st.bets.find(x=>x.id===id);act('cash_out',{bet_id:id},r=>{toast(`Sold for ${money(+r.pay,2)}`+(b?` · ${b.s} ${b.dir==='hi'?'Up':'Down'}`:''));draw()})}
+function srvCashOut(id){const b=st.bets.find(x=>x.id===id),fl=flipping;act('cash_out',{bet_id:id},r=>{toast(`Sold for ${money(+r.pay,2)}`+(b?` · ${b.s} ${b.dir==='hi'?'Up':'Down'}`:''));draw();const l=st.betLog.find(x=>x.id===id);if(l&&!fl)showRC(rcBet(l))})}
 function srvSettle(){const now=Date.now();if(busy||now<settling||!st.bets.some(b=>now>b.end+25000))return;settling=now+20000;
-  rpc('settle_my_bets').then(r=>{(r||[]).forEach(x=>{const pay=+x.pay;toast(x.res==='win'?`${x.sym} ${x.dir==='hi'?'Up':'Down'} won! +${money(pay,2)}`:x.res==='push'?`${x.sym} ended exactly even, money returned`:`${x.sym} ${x.dir==='hi'?'Up':'Down'} lost ${money(+x.stake,2)}`)});if(r&&r.length)sync()}).catch(()=>{})}
+  rpc('settle_my_bets').then(async r=>{const ids=(r||[]).map(x=>x.id);(r||[]).forEach(x=>{const pay=+x.pay;toast(x.res==='win'?`${x.sym} ${x.dir==='hi'?'Up':'Down'} won! +${money(pay,2)}`:x.res==='push'?`${x.sym} ended exactly even, money returned`:`${x.sym} ${x.dir==='hi'?'Up':'Down'} lost ${money(+x.stake,2)}`)});if(r&&r.length){await sync();ids.forEach(id=>{const l=st.betLog.find(x=>x.id===id);if(l)showRC(rcBet(l))})}}).catch(()=>{})}
 function srvBonus(){if(st.bonus===today())return;act('claim_bonus',{},()=>toast('+$500 play money added'))}
 function srvReset(){act('start_over',{},()=>toast('Fresh $10,000 wallet'))}
-function goGuest(){st.cash=START;st.hold={};st.bets=[];st.betLog=[];st.hist=[];st.bonus='';load();rAcctBtn();renderAll(true)}
+function goGuest(){st.cash=START;st.hold={};st.bets=[];st.betLog=[];st.eb=[];st.ebLog=[];eSrv=null;st.hist=[];st.bonus='';load();rAcctBtn();renderAll(true)}
 function rAcctBtn(){$('acctName').textContent=me&&me.nickname?me.nickname:'Sign in';
   const mc=$('meCard');if(mc)mc.innerHTML=online()?`<span class="pav">${esc(me.nickname[0].toUpperCase())}</span><span style="flex:1"><b>${esc(me.nickname)}</b><br><span class="dim" style="font-size:13px">Saved to your account</span></span><button data-prof="${esc(me.nickname)}">Profile</button>`:`<span style="flex:1"><b>Playing as guest</b><br><span class="dim" style="font-size:13px">This wallet lives on this device only</span></span><button data-acct="1" style="background:var(--acc);color:var(--acc-ink)">Sign in</button>`}
 
@@ -1021,6 +1061,157 @@ let autoFs=true;
 addEventListener('pointerup',e=>{if(!autoFs)return;autoFs=false;if(!installed()&&!e.target.closest('#fs'))goFs()},true);
 $('fs').onclick=()=>{autoFs=false;isFs()?exitFs():goFs()};
 if(!(D.fullscreenEnabled||D.webkitFullscreenEnabled))$('fs').hidden=true;
+
+/* ===== V4.1 sports (NFL, NBA) and weather markets. Scores: ESPN. Weather: Open-Meteo. No keys. ===== */
+const EK={nfl:['football/nfl','NFL'],nba:['basketball/nba','NBA']};
+const PF=[['price','15 min'],['nfl','NFL'],['nba','NBA'],['wx','Weather']];
+const CITIES=[['CHI','Chicago',41.88,-87.63],['NYC','New York',40.71,-74.01],['LAX','Los Angeles',34.05,-118.24],['MIA','Miami',25.76,-80.19],['DAL','Dallas',32.78,-96.8],['DEN','Denver',39.74,-104.99]];
+const WXK='cryptoRush.wx',FEED={},eLoading={};let WX=[],wxAt=0,wxRaw={},eSrv=null,eSetAt=0;
+const etDay=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'America/New_York'}).replace(/-/g,'');
+const buyC=p=>Math.max(1,Math.min(99,Math.round(p*100)+1)),bidC=p=>Math.max(0,Math.min(99,Math.round(p*100)-1));
+function parseGames(kind,d){return (d.events||[]).map(e=>{const c=(e.competitions||[])[0]||{},cs=c.competitors||[],s=e.status||{},ty=s.type||{};
+  const tm=x=>x?{abbr:x.team?.abbreviation||'?',name:x.team?.shortDisplayName||x.team?.name||'',color:'#'+(x.team?.color||'5a5080'),logo:x.team?.logo||'',score:+x.score||0,rec:(x.records||[])[0]?.summary||'',win:x.winner===true}:null;
+  return {kind,id:String(e.id),mdate:etDay(e.date),t:Date.parse(e.date),state:ty.state,sname:ty.name||'',detail:ty.shortDetail||'',period:+s.period||0,clock:+s.clock||0,home:tm(cs.find(x=>x.homeAway==='home')),away:tm(cs.find(x=>x.homeAway==='away'))}}).filter(g=>g.home&&g.away)}
+async function loadFeed(kind,date){const k=kind+'|'+(date||''),f=FEED[k];if(f&&Date.now()-f.at<(f.live?15000:60000))return f;if(eLoading[k])return f;eLoading[k]=1;
+  try{const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/${EK[kind][0]}/scoreboard${date?'?dates='+date:''}`);if(!r.ok)throw 0;const g=parseGames(kind,await r.json());FEED[k]={at:Date.now(),games:g,live:g.some(x=>x.state==='in')}}
+  catch(e){if(!FEED[k]||FEED[k].err)FEED[k]={at:Date.now()-45000,games:FEED[k]?.games||[],err:1}}
+  finally{delete eLoading[k]}dirty=true;return FEED[k]}
+function gamesOf(kind){const m=new Map();Object.keys(FEED).filter(k=>k.startsWith(kind+'|')).sort((a,b)=>FEED[a].at-FEED[b].at).forEach(k=>FEED[k].games.forEach(g=>m.set(g.id,g)));return [...m.values()]}
+function findGame(kind,id){return gamesOf(kind).find(g=>g.id===id)||null}
+function recp(r){const p=String(r||'0-0').split('-').map(Number),w=p[0]||0,l=p[1]||0,t=p[2]||0;return (w+t/2+2)/(w+l+t+4)}
+function homeP(g){if(g.state==='post')return g.home.win?1:g.away.win?0:.5;const a=recp(g.home.rec),b=recp(g.away.rec);let p0=(a-a*b)/((a+b-2*a*b)||NaN);
+  p0=Math.min(.95,Math.max(.05,(isFinite(p0)?p0:.5)+.03));if(g.state!=='in')return p0;
+  const sig=g.kind==='nfl'?13.5:12,q=g.kind==='nfl'?900:720,m0=sig*Math.log(p0/(1-p0))/1.702;
+  let r=g.period<=4?((4-g.period)*q+g.clock)/(4*q):g.clock/(4*q);r=Math.max(.008,Math.min(1,r));return ncdf((g.home.score-g.away.score+m0*r)/(sig*Math.sqrt(r)))}
+/* weather: the server sets the lines when you can reach it, otherwise this device does, the same way */
+function wxDay(x,day){const off=x.utc_offset_seconds||0,loc=new Date(Date.now()+off*1000).toISOString().slice(0,16),T=x.hourly?.time||[],V=x.hourly?.temperature_2m||[];let obs=null,fc=null,cur=null;
+  T.forEach((t,i)=>{const v=V[i];if(v==null)return;if(t<=loc)cur=v;if(t.slice(0,10)!==day)return;if(t<=loc)obs=obs==null?v:Math.max(obs,v);else fc=fc==null?v:Math.max(fc,v)});
+  return {obs,fc,now:cur,today:loc.slice(0,10)===day,local_hour:+loc.slice(11,13),hours_left:Math.max(0,(Date.parse(day+'T00:00Z')+864e5-Date.parse(loc+'Z'))/36e5)}}
+function wxP(w,line){if(w.obs!=null&&w.obs>line)return 1;if(w.hours_left<=0||(w.fc==null&&w.obs==null))return 0;const top=Math.max(w.fc??w.obs,w.obs??w.fc);return ncdf((top-line-.5)/(1+2.5*Math.sqrt(Math.min(w.hours_left,48)/24)))}
+async function loadWx(force){if(!force&&Date.now()-wxAt<(sb?60000:300000))return;wxAt=Date.now();
+  if(sb){try{const d=await rpc('weather_markets');if(Array.isArray(d)){WX=d.map(w=>({...w,p:+w.p,line:+w.line,hours_left:+w.hours_left}));dirty=true;return}}catch(e){}}
+  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+CITIES.map(c=>c[2])+'&longitude='+CITIES.map(c=>c[3])+'&hourly=temperature_2m&temperature_unit=fahrenheit&timezone=auto&forecast_days=2');if(!r.ok)throw 0;
+    let d=await r.json();if(!Array.isArray(d))d=[d];let L={};try{L=JSON.parse(localStorage.getItem(WXK)||'{}')||{}}catch(e){}
+    const out=[];d.forEach((x,i)=>{const c=CITIES[i];if(!c)return;wxRaw[c[0]]=x;const t0=new Date(Date.now()+(x.utc_offset_seconds||0)*1000).toISOString().slice(0,10);
+      [t0,new Date(Date.parse(t0)+864e5).toISOString().slice(0,10)].forEach(day=>{const w=wxDay(x,day),key=c[0]+':'+day;
+        if(L[key]==null&&(!w.today||w.local_hour<10)){const v=w.fc==null?w.obs:w.obs==null?w.fc:Math.max(w.fc,w.obs);if(v!=null)L[key]=Math.round(v)}
+        if(L[key]==null)return;out.push({mkt:key,city:c[0],name:c[1],day,line:L[key],...w,p:wxP(w,L[key]),open:!w.today||w.local_hour<15})})});
+    const keep=new Set(out.map(o=>o.mkt).concat(st.eb.filter(b=>b.kind==='wx').map(b=>b.mkt)));for(const k in L)if(!keep.has(k)&&Object.keys(L).length>40)delete L[k];
+    try{localStorage.setItem(WXK,JSON.stringify(L))}catch(e){}WX=out;dirty=true}catch(e){if(!WX.length)WX=null}}
+const wxLine=mkt=>{const w=(WX||[]).find(x=>x.mkt===mkt);if(w)return w.line;try{return JSON.parse(localStorage.getItem(WXK)||'{}')[mkt]}catch(e){}};
+const dayName=d=>new Date(d+'T12:00Z').toLocaleDateString([], {weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
+function eLabel(s){if(s.kind==='wx'){const w=(WX||[]).find(x=>x.mkt===s.mkt),[cc,d]=s.mkt.split(':'),nm=w?w.name:(CITIES.find(c=>c[0]===cc)||[0,cc])[1];
+    return `${nm} ${new Date(d+'T12:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})} high ${s.side==='yes'?'above':'not above'} ${wxLine(s.mkt)}°F`}
+  const g=findGame(s.kind,s.mkt);if(!g)return s.side;return `${s.side} beats ${s.side===g.home.abbr?g.away.abbr:g.home.abbr}`}
+/* chance (0..1) that this side wins, and whether it can still be bought or sold */
+function eP(s){if(s.kind==='wx'){const w=(WX||[]).find(x=>x.mkt===s.mkt);if(!w)return null;return {p:s.side==='yes'?w.p:1-w.p,live:!!w.open&&w.hours_left>0&&w.p>0&&w.p<1,w}}
+  const g=findGame(s.kind,s.mkt);if(!g)return null;const hp=homeP(g);return {p:s.side===g.home.abbr?hp:1-hp,live:(g.state==='pre'||g.state==='in')&&!/POSTPONED|CANCELED/.test(g.sname),g}}
+const eWorth=b=>{const e=eP(b);return e?Math.floor(b.shares*bidC(e.p))/100:null};
+const eOff=()=>online()&&eSrv===false;
+
+/* ---- render ---- */
+function rPF(){$('pF').innerHTML=PF.map(([k,l])=>`<button data-pf="${k}" aria-pressed="${st.pf===k}">${l}</button>`).join('');$('pPrice').hidden=st.pf!=='price';$('pEv').hidden=st.pf==='price'}
+function setHTML(el,h){if(el._h!==h){el.innerHTML=h;el._h=h}}
+function teamRow(g,t,mine){const e={kind:g.kind,mkt:g.id,side:t.abbr},x=eP(e),open=x&&x.live,dn=g.state!=='pre';
+  return `<div class="tr"><span class="lg" style="--tc:${t.color}">${t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy" onerror="this.remove()">`:''}<i>${esc(t.abbr)}</i></span><span class="tn"><b>${esc(t.name||t.abbr)}</b><small class="dim num">${esc(t.rec)}${mine.length?' · <span class="you">You’re in</span>':''}</small></span>${dn?`<b class="sc num${g.state==='post'&&t.win?' w':''}">${t.score}</b>`:''}${open?`<button class="eb num" data-eb="${g.kind}|${g.id}|${g.mdate}|${esc(t.abbr)}" aria-label="Buy ${esc(t.abbr)} to win at ${buyC(x.p)} cents">${buyC(x.p)}¢</button>`:`<span class="eb off">${g.state==='post'?(t.win?'Won':'—'):'—'}</span>`}</div>`}
+function gameCard(g){const hp=homeP(g),mine=st.eb.filter(b=>b.kind===g.kind&&b.mkt===g.id),st8=g.state==='in'?`<span class="live">LIVE</span> ${esc(g.detail)}`:g.state==='post'?esc(g.detail||'Final'):`${dayName(new Date(g.t).toLocaleDateString('en-CA'))} · ${clock(g.t)}`;
+  return `<div class="gm"><div class="gh"><span>${st8}</span><span class="num">${g.state==='post'?'':`${esc(g.away.abbr)} ${Math.round((1-hp)*100)}% · ${esc(g.home.abbr)} ${Math.round(hp*100)}%`}</span></div>
+  ${teamRow(g,g.away,mine.filter(b=>b.side===g.away.abbr))}${teamRow(g,g.home,mine.filter(b=>b.side===g.home.abbr))}
+  <div class="cb"><i style="width:${(1-hp)*100}%;background:${g.away.color}"></i><i style="background:${g.home.color}"></i></div>${mine.map(b=>ePos(b)).join('')}</div>`}
+function wxCard(w){const mine=st.eb.filter(b=>b.kind==='wx'&&b.mkt===w.mkt),y=buyC(w.p),n=buyC(1-w.p),live=w.open&&w.hours_left>0&&w.p>0&&w.p<1,f=v=>v==null?'—':Math.round(v)+'°';
+  return `<div class="gm"><div class="gh"><span>${w.today?'Today':'Tomorrow'} · ${dayName(w.day)}</span><span>${live?'Closes 3 PM there':w.p>=1?'Already above':'Closed'}</span></div>
+  <div class="wq"><b>${esc(w.name)} high above ${w.line}°F?</b><span class="dim num">Forecast high ${f(w.fc==null?w.obs:w.obs==null?w.fc:Math.max(w.fc,w.obs))} · now ${f(w.now)}${w.today?` · high so far ${f(w.obs)}`:''}</span></div>
+  <div class="chance"><span>Chance it goes above</span><b class="num">${Math.round(w.p*100)}%</b></div>
+  ${live?`<div class="ud"><button data-eb="wx|${w.mkt}|x|yes">Yes ${y}¢</button><button class="dn" data-eb="wx|${w.mkt}|x|no">No ${n}¢</button></div>`:''}${mine.map(b=>ePos(b)).join('')}</div>`}
+function ePos(b){const v=eWorth(b),e=eP(b),g=v==null?0:v-b.stake;
+  return `<div class="pos"><span><b class="you">Your ${esc(b.kind==='wx'?(b.side==='yes'?'Yes':'No'):b.side)}</b> · ${money(b.stake,2)} in · pays ${money(b.shares,2)}<br><span class="num">${v==null?'<span class="dim">Waiting for the result</span>':`Worth now <b class="${g>=0?'up':'down'}">${money(v,2)}</b> (${sgn(g)})`}</span></span>${e&&e.live&&v>0?`<span class="pb"><button class="co" data-es="${b.id}">Sell</button></span>`:''}</div>`}
+function eCard(b,link){const v=eWorth(b),g=v==null?0:v-b.stake,e=eP(b),gm=e&&e.g,K=b.kind==='wx'?'Weather':EK[b.kind][1];
+  const sub=gm?(gm.state==='in'?`${gm.away.abbr} ${gm.away.score} – ${gm.home.score} ${gm.home.abbr} · ${gm.detail}`:gm.state==='pre'?`Starts ${when(gm.t)}`:gm.detail):e&&e.w?`Forecast high ${Math.round(Math.max(e.w.fc??-99,e.w.obs??-99))}°`:'';
+  return `<div class="bet${link?' tapc':''}"${link?` data-pfgo="${b.kind}" role="button" tabindex="0" aria-label="Open ${K} markets"`:''}><b>${K} · ${esc(b.label)}</b><span class="num" style="text-align:end;font-weight:700">${e?Math.round(e.p*100)+'%':''}</span><span class="num dim">${b.shares.toFixed(1)} shares at ${b.cents}¢ · ${money(b.stake,2)} in · pays ${money(b.shares,2)} if right</span><span class="${v==null?'dim':g>=0?'up':'down'}" style="text-align:end;font-weight:700">${v==null?'':sgn(g)}</span><span class="num dim">${esc(sub)}</span><span></span>${e&&e.live&&v>0?`<button class="co num" data-es="${b.id}">Sell now for ${money(v,2)}</button>`:`<span class="dim" style="grid-column:1/-1;font-size:13px;margin-top:6px">Pays out when it ends</span>`}</div>`}
+function actE(b){const net=b.pay-b.stake,lab=b.res==='win'?'Won':b.res==='lose'?'Lost':b.res==='cashout'?'Sold early':'Even';
+  return `<div class="act" data-rc="e:${b.id}" role="button" tabindex="0"><span><b>${b.kind==='wx'?'Weather':EK[b.kind][1]} · ${esc(b.label)}</b> · ${money(b.stake,2)}<br><span class="dim num" style="font-size:13px">${b.cents}¢ · ${when(b.end)}</span></span><span class="r num ${net>0?'up':net<0?'down':'dim'}">${lab}<br>${b.res==='push'?'':sgn(net)}</span></div>`}
+function rEv(){const k=st.pf,E=$('pEv');if(!E)return;let h='';const mine=st.eb.filter(b=>b.kind===k),log=st.ebLog.filter(b=>b.kind===k);
+  if(eOff())h+=`<div class="card"><p class="empty" style="margin:0">Sports and weather turn on for accounts as soon as the owner runs the latest database update. Sign out to try them as a guest.</p></div>`;
+  if(k==='wx'){loadWx();h+=`<p class="dim" style="margin:0 0 12px;font-size:14px">Will the city’s high temperature go above the line? The line is the forecast high, set the day before. Each share pays $1 if you’re right. Sell early any time before 3 PM local time.</p>`;
+    h+=WX===null?'<p class="empty">Couldn’t load the weather right now.</p>':!WX.length?'<p class="empty">Loading weather…</p>':['Today','Tomorrow'].map(d=>{const l=WX.filter(w=>(d==='Today')===!!w.today);return l.length?`<div class="head"><h2>${d}</h2></div>`+l.map(wxCard).join(''):''}).join('')}
+  else{loadFeed(k,'');if(k==='nba')loadFeed('nba',etDay(Date.now()+864e5));
+    const G=gamesOf(k),f=FEED[k+'|'];h+=`<p class="dim" style="margin:0 0 12px;font-size:14px">Pick who wins. Prices move with the score and the clock. Each share pays $1 if your team wins (a tie gives your money back). Sell early any time before the final whistle.</p>`;
+    if(!G.length)h+=f&&f.err?'<p class="empty">Couldn’t load games right now.</p>':f?`<p class="empty">No ${EK[k][1]} games on the schedule right now.</p>`:`<p class="empty">Loading ${EK[k][1]} games…</p>`;
+    const live=G.filter(g=>g.state==='in').sort((a,b)=>a.t-b.t),pre=G.filter(g=>g.state==='pre').sort((a,b)=>a.t-b.t),post=G.filter(g=>g.state==='post').sort((a,b)=>b.t-a.t);
+    if(live.length)h+='<div class="head"><h2>Live now</h2></div>'+live.map(gameCard).join('');if(pre.length)h+='<div class="head"><h2>Upcoming</h2></div>'+pre.map(gameCard).join('');if(post.length)h+='<div class="head"><h2>Final</h2></div>'+post.slice(0,8).map(gameCard).join('')}
+  if(log.length)h+=`<div class="head"><h2>Recent results</h2></div><div class="card" style="padding:4px 14px">${log.slice(0,5).map(actE).join('')}</div>`;
+  setHTML(E,h)}
+
+/* ---- buy sheet ---- */
+let ebSel=null;
+function openEb(kind,mkt,mdate,side){ebSel={kind,mkt,mdate,side};$('ebm').classList.add('on');rEb();setTimeout(()=>{if(matchMedia('(pointer:fine)').matches)$('ebAmt').select()},50)}
+function closeEb(){$('ebm').classList.remove('on');ebSel=null}
+function rEb(){if(!ebSel)return;const e=eP(ebSel),a=amount('ebAmt');$('ebT').textContent=eLabel(ebSel);
+  const g=e&&e.g;$('ebS').textContent=g?(g.state==='in'?`${g.away.abbr} ${g.away.score} – ${g.home.score} ${g.home.abbr} · ${g.detail}`:`${g.away.abbr} at ${g.home.abbr} · ${when(g.t)}`):e&&e.w?`${e.w.today?'Today':'Tomorrow'} · forecast high ${Math.round(Math.max(e.w.fc??-99,e.w.obs??-99))}°F`:'';
+  if(!e||!e.live){$('ebC').textContent='Closed';$('ebPay').textContent='—';$('ebH').textContent='This market is closed.';$('ebGo').disabled=true;return}
+  const c=buyC(e.p),n=a/(c/100);$('ebC').textContent=`${c}¢ · ${Math.round(e.p*100)}% chance`;$('ebPay').textContent=a>0?money(n,2):'—';
+  $('ebH').textContent=a>st.cash+1e-9?'Not enough cash':a>0?`${n.toFixed(1)} shares. Win ${sgn(n-a)} if right, lose ${money(a,2)} if wrong.`:'Enter an amount';$('ebGo').disabled=a<=0||a>st.cash+1e-9||eOff();$('ebGo').textContent='Buy '+(ebSel.kind==='wx'?(ebSel.side==='yes'?'Yes':'No'):ebSel.side)}
+function ebBuy(){const s=ebSel,a=amount('ebAmt'),e=s&&eP(s);if(!s)return;if(!e||!e.live)return toast('This market is closed');if(a<=0)return;if(a>st.cash+1e-9)return toast('Not enough cash');
+  if(online())return act('place_ebet',{kind:s.kind,mkt:s.mkt,mdate:s.mdate,side:s.side,stake:a},r=>{toast(`Bought ${(+r.shares).toFixed(1)} shares at ${r.cents}¢ · ${r.label}`);closeEb();loadE()});
+  const c=buyC(e.p),n=a/(c/100);st.cash-=a;st.eb.push({id:Date.now(),kind:s.kind,mkt:s.mkt,mdate:s.mdate,side:s.side,label:eLabel(s),stake:a,cents:c,shares:n,t:Date.now()});save();closeEb();dirty=true;renderAll(true);toast(`Bought ${n.toFixed(1)} shares at ${c}¢`)}
+function ebSell(id){const b=st.eb.find(x=>x.id===id);if(!b)return;const e=eP(b);if(!e||!e.live)return toast('This market is closed. It pays out when it ends.');
+  ask(`Sell “${b.label}” for about ${money(eWorth(b),2)}?`,'Sell',()=>{if(online())return act('cash_ebet',{bet_id:id},async r=>{toast('Sold for '+money(+r.pay,2));await loadE();const l=st.ebLog.find(x=>x.id===id);if(l)showRC(rcEv(l))});
+    const i=st.eb.indexOf(b),v=eWorth(b);if(i<0||v==null)return;st.eb.splice(i,1);st.cash+=v;st.ebLog.unshift({...b,res:'cashout',pay:v,end:Date.now()});st.ebLog=st.ebLog.slice(0,100);save();dirty=true;renderAll(true);toast('Sold for '+money(v,2));showRC(rcEv(st.ebLog[0]))})}
+
+/* ---- server sync and results ---- */
+const mapE=b=>({id:b.id,kind:b.kind,mkt:b.mkt,mdate:b.mdate,side:b.side,label:b.label,stake:+b.stake,cents:b.cents,shares:+b.shares,t:Date.parse(b.placed_at),res:b.status,pay:+b.pay||0,end:Date.parse(b.closed_at||b.placed_at)});
+async function loadE(){if(!online())return;try{const d=await rpc('my_ebets');st.eb=(d.open||[]).map(mapE);st.ebLog=(d.log||[]).map(mapE);eSrv=true}catch(e){eSrv=/function|schema/i.test(e.message)?false:eSrv}dirty=true}
+function eResToast(label,res,pay,stake){toast(res==='win'?`${label}: won! +${money(pay,2)}`:res==='push'?`${label}: no result, money returned`:`${label}: lost ${money(stake,2)}`)}
+function eDone(b,res){const amt=res==='win'?b.shares:res==='push'?b.stake:0,i=st.eb.indexOf(b);if(i<0)return;st.eb.splice(i,1);st.cash+=amt;st.ebLog.unshift({...b,res,pay:amt,end:Date.now()});st.ebLog=st.ebLog.slice(0,100);save();dirty=true;eResToast(b.label,res,amt,b.stake);showRC(rcEv(st.ebLog[0]))}
+const wxFinal={};
+async function eSettle(){const now=Date.now();if(!st.eb.length)return;
+  if(online()){if(busy||eOff()||now<eSetAt)return;eSetAt=now+45000;try{const r=await rpc('settle_my_ebets');if(r&&r.length){r.forEach(x=>eResToast(x.label,x.res,+x.pay,+x.stake));await sync();await loadE();r.forEach(x=>{const l=st.ebLog.find(y=>y.id===x.id);if(l)showRC(rcEv(l))})}}catch(e){}return}
+  for(const b of [...st.eb]){if(b.kind!=='wx'){const g=findGame(b.kind,b.mkt);if(!g)continue;if(/POSTPONED|CANCELED/.test(g.sname))eDone(b,'push');else if(g.state==='post')eDone(b,g.home.win||g.away.win?((b.side===g.home.abbr)===g.home.win?'win':'lose'):'push');continue}
+    const w=(WX||[]).find(x=>x.mkt===b.mkt),line=wxLine(b.mkt);if(line==null)continue;if(w&&w.obs!=null&&w.obs>line){eDone(b,b.side==='yes'?'win':'lose');continue}
+    const [cc,day]=b.mkt.split(':'),x=wxRaw[cc];if(!x)continue;const loc=new Date(now+(x.utc_offset_seconds||0)*1000).toISOString().slice(0,13);if(loc<new Date(Date.parse(day)+864e5).toISOString().slice(0,10)+'T02')continue;
+    if(wxFinal[b.mkt]===undefined){wxFinal[b.mkt]=null;const c=CITIES.find(c=>c[0]===cc);fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c[2]}&longitude=${c[3]}&daily=temperature_2m_max&temperature_unit=fahrenheit&timezone=auto&start_date=${day}&end_date=${day}`).then(r=>r.json()).then(d=>{const v=d?.daily?.temperature_2m_max?.[0];wxFinal[b.mkt]=v==null?undefined:v}).catch(()=>{delete wxFinal[b.mkt]});continue}
+    const v=wxFinal[b.mkt];if(v!=null)eDone(b,(v>line)===(b.side==='yes')?'win':'lose')}}
+function eTick(){if(document.visibilityState!=='visible')return;
+  const need=new Set();st.eb.forEach(b=>{if(b.kind!=='wx')need.add(b.kind+'|'+b.mdate)});need.forEach(k=>{const [kd,d]=k.split('|');loadFeed(kd,d)});
+  if(st.eb.some(b=>b.kind==='wx')||(st.tab==='predict'&&st.pf==='wx'))loadWx();
+  if(st.tab==='predict'&&st.pf!=='price'&&st.pf!=='wx'){loadFeed(st.pf,'')}
+  eSettle();if(ebSel)rEb()}
+setInterval(eTick,5000);
+document.addEventListener('click',e=>{const t=e.target;
+  const pf=t.closest('[data-pf]');if(pf){st.pf=pf.dataset.pf;save();scrollTo(0,0);rPredict();return}
+  const pg=t.closest('[data-pfgo]');if(pg&&!t.closest('[data-es]')){st.pf=pg.dataset.pfgo;tab('predict');return}
+  const b=t.closest('[data-eb]');if(b){const [k,m,d,s]=b.dataset.eb.split('|');openEb(k,m,d,s);return}
+  const s=t.closest('[data-es]');if(s){ebSell(+s.dataset.es);return}});
+$('ebX').onclick=closeEb;$('ebm').onclick=e=>{if(e.target.id==='ebm')closeEb()};$('ebGo').onclick=ebBuy;$('ebAmt').addEventListener('input',rEb);
+$('ebQ').addEventListener('click',e=>{const v=e.target.closest('button')?.dataset.v;if(!v)return;$('ebAmt').value=v;rEb()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&ebSel)closeEb()});
+
+/* ===== V4.1 closed position card (shows when you sell or a position pays out) ===== */
+const rcQ=[];let rcCur=null;
+function rcBet(b){const c=M[b.s],ch=b.res==='cashout'&&b.n?Math.max(0,Math.min(100,b.pay/b.n*100)):null;
+  return {cat:c&&c.stock?'STOCK':'CRYPTO',title:`${b.s} 15 min · ${money(b.p0)} target`,side:b.dir==='hi'?'Up':'Down',sc:b.dir==='hi'?'var(--up)':'var(--down)',col:c?c.c:'#ffd23f',ic:b.s.slice(0,4),
+    sub:b.res==='win'?'Won':b.res==='lose'?'Lost':b.res==='push'?'Ended even':`${ch==null?'':ch.toFixed(1)+'% chance · '}sold early`,cost:b.stake,pay:b.pay,t:b.end,res:b.res}}
+function rcEv(b){const K=b.kind==='wx'?'WEATHER':EK[b.kind][1],g=b.kind!=='wx'&&findGame(b.kind,b.mkt),tm=g&&(g.home.abbr===b.side?g.home:g.away.abbr===b.side?g.away:null),ch=b.res==='cashout'&&b.shares?Math.max(0,Math.min(100,b.pay/b.shares*100)):null;
+  return {cat:K,title:b.label,side:b.kind==='wx'?(b.side==='yes'?'Yes':'No'):b.side,sc:b.kind==='wx'?(b.side==='yes'?'var(--up)':'var(--down)'):'var(--ink)',col:tm?tm.color:b.kind==='wx'?'#3aa0ff':'#ffd23f',ic:b.kind==='wx'?'☀':b.side,logo:tm&&tm.logo,
+    sub:b.res==='win'?'Won':b.res==='lose'?'Lost':b.res==='push'?'No result, money back':`${ch==null?'':ch.toFixed(1)+'% chance · '}sold early`,cost:b.stake,pay:b.pay,t:b.end,res:b.res}}
+function showRC(o){if(!o)return;rcQ.push(o);if(!rcCur)nextRC()}
+function nextRC(){rcCur=rcQ.shift()||null;const R=$('rc');if(!rcCur){R.classList.remove('on');return}const o=rcCur,pr=o.pay-o.cost,pc=o.cost?pr/o.cost*100:0,up=pr>=0;
+  R.style.setProperty('--rcc',o.res==='lose'?'#ff5470':o.col);
+  const strip=Array(6).fill(`CRYPTO RUSH · ${o.res==='win'?'WINNER':o.res==='lose'?'BETTER LUCK NEXT TIME':o.res==='push'?'EVEN':'CASHED OUT'}`).join('   ·   ');
+  $('rcCard').innerHTML=`<div class="rh"><span>${esc(o.cat)}</span><span class="br"><svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#ffd23f"/><path d="M9 20l5-6 4 3 6-8" stroke="#1a1200" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Crypto Rush</span></div>
+  <div class="rt">${esc(o.title)}</div>
+  <div class="rs"><span class="ic" style="background:${o.col}${o.ic.length<2||o.ic==='☀'?';font-size:30px':''}">${o.logo?`<img src="${esc(o.logo)}" alt="" style="width:46px;height:46px;object-fit:contain" onerror="this.replaceWith(document.createTextNode('${esc(o.ic)}'))">`:esc(o.ic)}</span><div><b style="color:${o.sc}">${esc(o.side)}</b><span>${esc(o.sub)}</span></div></div>
+  <div class="rst">${strip}</div>
+  <div class="rn"><div><small>COST</small><b class="num">${money(o.cost,2)}</b></div><div><small style="color:${up?'var(--up)':'var(--down)'}">PAID OUT</small><b class="num" style="color:${up?'var(--up)':'var(--down)'}">${money(o.pay,2)}</b></div></div>
+  <div class="rp"><span>${up?'Profit':'Loss'}</span><b class="num ${up?'up':'down'}">${sgn(pr)} (${pc>=0?'+':''}${pc.toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:2})}%)</b></div>
+  <div class="rf"><span>${esc(when(o.t||Date.now()))}</span><span>Closed position</span></div>`;
+  $('rcShare').textContent=navigator.share?'Share':'Copy';R.classList.add('on')}
+$('rcClose').onclick=nextRC;$('rc').onclick=e=>{if(e.target.id==='rc')nextRC()};
+$('rcShare').onclick=async()=>{const o=rcCur;if(!o)return;const pr=o.pay-o.cost,t=`${o.title} · ${o.side}: cost ${money(o.cost,2)}, paid out ${money(o.pay,2)} (${sgn(pr)}) on Crypto Rush, play money`+(location.protocol==='https:'?'\n'+location.origin+location.pathname:'');
+  try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);toast('Copied')}}catch(e){}};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&rcCur)nextRC()});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-rc]');if(!a)return;const [k,id]=a.dataset.rc.split(':');
+  if(k==='b'){const b=st.betLog.find(x=>String(x.id)===id);if(b)showRC(rcBet(b))}else{const b=st.ebLog.find(x=>String(x.id)===id);if(b)showRC(rcEv(b))}});
 
 function start(d){load(d&&d.st);setMode('wait');tab(st.tab);connect();startStocks();initAcct()}
 window.claude?.hot?.snapshot?.(()=>({st}));
