@@ -174,6 +174,26 @@ body[data-tab=home] #v-home,body[data-tab=markets] #v-markets,body[data-tab=pred
 .gm .cb{display:flex;gap:2px;height:4px;border-radius:4px;overflow:hidden;margin:6px 0 2px;background:#ffffff14}.gm .cb i:last-child{flex:1}
 .gm .wq b{display:block;font-size:17px;margin:4px 0 2px}.gm .wq span{font-size:13px}.gm .ud{margin-top:10px}.gm .pos{margin-top:10px}
 .you{color:var(--acc);font-weight:700}
+#slipm,#duelm{z-index:20}#slipm .ebx,#duelm .ebx{position:relative;width:min(440px,100%);background:var(--panel);border-radius:22px;padding:20px;max-height:88vh;overflow-y:auto}
+.plb{width:100%;margin-top:8px;background:transparent;border:1.5px solid var(--line);color:var(--ink);min-height:46px}
+.slippill{position:fixed;right:14px;bottom:calc(max(20px, env(safe-area-inset-bottom)) + 76px);z-index:9;border-radius:999px;background:var(--acc);color:var(--acc-ink);box-shadow:0 8px 24px #0008;min-height:46px;padding:0 18px;font-size:15px}
+.leg{display:grid;grid-template-columns:minmax(0,1fr) auto 36px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.leg:first-child{border-top:0}.leg span b{display:block;font-size:14px}.leg small{font-size:12px}
+.x0b{min-height:32px;min-width:32px;padding:0;border-radius:10px;background:#ffffff10}
+.legs{grid-column:1/-1;display:grid;gap:4px;margin-top:8px;font-size:13px}.legs div{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:6px}
+.rush{display:grid;gap:2px;width:100%;text-align:start;background:linear-gradient(90deg,#ffd23f22,#ff9f4322);border:1px solid #ffd23f55;border-radius:18px;padding:10px 14px;margin:12px 0 0;font-weight:400;font-size:13px;min-height:0}
+.rush b{font-size:15px}.rush.on{border-color:var(--acc);box-shadow:0 0 0 3px #ffd23f22}.rush.on>b{color:var(--acc)}
+.sqchip,.rushchip{display:inline-block;margin-inline-start:6px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#5ab0ff22;color:#8cc8ff;vertical-align:middle}.rushchip{background:#ffd23f22;color:var(--acc)}
+.v5{margin-top:12px}.lvl{display:flex;align-items:center;gap:12px}.lv{background:var(--acc);color:var(--acc-ink);font-weight:800;border-radius:12px;padding:6px 10px;font-size:14px}
+.v5 .prog{height:6px;border-radius:6px;background:#ffffff14;overflow:hidden}.v5 .prog i{display:block;height:100%;background:var(--acc)}
+.v5s{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;margin-top:10px;align-items:center}
+.msn{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;font-size:14px}
+.mb{display:block;height:4px;border-radius:4px;background:#ffffff14;margin-top:5px;overflow:hidden}.mb i{display:block;height:100%;background:var(--up)}
+.mc{min-height:36px;padding:0 12px;border-radius:999px;background:var(--up);color:#032;font-size:13px}
+.duel{display:grid;gap:6px}.dh2{display:flex;justify-content:space-between;gap:8px}.dvs{display:flex;justify-content:space-between;align-items:center;font-size:15px}.dvs b{font-size:18px}
+.bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:8px}.bdg div{background:#ffffff08;border-radius:14px;padding:8px;display:grid;justify-items:center;text-align:center;gap:2px;opacity:.4;filter:grayscale(1)}
+.bdg div.got{opacity:1;filter:none;background:#ffd23f14}.bdg span{font-size:24px}.bdg b{font-size:12px}.bdg small{font-size:10px;color:var(--dim)}
+.thm{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.thm button{min-height:40px;padding:0 12px;border-radius:999px;display:flex;align-items:center;gap:6px;font-size:13px;background:var(--bg);border:1.5px solid var(--line)}
+.thm button i{width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,var(--tb) 50%,var(--ta) 50%);border:1px solid #fff4}.thm button[aria-pressed=true]{border-color:var(--acc)}.thm button:disabled{opacity:.45}.thm small{color:var(--dim)}
 .cats.rl{margin:0 0 6px}.cats.rl button{min-height:34px;font-size:13px;padding:0 14px}#bQ .cats.rl{margin:0 0 10px}
 .pa{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.pa:first-child{border-top:0}
 .pa .pn{display:flex;align-items:center;gap:10px;background:none;padding:0;min-height:44px;text-align:start;font-weight:400;min-width:0}.pa .pn b{display:block;font-size:15px}.pa .pn small{font-size:12px}
@@ -332,6 +352,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
       <button data-go="predict"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11l5-6 5 6M7 19l5-6 5 6"/></svg>Predict</button>
       <button data-go="markets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 7-9"/></svg>Markets</button>
     </div>
+    <div id="hV5"></div>
     <div class="head"><h2>Open positions</h2><button class="link" data-go="predict">Predict</button></div>
     <div id="hBets"></div>
     <div class="head"><h2>Biggest moves today</h2><button class="link" data-go="markets">All markets</button></div>
@@ -351,6 +372,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="cats" id="pF" role="group" aria-label="Market type" style="margin-bottom:6px"></div>
     <div id="pEv" hidden></div>
     <div id="pPrice">
+    <div id="pRush"></div>
     <div id="pRL"></div>
     <div class="head"><h2 id="pH">15 minute markets</h2><span class="dim num" style="font-size:13px" id="pWin"></span></div>
     <p class="dim" style="margin:0 0 12px;font-size:14px">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p>
@@ -377,14 +399,14 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="head"><h2>Activity</h2></div>
     <div class="cats" id="actF" role="group" aria-label="Activity type"><button data-f="all" aria-pressed="true">All</button><button data-f="trade" aria-pressed="false">Trades</button><button data-f="bet" aria-pressed="false">Bets</button></div>
     <div class="card" style="padding:4px 14px" id="act"></div>
-    <div class="btns" style="margin-top:6px"><button id="reset">Start over</button></div>
+    <div class="btns" style="margin-top:6px"><button id="reset" hidden>Bankrupt? Reset to $10,000</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
-    <footer>Crypto Rush v4.3 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v5.0 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
     <div class="head"><h2>Leaderboard</h2><button class="link" id="lbRefresh">Refresh</button></div>
-    <div class="cats" id="lbF" role="group" aria-label="Leaderboard"><button data-lb="value" aria-pressed="true">Top players</button><button data-lb="friends" aria-pressed="false">Friends</button><button data-lb="week" aria-pressed="false">This week</button><button data-lb="wins" aria-pressed="false">15 min win rate</button></div>
+    <div class="cats" id="lbF" role="group" aria-label="Leaderboard"><button data-lb="value" aria-pressed="true">Top players</button><button data-lb="friends" aria-pressed="false">Friends</button><button data-lb="week" aria-pressed="false">Season</button><button data-lb="wins" aria-pressed="false">15 min win rate</button></div>
     <p class="dim" style="font-size:13px;margin:8px 2px" id="lbNote"></p>
     <div class="card" style="padding:6px" id="lb"></div>
     <div class="card" id="lbJoin" hidden><b>Get on the board</b><p class="dim" style="margin:6px 0 12px;font-size:14px">Make a free account with a nickname nobody else has. Your wallet follows you between phone and PC.</p><button class="cta" data-acct="1" style="background:var(--acc);color:var(--acc-ink)">Sign in or sign up</button></div>
@@ -447,7 +469,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
         <div class="arow"><span>Sell early at loss of</span><input id="bASl" inputmode="decimal" placeholder="Off" aria-label="Sell early at loss of"><div class="useg"><button data-au="sl" data-uv="%">%</button><button data-au="sl" data-uv="$">$</button></div></div>
         <p class="dim" style="font-size:12px;margin:6px 0 0">Sells your open <span class="aSym"></span> Up / Down positions early when a target is hit. Stays on for new bets until you clear it. Works while the game is open.</p>
       </details>
-      <button class="cta gold" id="bGo">Buy Up</button>
+      <button class="cta gold" id="bGo">Buy Up</button><button class="plb" id="bPl">+ Add to parlay</button>
     </div>
   </div></div>
 </div>
@@ -482,12 +504,24 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
   <label class="amt"><span>$</span><input id="ebAmt" type="text" inputmode="decimal" value="10" aria-label="Dollars to spend" autocomplete="off"></label>
   <div class="quick" id="ebQ"><button data-v="10">$10</button><button data-v="50">$50</button><button data-v="100">$100</button><button data-v="500">$500</button></div>
   <div class="kv"><span>Price</span><b id="ebC" class="num">—</b></div><div class="kv"><span>Pays if right</span><b class="big num" id="ebPay">—</b></div>
-  <div class="hint num" id="ebH"></div><button class="cta gold" id="ebGo">Buy</button></div></div>
+  <div class="hint num" id="ebH"></div><button class="cta gold" id="ebGo">Buy</button><button class="plb" id="ebPl">+ Add to parlay</button></div></div>
+<div class="modal" id="slipm" role="dialog" aria-modal="true" aria-labelledby="slipT"><div class="ebx"><button class="x" id="slipX" aria-label="Close">✕</button>
+  <h3 id="slipT" style="margin:0 40px 10px 0;font-size:18px">Parlay slip</h3><div id="slipL"></div>
+  <label class="amt" style="margin-top:10px"><span>$</span><input id="slipAmt" type="text" inputmode="decimal" value="10" aria-label="Dollars to bet" autocomplete="off"></label>
+  <div class="quick" id="slipQ"><button data-v="10">$10</button><button data-v="25">$25</button><button data-v="100">$100</button><button data-v="500">$500</button></div>
+  <div class="kv"><span>Multiplier</span><b id="slipM" class="num">—</b></div><div class="kv"><span>Pays if all win</span><b class="big num" id="slipPay">—</b></div>
+  <div class="hint" id="slipH"></div><button class="cta gold" id="slipGo">Place parlay</button><button class="plb" id="slipClear">Clear slip</button></div></div>
+<div class="modal" id="duelm" role="dialog" aria-modal="true" aria-labelledby="duelT"><div class="ebx"><button class="x" id="duelX" aria-label="Close">✕</button>
+  <h3 id="duelT" style="margin:0 40px 10px 0;font-size:18px">Duel</h3>
+  <div class="cats rl" id="duelL"><button data-dm="15">15 minutes</button><button data-dm="60">1 hour</button></div>
+  <label class="amt"><span>$</span><input id="duelW" type="text" inputmode="decimal" value="100" aria-label="Wager" autocomplete="off"></label>
+  <div class="hint" id="duelH"></div><button class="cta gold" id="duelGo">Send challenge</button></div></div>
+<button class="slippill" id="slipPill" hidden></button>
 <div class="modal" id="rc" role="dialog" aria-modal="true" aria-label="Closed position"><div class="rcw"><div class="rcard" id="rcCard"></div>
   <div class="rcb"><button id="rcShare">Share</button><button id="rcClose" style="background:var(--acc);color:var(--acc-ink)">Close</button></div></div></div>
 <div class="modal" id="ask" role="dialog" aria-modal="true"><div><p id="askT"></p><div class="btns"><button id="askYes" style="background:var(--acc);color:var(--acc-ink)">Sell</button><button id="askNo">Cancel</button></div></div></div>
 <div class="modal" id="acc" role="dialog" aria-modal="true"><div style="position:relative" id="accBox"></div></div>
-<div class="modal" id="modal"><div><p>Start over with a fresh $10,000 wallet? Your holdings, open positions and history will be cleared.</p><div class="btns"><button id="mYes" style="background:var(--down);color:#2b0309">Start over</button><button id="mNo">Keep playing</button></div></div></div>
+<div class="modal" id="modal"><div><p>You’re bankrupt. Reset to a fresh $10,000 wallet? You keep your nickname, friends, level and badges.</p><div class="btns"><button id="mYes" style="background:var(--down);color:#2b0309">Start over</button><button id="mNo">Keep playing</button></div></div></div>
 
 <script>
 {
@@ -529,14 +563,14 @@ const chg=c=>c.open&&c.price?(c.price/c.open-1)*100:null;
 const ic=(c,sz)=>`<span class="ic" style="background:${c.c}${sz?';width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz/3.3)+'px':''}">${c.s.slice(0,4)}</span>`;
 
 function load(o){try{const s=o||JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.cash==='number')st=Object.assign(st,s)}catch(e){}
-  st.bets=st.bets||[];st.betLog=st.betLog||[];st.eb=st.eb||[];st.ebLog=st.ebLog||[];if(!['price','nfl','nba','wx'].includes(st.pf))st.pf='price';if(![900000,3600000,86400000].includes(st.rl))st.rl=900000;st.hist=st.hist||[];st.hold=st.hold||{};
+  st.bets=st.bets||[];st.betLog=st.betLog||[];st.eb=st.eb||[];st.ebLog=st.ebLog||[];if(!['price','nfl','nba','wx','parlay'].includes(st.pf))st.pf='price';st.slip=Array.isArray(st.slip)?st.slip:[];if(![900000,3600000,86400000].includes(st.rl))st.rl=900000;st.hist=st.hist||[];st.hold=st.hold||{};
   for(const k in st.hold)if(!M[k]){st.cash+=st.hold[k].cost||0;delete st.hold[k]}
   if(!M[st.sel])st.sel='BTC';if(!CATS.some(c=>c[0]===st.cat))st.cat='all';if(!TF.some(t=>t[0]===st.tf))st.tf=0;
   if(st.tab==='live')st.tab='predict';if(!['home','markets','predict','mine','ranks'].includes(st.tab))st.tab='home'}
 function save(){if(online())return;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
 
-function worth(){let w=st.cash;for(const s in st.hold)w+=st.hold[s].q*(M[s]?.price||0);for(const b of st.bets)w+=b.stake;for(const b of st.eb)w+=b.stake;return w}
+function worth(){let w=st.cash;for(const s in st.hold)w+=st.hold[s].q*(M[s]?.price||0);for(const b of st.bets)w+=b.stake;for(const b of st.eb)w+=b.stake;if(online()){for(const p of V5.parlays)if(p.status==='open')w+=+p.stake;for(const d of V5.duels)if(d.status==='active'||(d.status==='pending'&&d.mine_sent))w+=+d.wager}return w}
 function rankOf(w){let i=0;RANKS.forEach((r,j)=>{if(w>=r[0])i=j});return i}
 function spark(c,cls){const now=Date.now();let p=c.series.filter(q=>q[0]>now-3600000);if(p.length<2)return `<svg class="${cls}"></svg>`;
   const step=Math.ceil(p.length/40);p=p.filter((_,i)=>i%step===0||i===p.length-1);if(c.price)p.push([now,c.price]);
@@ -547,11 +581,11 @@ function row(c,sub){const ch=chg(c);return `<button class="row" data-s="${c.s}">
 
 function rTop(){const w=worth(),pl=w-START;$('wTot').textContent=money(w,2);$('wPl').textContent=sgn(pl);$('wPl').className='num '+(pl>=0?'up':'down');
   const n=st.bets.length+st.eb.length;$('bBadge').hidden=!n;$('bBadge').textContent=n}
-function rHome(){const w=worth(),pl=w-START,ri=rankOf(w),nx=RANKS[ri+1];
+function rHome(){const w=worth(),pl=w-START,ri=rankOf(w),nx=RANKS[ri+1];rV5Home();
   $('hTot').textContent=money(w,2);$('hRank').textContent=RANKS[ri][1];$('hPl').textContent=sgn(pl)+' all time';$('hCash').textContent='Cash '+money(st.cash,2);
   if(nx){const a=RANKS[ri][0],p=Math.max(0,Math.min(100,(w-a)/(nx[0]-a)*100));$('hProg').style.width=p+'%';$('hNext').textContent=`${money(nx[0]-w,2)} more to reach ${nx[1]}`}else{$('hProg').style.width='100%';$('hNext').textContent='Top rank reached'}
   const got=st.bonus===today();$('bonus').disabled=got;$('bonusT').textContent=got?'Bonus claimed':'Daily $500';
-  {const all=st.bets.map(b=>betCard(b,1)).concat(st.eb.map(b=>eCard(b,1)));$('hBets').innerHTML=all.length?all.slice(0,3).join('')+(all.length>3?`<button class="link" data-go="predict">${all.length-3} more open</button>`:''):'<div class="card"><p class="empty" style="margin:0">No open positions. Try a 15 min market, a game or the weather.</p></div>'}
+  {const all=st.bets.map(b=>betCard(b,1)).concat(st.eb.map(b=>eCard(b,1))).concat(V5.parlays.filter(p=>p.status==='open').map(p=>parlayCard(p,1)));$('hBets').innerHTML=all.length?all.slice(0,3).join('')+(all.length>3?`<button class="link" data-go="predict">${all.length-3} more open</button>`:''):'<div class="card"><p class="empty" style="margin:0">No open positions. Try a 15 min market, a game or the weather.</p></div>'}
   const mv=ALL.map(a=>M[a[0]]).filter(c=>chg(c)!=null).sort((a,b)=>Math.abs(chg(b))-Math.abs(chg(a))).slice(0,8);
   $('movers').innerHTML=mv.length?mv.map(c=>{const ch=chg(c);return `<button class="mv" data-s="${c.s}">${ic(c,30)}<b>${c.n}</b><span class="num">${money(c.price)}</span><span class="num ${ch>=0?'up':'down'}">${pct(ch)}</span>${spark(c,'sp')}</button>`}).join(''):'<p class="empty">Waiting for prices…</p>';
   $('hHold').innerHTML=holdRows(4)||'<p class="empty" style="padding:8px">Nothing yet. Open Markets and buy something.</p>'}
@@ -564,9 +598,9 @@ function rMarkets(){const q=$('q').value.trim().toLowerCase();
   $('list').innerHTML=list.length?list.map(c=>row(c,c.s+(c.stock?' · stock':'')+(st.hold[c.s]?' · owned':'')+(simSet.has(c.s)?' · practice':''))).join(''):`<p class="empty">${st.cat==='held'?'You don’t own anything yet.':'No markets match.'}</p>`}
 function betCard(b,link){const c=M[b.s],l=Math.max(0,b.end-Date.now()),BL=b.len||BET_MS,cur=c?.price||b.p0,w=cur===b.p0?null:(b.dir==='hi')===(cur>b.p0);
   const n=bShares(b);
-  return `<div class="bet${link?' tapc':''}"${link?` data-s="${b.s}" data-tf0="1" role="button" tabindex="0" aria-label="Open ${b.s} ${rlName(BL)} market"`:''}${link?` data-rl="${BL}"`:''}><b>${b.s} ${rlName(BL)} · <span class="${b.dir==='hi'?'up':'down'}">${b.dir==='hi'?'Up':'Down'}</span> · ${money(b.stake,2)}</b><span class="tm num">${dur(l)}</span><span class="num dim">${n.toFixed(1)} shares${b.cents?' at '+b.cents+'¢':''} · pays ${money(n,2)} if right</span><span class="${w===null?'dim':w?'up':'down'}" style="text-align:end;font-weight:700">${w===null?'Even':w?'Winning':'Losing'}</span><span class="num dim">To beat ${money(b.p0)} · now ${money(cur)}</span><span></span><span class="bar2"><i style="width:${(1-l/BL)*100}%"></i></span><button class="co num" data-co="${b.id}">Sell now for ${money(cashValue(b),2)}</button></div>`}
+  return `<div class="bet${link?' tapc':''}"${link?` data-s="${b.s}" data-tf0="1" role="button" tabindex="0" aria-label="Open ${b.s} ${rlName(BL)} market"`:''}${link?` data-rl="${BL}"`:''}><b>${b.s} ${rlName(BL)}${b.rush?'<span class="rushchip">⚡</span>':''}${sqChip('sym:'+b.s)} · <span class="${b.dir==='hi'?'up':'down'}">${b.dir==='hi'?'Up':'Down'}</span> · ${money(b.stake,2)}</b><span class="tm num">${dur(l)}</span><span class="num dim">${n.toFixed(1)} shares${b.cents?' at '+b.cents+'¢':''} · pays ${money(n,2)} if right</span><span class="${w===null?'dim':w?'up':'down'}" style="text-align:end;font-weight:700">${w===null?'Even':w?'Winning':'Losing'}</span><span class="num dim">To beat ${money(b.p0)} · now ${money(cur)}</span><span></span><span class="bar2"><i style="width:${(1-l/BL)*100}%"></i></span><button class="co num" data-co="${b.id}">Sell now for ${money(cashValue(b),2)}</button></div>`}
 function rlChips(id){return `<div class="cats rl" id="${id}" role="group" aria-label="Round length">${RLS.map(([ms,l])=>`<button data-rlset="${ms}" aria-pressed="${RL()===ms}">${l}</button>`).join('')}</div>`}
-function rPredict(){rPF();if(st.pf!=='price'){rEv();return}setHTML($('pRL'),rlChips('pRLc'));$('pH').textContent=RL()===BET_MS?'15 minute markets':RL()===3600000?'1 hour markets':'Daily markets';$('pWin').textContent=(RL()>=86400000?'':'Round ')+win(Date.now());
+function rPredict(){rPF();if(st.pf==='parlay'){rParlays();return}if(st.pf!=='price'){rEv();return}setHTML($('pRush'),rushBar());setHTML($('pRL'),rlChips('pRLc'));$('pH').textContent=RL()===BET_MS?'15 minute markets':RL()===3600000?'1 hour markets':'Daily markets';$('pWin').textContent=(RL()>=86400000?'':'Round ')+win(Date.now());
   $('pHot').innerHTML=HOT.map(s=>`<div class="mk" style="margin:0">${mkCard(M[s],1)}</div>`).join('');
   setHTML($('pAll'),ALL.filter(a=>!HOT.includes(a[0])).map(a=>{const c=M[a[0]];if(!c.price)return `<div class="pa"><button class="pn" data-s="${c.s}" data-tf0="1">${ic(c,30)}<b>${c.s}</b></button><span class="dim" style="grid-column:2/4;text-align:end;font-size:13px">Waiting for price…</span></div>`;const k=cents(c);
     return `<div class="pa"><button class="pn" data-s="${c.s}" data-tf0="1">${ic(c,30)}<span><b>${c.s}</b><small class="dim num">${Math.round(k.p*100)}% up</small></span></button><button class="u" data-bet="${c.s}" data-d="hi">Up ${k.up}¢</button><button class="d" data-bet="${c.s}" data-d="lo">Down ${k.dn}¢</button></div>`}).join(''));
@@ -575,7 +609,7 @@ function rPredict(){rPF();if(st.pf!=='price'){rEv();return}setHTML($('pRL'),rlCh
 function actBet(b){const net=b.pay-b.stake,lab=b.res==='win'?'Won':b.res==='lose'?'Lost':b.res==='cashout'?'Sold early':'Even';
   return `<div class="act" data-rc="b:${b.id}" role="button" tabindex="0"><span><b>${b.s} ${rlName(b.len)} ${b.dir==='hi'?'Up':'Down'}</b> · ${money(b.stake,2)}<br><span class="dim num" style="font-size:13px">${money(b.p0)} → ${money(b.p1)} · ${when(b.end)}</span></span><span class="r num ${net>0?'up':net<0?'down':'dim'}">${lab}<br>${b.res==='push'?'':sgn(net)}</span></div>`}
 function actTrade(h){return `<div class="act"><span><b class="${h.side==='buy'?'up':'down'}">${h.side==='buy'?'Bought':'Sold'}</b> ${qty(h.q)} ${h.s}<br><span class="dim num" style="font-size:13px">at ${money(h.p)} · ${when(h.t)}</span></span><span class="r num">${money(h.usd,2)}</span></div>`}
-function rMine(){const w=worth(),pl=w-START;let hv=0;for(const s in st.hold)hv+=st.hold[s].q*(M[s]?.price||0);const bv=st.bets.reduce((a,b)=>a+b.stake,0)+st.eb.reduce((a,b)=>a+b.stake,0);
+function rMine(){const w=worth(),pl=w-START;$('reset').hidden=!bankrupt();let hv=0;for(const s in st.hold)hv+=st.hold[s].q*(M[s]?.price||0);const bv=st.bets.reduce((a,b)=>a+b.stake,0)+st.eb.reduce((a,b)=>a+b.stake,0);
   $('mTot').textContent=money(w,2);$('mPl').innerHTML=`<span class="${pl>=0?'up':'down'}">${sgn(pl)}</span> <span class="dim">since you started with ${money(START,0)}</span>`;
   const parts=[['Cash',st.cash,'#a99fcc'],['Holdings',hv,'#21d07a'],['Open positions',bv,'#ffd23f']];
   $('alloc').innerHTML=parts.map(([,v,c])=>`<i style="width:${w>0?v/w*100:0}%;background:${c}"></i>`).join('');
@@ -619,7 +653,7 @@ let hov=null;
 function draw(){if(!detailOpen)return;
   const c=M[st.sel],w=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;if(!w)return;
   cv.width=w*r;cv.height=H*r;const x=cv.getContext('2d');x.scale(r,r);x.clearRect(0,0,w,H);
-  const C={grid:'#ffffff10',text:'#8f86b5',ink:'#f3efff',surf:'#140d2b',up:'#21d07a',dn:'#ff5470',beat:'#d9d1ff',buy:'#5ab0ff',sell:'#ff9f43',hi:'#ffd23f',lo:'#ff9f43'};
+  const cssv=(k,d)=>getComputedStyle(document.documentElement).getPropertyValue(k).trim()||d;const C={grid:'#ffffff10',text:'#8f86b5',ink:'#f3efff',surf:cssv('--bg','#140d2b'),up:'#21d07a',dn:'#ff5470',beat:'#d9d1ff',buy:'#5ab0ff',sell:'#ff9f43',hi:cssv('--acc','#ffd23f'),lo:'#ff9f43'};
   const F=(s,b)=>`${b?'700 ':''}${s}px Sora,system-ui,sans-serif`;
   const RW=w<500?66:76,PT=16,PB=24,PW=w-RW,PH=H-PT-PB,note=$('cNote'),dot=$('cDot'),tip=$('cTip');
   const myB=st.bets.filter(b=>b.s===c.s),hd=st.hold[c.s],avg=hd&&hd.q>0?hd.cost/hd.q:0,trs=st.hist.filter(h=>h.s===c.s);
@@ -812,7 +846,7 @@ function target(c){const now=Date.now(),L=RL(),k=rStart(now),tk=L+':'+k;c.tg=c.t
 function priceNear(c,t){let v=0,best=Infinity;for(const arr of [c.series,c.ticks])for(const q of arr){const d=Math.abs(q[0]-t);if(d<best&&d<=90000){best=d;v=q[1]}}return v}
 const hmm=t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/i,'');
 function myPos(c){const now=Date.now(),mine=st.bets.filter(b=>b.s===c.s&&b.end===rEnd(now));if(!mine.length)return'';
-  return mine.map(b=>{const v=cashValue(b),g=v-b.stake;return `<div class="pos"><span><b class="${b.dir==='hi'?'up':'down'}">Your ${b.dir==='hi'?'Up':'Down'}</b>${AUTO['bet:'+c.s]?'<span class="autochip">AUTO</span>':''} · ${money(b.stake,2)} in<br><span class="num">Worth now <b class="${g>=0?'up':'down'}">${money(v,2)}</b> (${sgn(g)})</span></span><span class="pb"><button class="co" data-co="${b.id}">Sell</button><button class="flip" data-flip="${b.id}">Sell & re-bet</button></span></div>`}).join('')}
+  return mine.map(b=>{const v=cashValue(b),g=v-b.stake;return `<div class="pos"><span><b class="${b.dir==='hi'?'up':'down'}">Your ${b.dir==='hi'?'Up':'Down'}</b>${AUTO['bet:'+c.s]?'<span class="autochip">AUTO</span>':''}${b.rush?'<span class="rushchip">⚡ 1.5×</span>':''}${sqChip('sym:'+c.s)} · ${money(b.stake,2)} in<br><span class="num">Worth now <b class="${g>=0?'up':'down'}">${money(v,2)}</b> (${sgn(g)})</span></span><span class="pb"><button class="co" data-co="${b.id}">Sell</button><button class="flip" data-flip="${b.id}">Sell & re-bet</button></span></div>`}).join('')}
 function quarters(c){const now=Date.now(),hs=Math.floor(now/3600000)*3600000;let out='';
   for(let q=0;q<4;q++){const qs=hs+q*BET_MS,qe=qs+BET_MS;let cls='dim',lab='·';
     if(qe<=now){const o=priceNear(c,qs),cl=priceNear(c,qe);if(o&&cl){cls=cl>=o?'up':'down';lab=cl>=o?'▲':'▼'}else lab='–'}
@@ -826,7 +860,7 @@ const dur=l=>{l=Math.max(0,l);const h=Math.floor(l/3600000),m=Math.floor(l%36000
 const left=()=>dur(rEnd(Date.now())-Date.now());
 const win=t=>RL()>=86400000?'Ends '+when(rEnd(t)):clock(rStart(t))+' – '+clock(rEnd(t));
 function mkCard(c,compact){const t=target(c),k=cents(c),d=c.price-t,pc=t?d/t*100:0;
-  return `${compact?`<button class="t" data-s="${c.s}" data-tf0="1" style="display:flex;align-items:center;gap:10px;background:none;padding:0;min-height:0;text-align:start;font-weight:400;width:100%">${ic(c,36)}<span><b style="display:block;font-size:16px">${c.s} ${rlName(RL())}</b><span class="dim num" style="font-size:13px">${win(Date.now())}</span></span><span class="live" style="margin-inline-start:auto;font-size:12px">LIVE</span></button>`:`<div class="top2"><b style="color:var(--ink);font-size:16px">${c.s} ${rlName(RL())}</b><span class="num">${win(Date.now())}</span><span class="live">LIVE</span></div>`}
+  return `${compact?`<button class="t" data-s="${c.s}" data-tf0="1" style="display:flex;align-items:center;gap:10px;background:none;padding:0;min-height:0;text-align:start;font-weight:400;width:100%">${ic(c,36)}<span><b style="display:block;font-size:16px">${c.s} ${rlName(RL())}${rushSym()===c.s?' ⚡':''}</b><span class="dim num" style="font-size:13px">${win(Date.now())}</span></span><span class="live" style="margin-inline-start:auto;font-size:12px">LIVE</span></button>`:`<div class="top2"><b style="color:var(--ink);font-size:16px">${c.s} ${rlName(RL())}</b>${rushSym()===c.s?'<span class="rushchip">⚡ Rush Hour 1.5×</span>':''}<span class="num">${win(Date.now())}</span><span class="live">LIVE</span></div>`}
   <div class="tb num"><div><small>TO BEAT</small><b>${t?money(t):'—'}</b></div><div><small>NOW</small><b class="${d>=0?'up':'down'}">${c.price?money(c.price):'—'}</b><div class="${d>=0?'up':'down'}" style="font-size:12px">${c.price&&t?sgn(d).replace('$','$')+' ('+pct(pc)+')':''}</div></div><div class="cd"><small>ENDS IN</small><b>${left()}</b></div></div>
   ${RL()===BET_MS?quarters(c):''}
   ${myPos(c)}
@@ -844,13 +878,13 @@ function placeBet(){if(online())return srvBet();const c=M[st.sel],a=amount('stak
   if(rEnd(now)-now<10000){toast('This round is closing. Try again in a few seconds.');return}
   const k=cents(c),cc=st.dir==='hi'?k.up:k.dn,n=a/(cc/100);
   const tg=target(c);if(!tg){toast('Getting the price to beat… try again in a moment');return}
-  st.cash-=a;st.bets.push({id:now,s:c.s,dir:st.dir,stake:a,p0:tg,px:c.price,t0:now,end:rEnd(now),len:RL(),cents:cc,n});save();
+  st.cash-=a;st.bets.push({id:now,s:c.s,dir:st.dir,stake:a,p0:tg,px:c.price,t0:now,end:rEnd(now),len:RL(),cents:cc,n,rush:rushSym()===c.s});save();
   toast(`Bought ${n.toFixed(1)} ${st.dir==='hi'?'Up':'Down'} shares of ${c.s} at ${cc}¢`);if(!dockMode())closeSheet();renderAll(true);draw()}
 function cashOut(id){if(online())return srvCashOut(id);const i=st.bets.findIndex(b=>b.id===id);if(i<0)return;const b=st.bets[i],v=cashValue(b);st.bets.splice(i,1);st.cash+=v;
   st.betLog.unshift(Object.assign({},b,{p1:M[b.s]?.price||b.p0,res:'cashout',pay:v,end:Date.now()}));st.betLog=st.betLog.slice(0,100);save();toast(`Sold for ${money(v,2)} · ${b.s} ${b.dir==='hi'?'Up':'Down'}`);renderAll(true);draw();if(!flipping)showRC(rcBet(st.betLog[0]))}
 function settleBets(){if(online())return srvSettle();const now=Date.now();let ch=0;
   st.bets=st.bets.filter(b=>{const c=M[b.s];if(!c){st.cash+=b.stake;ch=1;return false}if(now<b.end||!c.price)return true;
-    const p1=priceAt(c,b.end),res=p1===b.p0?'push':(b.dir==='hi')===(p1>b.p0)?'win':'lose',pay=res==='win'?bShares(b):res==='push'?b.stake:0;
+    const p1=priceAt(c,b.end),res=p1===b.p0?'push':(b.dir==='hi')===(p1>b.p0)?'win':'lose',pay=res==='win'?(b.rush?b.stake+(bShares(b)-b.stake)*1.5:bShares(b)):res==='push'?b.stake:0;
     st.cash+=pay;st.betLog.unshift(Object.assign({},b,{p1,res,pay}));ch=1;showRC(rcBet(st.betLog[0]));
     toast(res==='win'?`${b.s} ${b.dir==='hi'?'Up':'Down'} won! +${money(pay,2)}`:res==='push'?`${b.s} ended exactly even, money returned`:`${b.s} ${b.dir==='hi'?'Up':'Down'} lost ${money(b.stake,2)}`);return false});
   if(ch){st.betLog=st.betLog.slice(0,100);save();dirty=true}}
@@ -913,10 +947,10 @@ async function refreshMe(){try{const d=await rpc('my_state');if(!d){me=null;rAcc
   catch(e){toast(e.message)}}
 const num=v=>v==null?0:+v;
 function applyState(d){st.cash=num(d.cash);st.hold={};for(const k in d.hold||{})if(M[k])st.hold[k]={q:num(d.hold[k].q),cost:num(d.hold[k].cost)};
-  st.bets=(d.bets||[]).filter(b=>M[b.sym]).map(b=>({id:b.id,s:b.sym,dir:b.dir,stake:num(b.stake),p0:num(b.target),px:num(b.entry)||num(b.target),t0:Date.parse(b.placed_at),end:Date.parse(b.round_end),len:(+b.secs||900)*1000,cents:b.cents,n:num(b.shares)}));
+  st.bets=(d.bets||[]).filter(b=>M[b.sym]).map(b=>({id:b.id,s:b.sym,dir:b.dir,stake:num(b.stake),p0:num(b.target),px:num(b.entry)||num(b.target),t0:Date.parse(b.placed_at),end:Date.parse(b.round_end),len:(+b.secs||900)*1000,rush:!!b.rush,cents:b.cents,n:num(b.shares)}));
   st.betLog=(d.log||[]).map(b=>({id:b.id,s:b.sym,dir:b.dir,stake:num(b.stake),p0:num(b.target),p1:num(b.end_price)||num(b.target),res:b.status,pay:num(b.pay),end:Date.parse(b.closed_at||b.round_end),len:(+b.secs||900)*1000,cents:b.cents,n:num(b.shares)}));
   st.hist=(d.hist||[]).map(h=>({side:h.side,s:h.sym,q:num(h.q),p:num(h.price),usd:num(h.usd),t:Date.parse(h.at)}));
-  st.bonus=d.bonus_ready?'':today();loadE();if(me&&me.nickname)me.requests=+d.requests||0;setTimeout(rBadge);dirty=true;renderAll(true);if(detailOpen)draw();if(sheetMode)rSheet()}
+  st.bonus=d.bonus_ready?'':today();loadE();setTimeout(()=>loadV5(),0);if(me&&me.nickname)me.requests=+d.requests||0;setTimeout(rBadge);dirty=true;renderAll(true);if(detailOpen)draw();if(sheetMode)rSheet()}
 async function sync(){if(!online())return;try{applyState(await rpc('my_state'))}catch(e){}}
 async function act(fn,args,done){if(busy)return;busy=true;document.body.classList.add('busy');
   try{const r=await rpc(fn,args);await sync();done&&done(r)}catch(e){toast(e.message)}finally{busy=false;document.body.classList.remove('busy')}}
@@ -925,12 +959,12 @@ function srvTrade(){const c=M[st.sel],a=amount('amt');if(a<=0)return;
   else act('sell',{s:c.s,usd:a},r=>{toast(`Sold ${qty(+r.q)} ${c.s} for ${money(+r.usd,2)}`);closeSheet()})}
 function srvBet(){const c=M[st.sel],a=amount('stake');if(a<=0)return;if(a>st.cash+1e-9)return toast('Not enough cash');const d=st.dir,L=RL();
   act('place_bet',L===BET_MS?{s:c.s,dir:d,stake:a}:{s:c.s,dir:d,stake:a,secs:L/1000},r=>{toast(`Bought ${(+r.shares).toFixed(1)} ${d==='hi'?'Up':'Down'} shares of ${c.s} at ${r.cents}¢`);if(!dockMode())closeSheet();draw()})}
-function srvCashOut(id){const b=st.bets.find(x=>x.id===id),fl=flipping;act('cash_out',{bet_id:id},r=>{toast(`Sold for ${money(+r.pay,2)}`+(b?` · ${b.s} ${b.dir==='hi'?'Up':'Down'}`:''));draw();const l=st.betLog.find(x=>x.id===id);if(l&&!fl)showRC(rcBet(l))})}
+function srvCashOut(id){const b=st.bets.find(x=>x.id===id),fl=flipping;act('cash_out',{bet_id:id},r=>{toast(`Sold for ${money(+r.pay,2)}`+(b?` · ${b.s} ${b.dir==='hi'?'Up':'Down'}`:''));sqToast(r);draw();const l=st.betLog.find(x=>x.id===id);if(l&&!fl)showRC(rcBet(l))})}
 function srvSettle(){const now=Date.now();if(busy||now<settling||!st.bets.some(b=>now>b.end+25000))return;settling=now+20000;
-  rpc('settle_my_bets').then(async r=>{const ids=(r||[]).map(x=>x.id);(r||[]).forEach(x=>{const pay=+x.pay;toast(x.res==='win'?`${x.sym} ${x.dir==='hi'?'Up':'Down'} won! +${money(pay,2)}`:x.res==='push'?`${x.sym} ended exactly even, money returned`:`${x.sym} ${x.dir==='hi'?'Up':'Down'} lost ${money(+x.stake,2)}`)});if(r&&r.length){await sync();ids.forEach(id=>{const l=st.betLog.find(x=>x.id===id);if(l)showRC(rcBet(l))})}}).catch(()=>{})}
+  rpc('settle_my_bets').then(async r=>{const ids=(r||[]).map(x=>x.id);(r||[]).forEach(x=>{sqToast(x);const pay=+x.pay;toast(x.res==='win'?`${x.sym} ${x.dir==='hi'?'Up':'Down'} won! +${money(pay,2)}`:x.res==='push'?`${x.sym} ended exactly even, money returned`:`${x.sym} ${x.dir==='hi'?'Up':'Down'} lost ${money(+x.stake,2)}`)});if(r&&r.length){await sync();ids.forEach(id=>{const l=st.betLog.find(x=>x.id===id);if(l)showRC(rcBet(l))})}}).catch(()=>{})}
 function srvBonus(){if(st.bonus===today())return;act('claim_bonus',{},()=>toast('+$500 play money added'))}
 function srvReset(){act('start_over',{},()=>toast('Fresh $10,000 wallet'))}
-function goGuest(){st.cash=START;st.hold={};st.bets=[];st.betLog=[];st.eb=[];st.ebLog=[];eSrv=null;st.hist=[];st.bonus='';load();rAcctBtn();renderAll(true)}
+function goGuest(){V5.prog=V5.miss=null;V5.duels=[];V5.parlays=[];V5.squad={};st.cash=START;st.hold={};st.bets=[];st.betLog=[];st.eb=[];st.ebLog=[];eSrv=null;st.hist=[];st.bonus='';load();rAcctBtn();renderAll(true)}
 function rAcctBtn(){$('acctName').textContent=me&&me.nickname?me.nickname:'Sign in';
   const mc=$('meCard');if(mc)mc.innerHTML=online()?`<span class="pav">${esc(me.nickname[0].toUpperCase())}</span><span style="flex:1"><b>${esc(me.nickname)}</b><br><span class="dim" style="font-size:13px">Saved to your account</span></span><button data-prof="${esc(me.nickname)}">Profile</button>`:`<span style="flex:1"><b>Playing as guest</b><br><span class="dim" style="font-size:13px">This wallet lives on this device only</span></span><button data-acct="1" style="background:var(--acc);color:var(--acc-ink)">Sign in</button>`}
 
@@ -984,13 +1018,13 @@ async function showProfile(nick){const B=$('accBox');accView=nick===me?.nickname
     <div><small>15 min record</small><b>${p.won}W · ${p.lost}L</b></div><div><small>Win rate</small><b>${wr}</b></div>
     <div><small>Sold early</small><b>${p.sold}</b></div><div><small>Best result</small><b class="${p.best>0?'up':p.best<0?'down':''}">${sgn(+p.best)}</b></div>
     <div><small>Trades made</small><b>${p.trades}</b></div><div><small>Slot spins</small><b>${p.spins??0}</b></div><div><small>Best slot win</small><b class="${p.slot_best>0?'up':''}">${sgn(+(p.slot_best||0))}</b></div><div><small>Favorite market</small><b>${esc(p.fav||'—')}</b></div></div>
-    ${!mine&&online()&&p.friend?'<div class="btns" style="margin-bottom:8px">'+(p.friend==='friends'?'<span class="fst up" style="align-self:center">Friends ✓</span><button class="fb" data-fx="'+esc(p.nickname)+'">Remove friend</button>':fBtn(p.nickname,p.friend)+(p.friend==='received'?'<button class="fb" data-fd="'+esc(p.nickname)+'">Deny</button>':''))+'</div>':''}${mine?'<div class="btns">'+(me.is_admin?'<button id="pAdm" style="background:var(--acc);color:var(--acc-ink)">Admin panel</button>':'')+'<button id="pPw">Change password</button><button id="pOut">Sign out</button></div>':''}`;
+    ${profExtra(p,mine)}${!mine&&online()&&p.friend?'<div class="btns" style="margin-bottom:8px">'+(p.friend==='friends'?'<span class="fst up" style="align-self:center">Friends ✓</span><button class="fb" data-fx="'+esc(p.nickname)+'">Remove friend</button>':fBtn(p.nickname,p.friend)+(p.friend==='received'?'<button class="fb" data-fd="'+esc(p.nickname)+'">Deny</button>':''))+'</div>':''}${mine?'<div class="btns">'+(me.is_admin?'<button id="pAdm" style="background:var(--acc);color:var(--acc-ink)">Admin panel</button>':'')+'<button id="pPw">Change password</button><button id="pOut">Sign out</button></div>':''}`;
     if(mine&&me.is_admin)$('pAdm').onclick=()=>{accView='admin';rAcc()};if(mine)$('pPw').onclick=()=>{accView='newpw';rAcc()};if(mine)$('pOut').onclick=async()=>{await sb.auth.signOut();closeAcct();toast('Signed out. Playing as guest.')}}
   catch(e){B.innerHTML=X+`<p>${esc(e.message)}</p>`}}
 
 /* leaderboard */
 async function rRanks(){if(!SB_ON)return;document.querySelectorAll('#lbF button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lb===lbBoard));
-  $('lbJoin').hidden=online();if(lbBoard==='friends'){$('lbNote').textContent='Add friends by nickname. Your friends board ranks you against them.';return rFriends()}$('lbNote').textContent=lbBoard==='value'?'Cash plus holdings and open bets.':lbBoard==='week'?'Profit from 15 min markets closed in the last 7 days.':'Players with 5 or more finished 15 min markets.';
+  $('lbJoin').hidden=online();if(lbBoard==='friends'){$('lbNote').textContent='Add friends by nickname. Your friends board ranks you against them.';return rFriends()}$('lbNote').textContent=lbBoard==='value'?'Cash plus holdings and open bets.':lbBoard==='week'?'Weekly season: profit since Monday.':'Players with 5 or more finished 15 min markets.';if(lbBoard==='week')seasonNote();
   if(!sb){$('lb').innerHTML='<p class="dim" style="padding:10px">Loading…</p>';return}
   try{const rows=await rpc('leaderboard',{board:lbBoard,lim:50});const mn=me?.nickname?.toLowerCase();
     $('lb').innerHTML=rows.length?rows.map(r=>`<button class="lbr${r.nickname.toLowerCase()===mn?' me':''}" data-prof="${esc(r.nickname)}"><span class="rk num">${r.rank}</span><b style="overflow:hidden;text-overflow:ellipsis">${esc(r.nickname)}</b><span class="num ${lbBoard==='week'?(r.score>=0?'up':'down'):''}">${lbBoard==='value'?money(+r.score,2):lbBoard==='week'?sgn(+r.score):r.score+'% · '+r.n}</span></button>`).join(''):'<p class="dim" style="padding:10px">Nobody here yet. Be the first!</p>'}
@@ -1077,7 +1111,7 @@ async function rFriends(){const L=$('lb');if(!online()){L.innerHTML='<p class="d
   let d;try{d=await rpc('my_friends')}catch(e){L.innerHTML=`<p class="dim" style="padding:10px">${/schema cache|Could not find/i.test(e.message)?'Friends turn on as soon as the owner runs the latest database update.':esc(e.message)}</p>`;return}
   if(lbBoard!=='friends')return;me.requests=d.incoming.length;rBadge();
   const fr=d.board.filter(r=>!r.me).length;
-  L.innerHTML=`<div class="fsearch"><input id="fQ" placeholder="Find players by nickname" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(fq)}"><div id="fRes"></div></div>
+  L.innerHTML=duelSection()+`${d.board.some(r=>!r.me)&&!V5.off?'<p class="dim" style="font-size:12px;margin:2px 4px 8px">Tap a friend to challenge them to a duel.</p>':''}<div class="fsearch"><input id="fQ" placeholder="Find players by nickname" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(fq)}"><div id="fRes"></div></div>
    ${d.incoming.length?`<div class="fsec"><b>Friend requests</b>${d.incoming.map(n=>`<div class="frow"><button class="fn" data-prof="${esc(n)}">${esc(n)}</button><span class="fbs"><button class="fb hi" data-fa="${esc(n)}">Accept</button><button class="fb" data-fd="${esc(n)}">Deny</button></span></div>`).join('')}</div>`:''}
    <div class="fsec"><b>${fr?'You and your friends':'No friends yet'}</b>${fr?'':'<p class="dim" style="font-size:13px;margin:4px 0">Search a nickname above to send a friend request.</p>'}
    ${d.board.map(r=>`<button class="lbr${r.me?' me':''}" data-prof="${esc(r.nickname)}"><span class="rk num">${r.rank}</span><span style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(r.nickname)}${r.me?' (you)':''}</b><span class="dim" style="font-size:12px">${r.me?'':ago(r.seen)}${r.in&&r.in.length?(r.me?'':' · ')+'in '+r.in.map(esc).join(', '):''}</span></span><span class="num">${money(+r.score,2)}</span></button>`).join('')}</div>
@@ -1104,7 +1138,7 @@ if(!(D.fullscreenEnabled||D.webkitFullscreenEnabled))$('fs').hidden=true;
 
 /* ===== V4.1 sports (NFL, NBA) and weather markets. Scores: ESPN. Weather: Open-Meteo. No keys. ===== */
 const EK={nfl:['football/nfl','NFL'],nba:['basketball/nba','NBA']};
-const PF=[['price','Up / Down'],['nfl','NFL'],['nba','NBA'],['wx','Weather']];
+const PF=[['price','Up / Down'],['nfl','NFL'],['nba','NBA'],['wx','Weather'],['parlay','Parlays']];
 const CITIES=[['CHI','Chicago',41.88,-87.63],['NYC','New York',40.71,-74.01],['LAX','Los Angeles',34.05,-118.24],['MIA','Miami',25.76,-80.19],['DAL','Dallas',32.78,-96.8],['DEN','Denver',39.74,-104.99]];
 const WXK='cryptoRush.wx',FEED={},eLoading={};let WX=[],wxAt=0,wxRaw={},eSrv=null,eSetAt=0;
 const etDay=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'America/New_York'}).replace(/-/g,'');
@@ -1192,10 +1226,10 @@ function wxCard(w){const mine=st.eb.filter(b=>b.kind==='wx'&&b.mkt===w.mkt),y=bu
   <div class="chance"><span>Chance it goes above</span><b class="num">${Math.round(w.p*100)}%</b></div>
   ${live?`<div class="ud"><button data-eb="wx|${w.mkt}|x|yes">Yes ${y}¢</button><button class="dn" data-eb="wx|${w.mkt}|x|no">No ${n}¢</button></div>`:''}${mine.map(b=>ePos(b)).join('')}</div>`}
 function ePos(b){const v=eWorth(b),e=eP(b),g=v==null?0:v-b.stake;
-  return `<div class="pos"><span><b class="you">${esc(b.kind==='wx'?'Your '+(b.side==='yes'?'Yes':'No'):b.side.includes(':')?b.label:'Your '+b.side)}</b> · ${money(b.stake,2)} in · pays ${money(b.shares,2)}<br><span class="num">${v==null?'<span class="dim">Waiting for the result</span>':`Worth now <b class="${g>=0?'up':'down'}">${money(v,2)}</b> (${sgn(g)})`}</span></span>${e&&e.live&&v>0?`<span class="pb"><button class="co" data-es="${b.id}">Sell</button></span>`:''}</div>`}
+  return `<div class="pos"><span>${sqChip('evt:'+b.mkt)}<b class="you">${esc(b.kind==='wx'?'Your '+(b.side==='yes'?'Yes':'No'):b.side.includes(':')?b.label:'Your '+b.side)}</b> · ${money(b.stake,2)} in · pays ${money(b.shares,2)}<br><span class="num">${v==null?'<span class="dim">Waiting for the result</span>':`Worth now <b class="${g>=0?'up':'down'}">${money(v,2)}</b> (${sgn(g)})`}</span></span>${e&&e.live&&v>0?`<span class="pb"><button class="co" data-es="${b.id}">Sell</button></span>`:''}</div>`}
 function eCard(b,link){const v=eWorth(b),g=v==null?0:v-b.stake,e=eP(b),gm=e&&e.g,K=b.kind==='wx'?'Weather':EK[b.kind][1];
   const sub=gm?(gm.state==='in'?`${gm.away.abbr} ${gm.away.score} – ${gm.home.score} ${gm.home.abbr} · ${gm.detail}`:gm.state==='pre'?`Starts ${when(gm.t)}`:gm.detail):e&&e.w?`Forecast high ${Math.round(Math.max(e.w.fc??-99,e.w.obs??-99))}°`:'';
-  return `<div class="bet${link?' tapc':''}"${link?(b.kind==='wx'?` data-pfgo="wx"`:` data-game="${b.kind}|${b.mkt}"`)+` role="button" tabindex="0" aria-label="Open ${K} market"`:''}><b>${K} · ${esc(b.label)}</b><span class="num" style="text-align:end;font-weight:700">${e?Math.round(e.p*100)+'%':''}</span><span class="num dim">${b.shares.toFixed(1)} shares at ${b.cents}¢ · ${money(b.stake,2)} in · pays ${money(b.shares,2)} if right</span><span class="${v==null?'dim':g>=0?'up':'down'}" style="text-align:end;font-weight:700">${v==null?'':sgn(g)}</span><span class="num dim">${esc(sub)}</span><span></span>${e&&e.live&&v>0?`<button class="co num" data-es="${b.id}">Sell now for ${money(v,2)}</button>`:`<span class="dim" style="grid-column:1/-1;font-size:13px;margin-top:6px">Pays out when it ends</span>`}</div>`}
+  return `<div class="bet${link?' tapc':''}"${link?(b.kind==='wx'?` data-pfgo="wx"`:` data-game="${b.kind}|${b.mkt}"`)+` role="button" tabindex="0" aria-label="Open ${K} market"`:''}><b>${K} · ${esc(b.label)}${sqChip('evt:'+b.mkt)}</b><span class="num" style="text-align:end;font-weight:700">${e?Math.round(e.p*100)+'%':''}</span><span class="num dim">${b.shares.toFixed(1)} shares at ${b.cents}¢ · ${money(b.stake,2)} in · pays ${money(b.shares,2)} if right</span><span class="${v==null?'dim':g>=0?'up':'down'}" style="text-align:end;font-weight:700">${v==null?'':sgn(g)}</span><span class="num dim">${esc(sub)}</span><span></span>${e&&e.live&&v>0?`<button class="co num" data-es="${b.id}">Sell now for ${money(v,2)}</button>`:`<span class="dim" style="grid-column:1/-1;font-size:13px;margin-top:6px">Pays out when it ends</span>`}</div>`}
 function actE(b){const net=b.pay-b.stake,lab=b.res==='win'?'Won':b.res==='lose'?'Lost':b.res==='cashout'?'Sold early':'Even';
   return `<div class="act" data-rc="e:${b.id}" role="button" tabindex="0"><span><b>${b.kind==='wx'?'Weather':EK[b.kind][1]} · ${esc(b.label)}</b> · ${money(b.stake,2)}<br><span class="dim num" style="font-size:13px">${b.cents}¢ · ${when(b.end)}</span></span><span class="r num ${net>0?'up':net<0?'down':'dim'}">${lab}<br>${b.res==='push'?'':sgn(net)}</span></div>`}
 function rEv(){const k=st.pf,E=$('pEv');if(!E)return;let h='';const mine=st.eb.filter(b=>b.kind===k),log=st.ebLog.filter(b=>b.kind===k);
@@ -1224,7 +1258,7 @@ function ebBuy(){const s=ebSel,a=amount('ebAmt'),e=s&&eP(s);if(!s)return;if(!e||
   if(online())return act('place_ebet',{kind:s.kind,mkt:s.mkt,mdate:s.mdate,side:s.side,stake:a},r=>{toast(`Bought ${(+r.shares).toFixed(1)} shares at ${r.cents}¢ · ${r.label}`);closeEb();loadE()});
   const c=buyC(e.p),n=a/(c/100);st.cash-=a;st.eb.push({id:Date.now(),kind:s.kind,mkt:s.mkt,mdate:s.mdate,side:s.side,label:eLabel(s),stake:a,cents:c,shares:n,t:Date.now(),line:e.line??null});save();closeEb();dirty=true;renderAll(true);toast(`Bought ${n.toFixed(1)} shares at ${c}¢`)}
 function ebSell(id){const b=st.eb.find(x=>x.id===id);if(!b)return;const e=eP(b);if(!e||!e.live)return toast('This market is closed. It pays out when it ends.');
-  ask(`Sell “${b.label}” for about ${money(eWorth(b),2)}?`,'Sell',()=>{if(online())return act('cash_ebet',{bet_id:id},async r=>{toast('Sold for '+money(+r.pay,2));await loadE();const l=st.ebLog.find(x=>x.id===id);if(l)showRC(rcEv(l))});
+  ask(`Sell “${b.label}” for about ${money(eWorth(b),2)}?`,'Sell',()=>{if(online())return act('cash_ebet',{bet_id:id},async r=>{toast('Sold for '+money(+r.pay,2));sqToast(r);await loadE();const l=st.ebLog.find(x=>x.id===id);if(l)showRC(rcEv(l))});
     const i=st.eb.indexOf(b),v=eWorth(b);if(i<0||v==null)return;st.eb.splice(i,1);st.cash+=v;st.ebLog.unshift({...b,res:'cashout',pay:v,end:Date.now()});st.ebLog=st.ebLog.slice(0,100);save();dirty=true;renderAll(true);toast('Sold for '+money(v,2));showRC(rcEv(st.ebLog[0]))})}
 
 /* ---- server sync and results ---- */
@@ -1234,7 +1268,7 @@ function eResToast(label,res,pay,stake){toast(res==='win'?`${label}: won! +${mon
 function eDone(b,res){const amt=res==='win'?b.shares:res==='push'?b.stake:0,i=st.eb.indexOf(b);if(i<0)return;st.eb.splice(i,1);st.cash+=amt;st.ebLog.unshift({...b,res,pay:amt,end:Date.now()});st.ebLog=st.ebLog.slice(0,100);save();dirty=true;eResToast(b.label,res,amt,b.stake);showRC(rcEv(st.ebLog[0]))}
 const wxFinal={};
 async function eSettle(){const now=Date.now();if(!st.eb.length)return;
-  if(online()){if(busy||eOff()||now<eSetAt)return;eSetAt=now+45000;try{const r=await rpc('settle_my_ebets');if(r&&r.length){r.forEach(x=>eResToast(x.label,x.res,+x.pay,+x.stake));await sync();await loadE();r.forEach(x=>{const l=st.ebLog.find(y=>y.id===x.id);if(l)showRC(rcEv(l))})}}catch(e){}return}
+  if(online()){if(busy||eOff()||now<eSetAt)return;eSetAt=now+45000;try{const r=await rpc('settle_my_ebets');if(r&&r.length){r.forEach(x=>{eResToast(x.label,x.res,+x.pay,+x.stake);sqToast(x)});await sync();await loadE();r.forEach(x=>{const l=st.ebLog.find(y=>y.id===x.id);if(l)showRC(rcEv(l))})}}catch(e){}return}
   for(const b of [...st.eb]){if(b.kind!=='wx'){const g=findGame(b.kind,b.mkt);if(!g)continue;if(/POSTPONED|CANCELED/.test(g.sname))eDone(b,'push');else if(g.state==='post'){if(b.side.includes(':')){const e=eP(b);if(e)eDone(b,e.p>=1?'win':e.p<=0?'lose':'push')}else eDone(b,g.home.win||g.away.win?((b.side===g.home.abbr)===g.home.win?'win':'lose'):'push')}continue}
     const w=(WX||[]).find(x=>x.mkt===b.mkt),line=wxLine(b.mkt);if(line==null)continue;if(w&&w.obs!=null&&w.obs>line){eDone(b,b.side==='yes'?'win':'lose');continue}
     const [cc,day]=b.mkt.split(':'),x=wxRaw[cc];if(!x)continue;const loc=new Date(now+(x.utc_offset_seconds||0)*1000).toISOString().slice(0,13);if(loc<new Date(Date.parse(day)+864e5).toISOString().slice(0,10)+'T02')continue;
@@ -1321,6 +1355,135 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&gpOpen&&!ebSel&&!rcCur&&!$('
 addEventListener('popstate',()=>{if(gpOpen&&!sheetMode&&!slotOn)closeGame(true)});
 setInterval(()=>{if(gpOpen&&gpSel&&document.visibilityState==='visible'){const g=findGame(gpSel.kind,gpSel.id);if(g){loadFeed(g.kind,g.mdate);loadSum(g)}rGame()}},2000);
 document.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-eb],[data-es]'))return;const gm=t.closest('[data-game]');if(gm){const [k,id]=gm.dataset.game.split('|');openGame(k,id)}});
+
+/* ===== V5: Squad Boost, Rush Hour, duels, parlays, daily missions, streaks, levels, badges, themes, seasons ===== */
+const V5={prog:null,miss:null,duels:[],parlays:[],squad:{},rush:null,season:null,off:false,at:0};
+const BADGES=[['first_win','🎯','First Win','Win any pick'],['on_fire','🔥','On Fire','Win 5 in a row'],['diamond','💎','Diamond Hands','Hold a coin or stock 3+ days'],['whale','🐋','Whale','Reach $100,000'],
+  ['parlay_king','👑','Parlay King','Win a 3+ pick parlay'],['jackpot','🎰','Jackpot','Hit 100× on the slots'],['squad','👥','Squad Up','Earn a Squad Boost'],['duelist','⚔️','Duelist','Win a duel'],
+  ['weatherman','⛅','Weatherman','Win 3 weather picks'],['rush','⚡','Rush Rider','Win during Rush Hour'],['champ','🏆','Champion','Finish #1 in a weekly season']];
+const THEMES=[['default','Purple',1,{}],['ocean','Ocean',2,{'--bg':'#06141f','--panel':'#0c2233','--panel2':'#123049','--line':'#1f4766','--acc':'#3fd5ff','--acc-ink':'#00202b'}],
+  ['neon','Neon',4,{'--bg':'#08080d','--panel':'#14141f','--panel2':'#1e1e2e','--line':'#2c2c44','--acc':'#b6ff3f','--acc-ink':'#102000'}],
+  ['sunset','Sunset',6,{'--bg':'#1c0b12','--panel':'#2b121d','--panel2':'#3a1828','--line':'#58263d','--acc':'#ff9f43','--acc-ink':'#2b1300'}],
+  ['gold','Gold',10,{'--bg':'#12100a','--panel':'#201b0f','--panel2':'#2c2515','--line':'#4a3f22','--acc':'#ffd700','--acc-ink':'#1f1a00'}]];
+const TKEY='cryptoRush.theme';
+function applyTheme(id){const t=THEMES.find(x=>x[0]===id)||THEMES[0],r=document.documentElement;['--bg','--panel','--panel2','--line','--acc','--acc-ink'].forEach(k=>r.style.removeProperty(k));for(const k in t[3])r.style.setProperty(k,t[3][k]);
+  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=t[3]['--bg']||'#140d2b';try{localStorage.setItem(TKEY,t[0])}catch(e){}dirty=true;if(detailOpen)draw()}
+try{applyTheme(localStorage.getItem(TKEY)||'default')}catch(e){}
+const lvl=()=>online()&&V5.prog?V5.prog.level:1;
+const v5err=e=>/schema cache|Could not find|does not exist/i.test(e.message||'');
+async function loadV5(force){if(!online()){V5.prog=V5.miss=null;V5.duels=[];V5.parlays=[];V5.squad={};loadRush();return}
+  if(!force&&Date.now()-V5.at<20000)return;V5.at=Date.now();
+  const R=await Promise.allSettled([rpc('my_progress'),rpc('my_missions'),rpc('my_squad'),rpc('my_parlays'),rpc('my_duels')]);
+  if(R.every(r=>r.status==='rejected'&&v5err(r.reason))){V5.off=true;dirty=true;return}V5.off=false;
+  if(R[0].status==='fulfilled'){V5.prog=R[0].value;V5.rush=V5.prog.rush;const t=localStorage.getItem(TKEY);const th=THEMES.find(x=>x[0]===t);if(th&&th[2]>V5.prog.level)applyTheme('default')}
+  if(R[1].status==='fulfilled')V5.miss=R[1].value;if(R[2].status==='fulfilled')V5.squad=R[2].value||{};
+  if(R[3].status==='fulfilled')V5.parlays=R[3].value||[];if(R[4].status==='fulfilled')V5.duels=R[4].value||[];dirty=true;renderAll(true);if(st.tab==='ranks'&&lbBoard==='friends')rFriends()}
+async function loadRush(){if(!sb)return;if(V5.rush&&Date.parse(V5.rush.end)>Date.now()&&(V5.rush.live||Date.parse(V5.rush.start)>Date.now()))return;try{V5.rush=await rpc('rush_now');dirty=true}catch(e){}}
+const rushSym=()=>{const r=V5.rush;if(!r)return null;const n=Date.now();return n>=Date.parse(r.start)&&n<Date.parse(r.end)?r.sym:null};
+function rushBar(){const r=V5.rush;if(!r||!M[r.sym])return '';const n=Date.now(),s=Date.parse(r.start),e=Date.parse(r.end);if(e<=n)return '';
+  if(n>=s)return `<button class="rush on" data-s="${r.sym}" data-tf0="1"><b>⚡ Rush Hour: ${r.sym}</b><span>Up/Down wins on ${r.sym} pay 1.5× profit${online()?'':' (sign in to keep it)'} · <b class="num">${dur(e-n)}</b> left</span></button>`;
+  return `<div class="rush"><b>⚡ Next Rush Hour</b><span>${r.sym} at ${clock(s)}. Up/Down wins on it pay 1.5× profit for one hour.</span></div>`}
+function sqChip(key){const n=V5.squad&&V5.squad[key];if(!n||!n.length)return '';const k=Math.min(n.length,5);return `<span class="sqchip" title="Squad Boost">👥 ×${(1+k/10).toFixed(1)} with ${n.slice(0,3).map(esc).join(', ')}${n.length>3?' +'+(n.length-3):''}</span>`}
+function sqToast(r){if(r&&+r.boost>1&&r.squad&&r.squad.length)setTimeout(()=>toast(`👥 Squad Boost ×${(+r.boost).toFixed(1)} with ${r.squad.join(', ')}`),2600);if(r&&r.rush===true)setTimeout(()=>toast('⚡ Rush Hour bonus: 1.5× profit'),2600)}
+
+/* ---- Home: level, streak, week score, missions, duels ---- */
+function rV5Home(){const H=$('hV5');if(!H)return;let h=rushBar();
+  if(!online())h+=SB_ON&&sb?`<div class="card v5"><b>Missions, levels and duels</b><p class="dim" style="margin:6px 0 10px;font-size:14px">Sign in to get daily missions with bonus cash, level up, earn badges, duel friends and play parlays.</p><button class="cta" data-acct="1" style="background:var(--acc);color:var(--acc-ink);min-height:46px;font-size:16px">Sign in or sign up</button></div>`:'';
+  else if(V5.off)h+=`<div class="card v5"><p class="dim" style="margin:0;font-size:14px">Missions, levels, duels and parlays turn on as soon as the owner runs the latest database update.</p></div>`;
+  else if(V5.prog){const p=V5.prog,pc=Math.max(0,Math.min(100,(p.xp-p.lvl_from)/(p.lvl_to-p.lvl_from)*100)),s=p.streak||{cur:0,best:0};
+    h+=`<div class="card v5"><div class="lvl"><span class="lv">Lv ${p.level}</span><span style="flex:1"><span class="dim num" style="font-size:12px">${p.xp} / ${p.lvl_to} XP</span><span class="prog" style="display:block;margin-top:4px"><i style="width:${pc}%"></i></span></span></div>
+      <div class="v5s"><span>🔥 <b class="num">${s.cur}</b> win streak<small class="dim"> · best ${s.best}</small></span><span>📅 Week <b class="num ${p.week>=0?'up':'down'}">${sgn(+p.week)}</b></span><span>🏅 <b>${(p.badges||[]).length}</b>/${BADGES.length}</span></div>`;
+    const M2=V5.miss;if(M2&&M2.missions)h+=`<div class="msn"><b style="font-size:15px">Today’s missions</b>${M2.missions.map(m=>`<div class="mrow"><span><span>${esc(m.title)}</span><span class="mb"><i style="width:${m.prog/m.goal*100}%"></i></span></span>${m.claimed?'<span class="dim" style="font-size:13px">Claimed ✓</span>':m.prog>=m.goal?`<button class="mc" data-mc="${m.code}">Claim $${m.reward}</button>`:`<span class="dim num" style="font-size:13px">${m.prog}/${m.goal} · $${m.reward}</span>`}</div>`).join('')}</div>`;
+    h+='</div>';
+    const act=V5.duels.filter(d=>d.status==='active'||(d.status==='pending'&&!d.mine_sent));if(act.length)h+=act.map(duelRow).map(x=>`<div class="card v5" style="padding:10px 14px">${x}</div>`).join('')}
+  setHTML(H,h)}
+
+/* ---- duels ---- */
+function duelRow(d){const n=Date.now(),e=d.end?Date.parse(d.end):0;
+  if(d.status==='pending')return d.mine_sent?`<div class="frow"><span>⚔️ Waiting for <b>${esc(d.them)}</b> · ${money(+d.wager,0)} · ${d.mins===60?'1 hour':'15 min'}</span><button class="fb" data-dc="${d.id}">Cancel</button></div>`
+    :`<div class="frow"><span>⚔️ <b>${esc(d.them)}</b> challenged you · ${money(+d.wager,0)} · ${d.mins===60?'1 hour':'15 min'}</span><span class="fbs"><button class="fb hi" data-da="${d.id}">Accept</button><button class="fb" data-dd="${d.id}">Decline</button></span></div>`;
+  const me=+d.me||0,th=+d.them_pct||0,f=v=>(v>=0?'+':'')+v.toFixed(2)+'%';
+  if(d.status==='active')return `<div class="duel"><div class="dh2"><b>⚔️ Duel vs ${esc(d.them)}</b><span class="num">${dur(e-n)} left</span></div><div class="dvs"><span>You <b class="num ${me>=0?'up':'down'}">${f(me)}</b></span><span class="dim">vs</span><span>${esc(d.them)} <b class="num ${th>=0?'up':'down'}">${f(th)}</b></span></div><div class="dim" style="font-size:12px">${me>th?'You’re ahead':me<th?'You’re behind':'Tied'} · winner takes ${money(2*d.wager,0)} · best % gain in total value</div></div>`;
+  const lab=d.won===true?'<b class="up">Won</b>':d.won===false?'<b class="down">Lost</b>':'<b class="dim">Tie</b>';
+  return d.status==='done'?`<div class="frow"><span>⚔️ vs ${esc(d.them)} · you ${f(me)}, them ${f(th)}</span>${lab}</div>`:`<div class="frow dim"><span>⚔️ vs ${esc(d.them)} · ${d.status}</span></div>`}
+function duelSection(){if(!V5.duels.length)return '';const live=V5.duels.filter(d=>d.status==='pending'||d.status==='active'),old=V5.duels.filter(d=>d.status!=='pending'&&d.status!=='active').slice(0,5);
+  return `<div class="fsec"><b>Duels</b>${live.map(duelRow).join('')}${old.length?`<div class="dim" style="font-size:12px;margin-top:6px">Recent</div>${old.map(duelRow).join('')}`:''}</div>`}
+let duelNick=null,duelMins=15;
+function openDuel(nick){duelNick=nick;duelMins=15;$('duelT').textContent='Duel '+nick;$('duelW').value='100';rDuel();$('duelm').classList.add('on')}
+function rDuel(){document.querySelectorAll('#duelL button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.dm===duelMins));const w=amount('duelW');$('duelH').textContent=w>st.cash?'Not enough cash':`You both put in ${money(w,0)}. Whoever gains the bigger % of their total value in ${duelMins===60?'1 hour':'15 minutes'} wins ${money(2*w,0)}. They have 1 hour to accept.`;$('duelGo').disabled=w>st.cash}
+async function duelAct(fn,args,msg){try{await rpc(fn,args);if(msg)toast(msg)}catch(e){toast(e.message)}await sync();V5.at=0;loadV5(true)}
+
+/* ---- parlays ---- */
+st.slip=st.slip||[];
+function udCents(sym,dir,secs){const c=M[sym];if(!c||!c.price)return null;const o=st.rl;st.rl=secs*1000;let k;try{k=cents(c)}finally{st.rl=o}return {c:dir==='hi'?k.up:k.dn,p:dir==='hi'?k.p:1-k.p}}
+function legPrice(l){if(l.kind==='ud'){const x=udCents(l.sym,l.dir,l.secs);return x&&x.c}const e=eP(l);return e&&e.live&&!dec(e.p)?buyC(e.p):null}
+const legKey=l=>l.kind==='ud'?'ud:'+l.sym+':'+l.secs:l.kind+':'+l.mkt;
+function addLeg(l){if(st.slip.length>=6)return toast('A parlay can have up to 6 picks');const k=legKey(l),i=st.slip.findIndex(x=>legKey(x)===k);if(i>=0)st.slip.splice(i,1,l);else st.slip.push(l);save();rSlipPill();toast(`Added to parlay · ${st.slip.length} pick${st.slip.length>1?'s':''}${i>=0?' (replaced the other pick on that game)':''}`)}
+function slipMult(){let m=1;for(const l of st.slip){const c=legPrice(l);if(!c)return null;m*=100/c}return Math.min(m,1000)}
+function rSlipPill(){const P=$('slipPill');if(!P)return;const n=st.slip.length;P.hidden=!n;if(!n)return;const m=slipMult();P.innerHTML=`<b>Parlay</b> · ${n} pick${n>1?'s':''}${m&&n>1?` · <span class="num">${m.toFixed(2)}×</span>`:''}`}
+function openSlip(){$('slipm').classList.add('on');rSlip()}
+function rSlip(){if(!$('slipm').classList.contains('on'))return;const m=slipMult(),a=amount('slipAmt');
+  $('slipL').innerHTML=st.slip.length?st.slip.map((l,i)=>{const c=legPrice(l);return `<div class="leg"><span><b>${esc(l.label)}</b><small class="dim">${l.kind==='ud'?'Up / Down':l.kind==='wx'?'Weather':EK[l.kind][1]}</small></span><span class="num">${c?c+'¢':'closed'}</span><button class="x0b" data-rmleg="${i}" aria-label="Remove">✕</button></div>`}).join(''):'<p class="dim">No picks yet. Tap “Add to parlay” on any game, weather or Up/Down market.</p>';
+  const ok=st.slip.length>=2&&m&&a>0&&a<=st.cash+1e-9;
+  $('slipM').textContent=m&&st.slip.length>=2?m.toFixed(2)+'×':'—';$('slipPay').textContent=m&&a>0&&st.slip.length>=2?money(a*m,2):'—';
+  $('slipH').textContent=st.slip.length<2?'Add at least 2 picks.':!m?'One of your picks is closed. Remove it.':a>st.cash+1e-9?'Not enough cash':'Every pick must win. A tie or postponed pick is dropped and the rest still count.';
+  $('slipGo').disabled=!ok;$('slipGo').textContent=online()?'Place parlay':'Sign in to place parlays'}
+async function placeSlip(){if(!online()){$('slipm').classList.remove('on');openAcct();return}const a=amount('slipAmt');
+  const legs=st.slip.map(l=>l.kind==='ud'?{kind:'ud',sym:l.sym,dir:l.dir,secs:l.secs}:{kind:l.kind,mkt:l.mkt,mdate:l.mdate,side:l.side});
+  await act('place_parlay',{legs,stake:a},r=>{toast(`Parlay placed · ${(+r.mult).toFixed(2)}× · pays ${money(a*r.mult,2)} if all win`);st.slip=[];save();rSlipPill();$('slipm').classList.remove('on');V5.at=0;loadV5(true)})}
+function legIcon(l){return l.res==='win'?'<b class="up">✓</b>':l.res==='lose'?'<b class="down">✗</b>':l.res==='push'?'<b class="dim">–</b>':'<span class="dim">⏳</span>'}
+function parlayCard(p,link){const legs=p.legs||[],won=legs.filter(l=>l.res==='win').length;
+  return `<div class="bet${link?' tapc':''}"${link?' data-pfgo="parlay" role="button" tabindex="0"':''}><b>${legs.length}-pick parlay · ${money(+p.stake,2)}</b><span class="num" style="text-align:end;font-weight:800">${(+p.mult).toFixed(2)}×</span>
+    <span class="dim num" style="grid-column:1/-1">${p.status==='open'?`Pays ${money(p.stake*p.mult,2)} if all ${legs.length} win · ${won}/${legs.length} won so far`:p.status==='win'?`<span class="up">Won ${money(+p.pay,2)}</span>`:p.status==='push'?'Money back':'<span class="down">Lost</span>'}</span>
+    <div class="legs">${legs.map(l=>`<div>${legIcon(l)} <span>${esc(l.label)}</span><span class="dim num">${l.cents}¢</span></div>`).join('')}</div></div>`}
+function rParlays(){const E=$('pEv');let h=`<p class="dim" style="margin:0 0 12px;font-size:14px">Combine 2 to 6 picks from NFL, NBA, weather and Up/Down rounds into one bet. The prices multiply, so the payout gets big fast, but every pick has to win. Tap “Add to parlay” on any market.</p>`;
+  if(!online())h+=`<div class="card"><p class="empty" style="margin:0">Sign in to place parlays.</p></div>`;
+  else if(V5.off)h+=`<div class="card"><p class="empty" style="margin:0">Parlays turn on as soon as the owner runs the latest database update.</p></div>`;
+  const op=V5.parlays.filter(p=>p.status==='open'),done=V5.parlays.filter(p=>p.status!=='open');
+  if(st.slip.length)h+=`<button class="cta" id="pSlipOpen" style="background:var(--acc);color:var(--acc-ink);margin-bottom:12px">Open your slip · ${st.slip.length} pick${st.slip.length>1?'s':''}</button>`;
+  h+=`<div class="head"><h2>Open parlays</h2></div>`+(op.length?op.map(p=>parlayCard(p)).join(''):'<div class="card"><p class="empty" style="margin:0">No open parlays.</p></div>');
+  if(done.length)h+=`<div class="head"><h2>Recent</h2></div>`+done.slice(0,8).map(p=>parlayCard(p)).join('');
+  setHTML(E,h)}
+let plSetAt=0;
+async function plSettle(){if(!online()||V5.off||busy||Date.now()<plSetAt||!V5.parlays.some(p=>p.status==='open'))return;plSetAt=Date.now()+45000;
+  try{const r=await rpc('settle_my_parlays');if(r&&r.length){r.forEach(x=>{toast(x.res==='win'?`Parlay won! +${money(+x.pay,2)}`:x.res==='push'?'Parlay: money back':`Parlay lost ${money(+x.stake,2)}`);showRC({cat:'PARLAY',title:`${x.n}-pick parlay`,side:x.res==='win'?'Won':x.res==='lose'?'Lost':'Even',sc:x.res==='win'?'var(--up)':x.res==='lose'?'var(--down)':'var(--ink)',col:'#ffd23f',ic:String(x.n),sub:'All picks settled',cost:+x.stake,pay:+x.pay,t:Date.now(),res:x.res})});await sync();V5.at=0;loadV5(true)}}catch(e){}}
+
+/* ---- profile: level, badges, trophies, themes, duel, reset ---- */
+function badgeGrid(have){return `<div class="bdg">${BADGES.map(([k,e,n,d])=>`<div class="${have.includes(k)?'got':''}" title="${esc(d)}"><span>${e}</span><b>${n}</b><small>${esc(d)}</small></div>`).join('')}</div>`}
+function themePick(){const lv=lvl(),cur=localStorage.getItem(TKEY)||'default';return `<div class="fsec"><b>Theme</b><div class="thm">${THEMES.map(([k,n,need,v])=>`<button data-theme="${k}" ${lv<need?'disabled':''} aria-pressed="${cur===k}" style="--tb:${v['--bg']||'#140d2b'};--ta:${v['--acc']||'#ffd23f'}"><i></i>${n}${lv<need?`<small>Lv ${need}</small>`:''}</button>`).join('')}</div></div>`}
+const bankrupt=()=>st.cash<100&&!Object.values(st.hold).some(h=>h.q>0)&&!st.bets.length&&!st.eb.length&&!V5.parlays.some(p=>p.status==='open');
+function profExtra(p,mine){const tr=p.trophies||[];let h='';
+  if(p.level)h+=`<div class="v5s" style="margin:4px 0 10px"><span class="lv">Lv ${p.level}</span><span>🔥 best streak <b>${(p.streak&&p.streak.best)||0}</b></span>${tr.length?`<span>🏆 ${tr.map(t=>['','🥇','🥈','🥉'][t.place]).join('')}</span>`:''}</div>`;
+  if(p.badges)h+=`<div class="fsec"><b>Badges · ${p.badges.length}/${BADGES.length}</b>${badgeGrid(p.badges)}</div>`;
+  if(!mine&&p.friend==='friends'&&online()&&!V5.off)h+=`<div class="btns" style="margin:8px 0"><button data-duel="${esc(p.nickname)}" style="background:var(--acc);color:var(--acc-ink)">⚔️ Challenge to a duel</button></div>`;
+  if(mine){h+=themePick();h+=`<div class="fsec"><b>Reset wallet</b><p class="dim" style="font-size:13px;margin:4px 0 8px">Only if you go bankrupt: under $100 cash with nothing open. You keep your nickname, friends, level and badges.</p><button id="pReset" ${bankrupt()?'':'disabled'}>Reset to $10,000</button></div>`}
+  return h}
+
+/* ---- seasons ---- */
+async function seasonNote(){try{V5.season=await rpc('season_info')}catch(e){return}const s=V5.season;if(!s||lbBoard!=='week')return;const e=Date.parse(s.end)-Date.now(),d=Math.floor(e/864e5),hh=Math.floor(e%864e5/36e5);
+  $('lbNote').innerHTML=`Season: week of ${new Date(s.start).toLocaleDateString([], {month:'short',day:'numeric'})} · ends in ${d}d ${hh}h. Profit from trades, picks, parlays and duels since Monday. Wallets never reset. Top 3 win a trophy.${s.champs&&s.champs.length?`<br>Last week: ${s.champs.map(c=>['','🥇','🥈','🥉'][c.place]+' '+esc(c.nickname)).join('  ')}`:''}`}
+
+/* ---- wiring ---- */
+document.addEventListener('click',async e=>{const t=e.target;
+  const mc=t.closest('[data-mc]');if(mc){mc.disabled=true;try{const r=await rpc('mission_claim',{code:mc.dataset.mc});toast(`Mission done! +${money(+r.reward,0)}`);await sync()}catch(x){toast(x.message)}V5.at=0;loadV5(true);return}
+  const du=t.closest('[data-duel]');if(du){e.stopPropagation();closeAcct();openDuel(du.dataset.duel);return}
+  const da=t.closest('[data-da]');if(da){duelAct('duel_respond',{duel_id:+da.dataset.da,accept:true},'Duel on! Best % gain wins.');return}
+  const dd=t.closest('[data-dd]');if(dd){duelAct('duel_respond',{duel_id:+dd.dataset.dd,accept:false},'Duel declined');return}
+  const dc=t.closest('[data-dc]');if(dc){duelAct('duel_cancel',{duel_id:+dc.dataset.dc},'Challenge canceled');return}
+  const th=t.closest('[data-theme]');if(th&&!th.disabled){applyTheme(th.dataset.theme);document.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',b===th));return}
+  const rl=t.closest('[data-rmleg]');if(rl){st.slip.splice(+rl.dataset.rmleg,1);save();rSlipPill();rSlip();return}
+  if(t.closest('#pSlipOpen')){openSlip();return}
+  if(t.closest('#pReset')){closeAcct();$('modal').classList.add('on');return}},true);
+$('slipPill').onclick=openSlip;$('slipX').onclick=()=>$('slipm').classList.remove('on');$('slipm').onclick=e=>{if(e.target.id==='slipm')$('slipm').classList.remove('on')};
+$('slipAmt').addEventListener('input',rSlip);$('slipQ').addEventListener('click',e=>{const v=e.target.closest('button')?.dataset.v;if(v){$('slipAmt').value=v;rSlip()}});$('slipGo').onclick=placeSlip;
+$('slipClear').onclick=()=>{st.slip=[];save();rSlipPill();rSlip()};
+$('duelX').onclick=()=>$('duelm').classList.remove('on');$('duelm').onclick=e=>{if(e.target.id==='duelm')$('duelm').classList.remove('on')};$('duelW').addEventListener('input',rDuel);
+$('duelL').addEventListener('click',e=>{const b=e.target.closest('[data-dm]');if(b){duelMins=+b.dataset.dm;rDuel()}});
+$('duelGo').onclick=async()=>{const w=amount('duelW');$('duelm').classList.remove('on');await duelAct('duel_challenge',{nick:duelNick,wager:w,mins:duelMins},`Challenge sent to ${duelNick}`)};
+$('ebPl').onclick=()=>{if(!ebSel)return;const e=eP(ebSel);if(!e||!e.live||dec(e.p))return toast('This market can’t go in a parlay right now');addLeg({kind:ebSel.kind,mkt:ebSel.mkt,mdate:ebSel.mdate,side:ebSel.side,label:eLabel(ebSel)});closeEb()};
+$('bPl').onclick=()=>{const c=M[st.sel];if(!c||!c.price)return;const L=RL()/1000,x=udCents(c.s,st.dir,L);if(!x||dec(x.p))return toast('This round can’t go in a parlay right now');addLeg({kind:'ud',sym:c.s,dir:st.dir,secs:L,label:`${c.s} ${rlName(RL())} ${st.dir==='hi'?'Up':'Down'}`});if(!dockMode())closeSheet()};
+setInterval(()=>{if(document.visibilityState!=='visible')return;if(online()){const hot=V5.duels.some(d=>d.status==='active'||d.status==='pending');if(Date.now()-V5.at>(hot?15000:60000))loadV5(true);plSettle()}else loadRush();
+  if(st.tab==='home')rV5Home();if($('slipm').classList.contains('on'))rSlip();rSlipPill()},3000);
 
 function start(d){load(d&&d.st);setMode('wait');tab(st.tab);connect();startStocks();initAcct()}
 window.claude?.hot?.snapshot?.(()=>({st}));

@@ -295,8 +295,10 @@ end $$;
 
 create or replace function public._ncdf(z float8) returns float8
 language plpgsql immutable as $$
-declare t float8 := 1 / (1 + 0.2316419 * abs(z)); d float8 := 0.3989423 * exp(-z * z / 2); q float8;
+declare t float8; d float8; q float8;
 begin
+  if z > 8 then return 1; elsif z < -8 then return 0; end if;   -- far tails (exp would underflow)
+  t := 1 / (1 + 0.2316419 * abs(z)); d := 0.3989423 * exp(-z * z / 2);
   q := d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
   return case when z > 0 then 1 - q else q end;
 end $$;
@@ -399,6 +401,7 @@ begin
   if usd is null or usd <= 0 then raise exception 'Enter an amount'; end if;
   if usd >= h.q * p - 0.005 then q := h.q; end if;
   got := q * p;
+  got := (public._close(u, 'sell', null, 'Sold ' || s, h.cost * least(1, q / h.q), got, 'sold', 'sym', s, h.opened_at, false)->>'pay')::numeric;
   if q >= h.q then
     delete from public.holdings where user_id = u and sym = s;
   else
@@ -429,15 +432,15 @@ begin
   cc := case when dir = 'hi' then up else greatest(1, least(99, 100 - up + 1)) end;
   n := stake / (cc / 100.0);
   update public.profiles set cash = greatest(cash - stake, 0) where id = u;
-  insert into public.bets(user_id, sym, dir, stake, cents, shares, target, entry, round_end, secs)
-    values (u, s, dir, stake, cc, n, tgt, cur, re, secs) returning bets.id into new_id;
+  insert into public.bets(user_id, sym, dir, stake, cents, shares, target, entry, round_end, secs, rush)
+    values (u, s, dir, stake, cc, n, tgt, cur, re, secs, coalesce(public._rush_at(now()) = s, false)) returning bets.id into new_id;
   return jsonb_build_object('id', new_id, 'cents', cc, 'shares', n, 'target', tgt);
 end $$;
 
 -- Sell a 15 minute position before the round ends, at the bid (1 cent under the chance)
 create or replace function public.cash_out(bet_id bigint) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me(); b record; cur numeric; p float8; bid int; v numeric;
+declare u uuid := public._me(); b record; cur numeric; p float8; bid int; v numeric; r jsonb;
 begin
   select * into b from public.bets where id = bet_id and user_id = u and status = 'open' for update;
   if not found then raise exception 'That position is already closed'; end if;
@@ -447,15 +450,17 @@ begin
   if b.dir = 'lo' then p := 1 - p; end if;
   bid := greatest(0, least(99, round(p * 100)::int - 1));
   v := floor(b.shares * bid) / 100;
+  r := public._close(u, 'bet', b.id, b.sym || ' ' || case when b.dir = 'hi' then 'Up' else 'Down' end, b.stake, v, 'cashout', 'sym', b.sym, b.placed_at, false);
+  v := (r->>'pay')::numeric;
   update public.bets set status = 'cashout', pay = v, end_price = cur, closed_at = now() where id = b.id;
   update public.profiles set cash = cash + v where id = u;
-  return jsonb_build_object('pay', v, 'price', cur);
+  return jsonb_build_object('pay', v, 'price', cur, 'boost', r->'boost', 'squad', r->'squad');
 end $$;
 
 -- Pay out every finished round of mine. Winning shares pay $1 each.
 create or replace function public.settle_my_bets() returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me(); b record; bar record; res text; amt numeric; acc jsonb := '[]';
+declare u uuid := public._me(); b record; bar record; res text; amt numeric; acc jsonb := '[]'; r jsonb;
 begin
   for b in select * from public.bets where user_id = u and status = 'open'
            and round_end <= now() - interval '20 seconds' order by round_end for update loop
@@ -466,9 +471,11 @@ begin
       res := case when bar.c = b.target then 'push'
                   when (b.dir = 'hi') = (bar.c > b.target) then 'win' else 'lose' end;
       amt := case res when 'win' then b.shares when 'push' then b.stake else 0 end;
+      r := public._close(u, 'bet', b.id, b.sym || ' ' || case when b.dir = 'hi' then 'Up' else 'Down' end, b.stake, amt, res, 'sym', b.sym, b.placed_at, b.rush);
+      amt := (r->>'pay')::numeric;
       update public.bets set status = res, pay = amt, end_price = bar.c, closed_at = now() where id = b.id;
       update public.profiles set cash = cash + amt where id = u;
-      acc := acc || jsonb_build_object('id', b.id, 'sym', b.sym, 'dir', b.dir, 'res', res, 'pay', amt, 'stake', b.stake);
+      acc := acc || jsonb_build_object('id', b.id, 'sym', b.sym, 'dir', b.dir, 'res', res, 'pay', amt, 'stake', b.stake, 'boost', r->'boost', 'squad', r->'squad', 'rush', r->'rush');
     exception when others then
       continue; -- price service hiccup: try again next time
     end;
@@ -489,6 +496,14 @@ create or replace function public.start_over() returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 declare u uuid := public._me();
 begin
+  if (select cash from public.profiles where id = u) >= 100
+     or exists (select 1 from public.holdings where user_id = u and q > 0)
+     or exists (select 1 from public.bets where user_id = u and status = 'open')
+     or exists (select 1 from public.ebets where user_id = u and status = 'open')
+     or exists (select 1 from public.parlays where user_id = u and status = 'open')
+     or exists (select 1 from public.duels where (a = u or b = u) and status in ('pending','active')) then
+    raise exception 'Reset only works when you''re bankrupt: under $100 cash and nothing open';
+  end if;
   delete from public.holdings where user_id = u;
   delete from public.bets where user_id = u and status = 'open';
   delete from public.ebets where user_id = u and status = 'open';
@@ -529,6 +544,29 @@ begin
   end loop;
 end $$;
 
+create table if not exists public.duels (
+  id       bigserial primary key,
+  a        uuid not null references public.profiles on delete cascade,   -- challenger
+  b        uuid not null references public.profiles on delete cascade,
+  wager    numeric not null default 0 check (wager >= 0),
+  mins     int not null default 15,
+  status   text not null default 'pending' check (status in ('pending','active','done','declined','canceled')),
+  created_at timestamptz not null default now(),
+  start_at timestamptz, end_at timestamptz,
+  a0 numeric, b0 numeric, a1 numeric, b1 numeric, winner uuid
+);
+create table if not exists public.parlays (
+  id        bigserial primary key,
+  user_id   uuid not null references public.profiles on delete cascade,
+  stake     numeric not null check (stake > 0),
+  mult      numeric not null,
+  status    text not null default 'open' check (status in ('open','win','lose','push')),
+  pay       numeric,
+  legs      jsonb not null,
+  placed_at timestamptz not null default now(),
+  closed_at timestamptz
+);
+
 drop function if exists public._values();
 create or replace function public._values() returns table(id uuid, nickname text, value numeric, created_at timestamptz, hidden boolean)
 language sql stable security definer set search_path = public, extensions as $$
@@ -536,7 +574,9 @@ language sql stable security definer set search_path = public, extensions as $$
          p.cash
          + coalesce((select sum(h.q * c.price) from public.holdings h join public.price_cache c on c.sym = h.sym where h.user_id = p.id), 0)
          + coalesce((select sum(b.stake) from public.bets b where b.user_id = p.id and b.status = 'open'), 0)
-         + coalesce((select sum(e.stake) from public.ebets e where e.user_id = p.id and e.status = 'open'), 0),
+         + coalesce((select sum(e.stake) from public.ebets e where e.user_id = p.id and e.status = 'open'), 0)
+         + coalesce((select sum(x.stake) from public.parlays x where x.user_id = p.id and x.status = 'open'), 0)
+         + coalesce((select sum(d.wager) from public.duels d where (d.a = p.id and d.status in ('pending','active')) or (d.b = p.id and d.status = 'active')), 0),
          p.created_at, p.hidden
   from public.profiles p $$;
 
@@ -557,9 +597,9 @@ begin
   elsif board = 'week' then
     select coalesce(jsonb_agg(x order by rk), '[]') into r from (
       select row_number() over (order by g desc) rk, jsonb_build_object('rank', row_number() over (order by g desc), 'nickname', nickname, 'score', round(g, 2)) x
-      from (select p.nickname::text nickname, sum(b.pay - b.stake) g
-            from public.bets b join public.profiles p on p.id = b.user_id
-            where b.status <> 'open' and b.closed_at > now() - interval '7 days' and not p.hidden group by p.nickname) s
+      from (select p.nickname::text nickname, sum(r.pay - r.stake) g
+            from public.results r join public.profiles p on p.id = r.user_id
+            where r.at >= public._week_start() and r.kind in ('sell','bet','ebet','parlay','duel') and not p.hidden group by p.nickname) s
       order by g desc limit lim) t;
   else
     select coalesce(jsonb_agg(x order by rk), '[]') into r from (
@@ -587,7 +627,9 @@ begin
     'best', coalesce((select max(pay - stake) from public.bets where user_id = pid and status <> 'open'), 0),
     'slot_best', coalesce((select max(pay - bet) from public.spins where user_id = pid), 0),
     'spins', (select count(*) from public.spins where user_id = pid),
-    'fav',  (select sym from (select sym from public.trades where user_id = pid union all select sym from public.bets where user_id = pid) s group by sym order by count(*) desc limit 1)
+    'fav',  (select sym from (select sym from public.trades where user_id = pid union all select sym from public.bets where user_id = pid) s group by sym order by count(*) desc limit 1),
+    'level', public._level(public._xp(pid)), 'badges', public._badges(pid), 'streak', public._streak(pid),
+    'trophies', coalesce((select jsonb_agg(jsonb_build_object('week', week, 'place', place) order by week desc) from public.trophies where user_id = pid), '[]')
   );
 end $$;
 
@@ -1064,7 +1106,7 @@ end $$;
 
 create or replace function public.cash_ebet(bet_id bigint) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me(); b record; pr record; bid int; v numeric;
+declare u uuid := public._me(); b record; pr record; bid int; v numeric; r jsonb;
 begin
   select * into b from public.ebets where id = bet_id and user_id = u and status = 'open' for update;
   if not found then raise exception 'That position is already closed'; end if;
@@ -1072,55 +1114,14 @@ begin
   if not pr.live then raise exception 'This market is closed. It pays out soon.'; end if;
   bid := greatest(0, least(99, round(pr.p * 100)::int - 1));
   v := floor(b.shares * bid) / 100;
+  r := public._close(u, 'ebet', b.id, b.label, b.stake, v, 'cashout', 'ev', b.mkt, b.placed_at, false);
+  v := (r->>'pay')::numeric;
   update public.ebets set status = 'cashout', pay = v, closed_at = now() where id = b.id;
   update public.profiles set cash = cash + v where id = u;
-  return jsonb_build_object('pay', v);
+  return jsonb_build_object('pay', v, 'boost', r->'boost', 'squad', r->'squad');
 end $$;
 
-create or replace function public.settle_my_ebets() returns jsonb
-language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me(); b record; g jsonb; res text; amt numeric; acc jsonb := '[]'; d jsonb; c record; mx numeric; ln int; wday date; pv float8;
-begin
-  for b in select * from public.ebets where user_id = u and status = 'open' order by placed_at for update loop
-    begin
-      res := null;
-      if b.kind = 'wx' then
-        select * into c from public._cities() x where x.code = split_part(b.mkt, ':', 1);
-        wday := split_part(b.mkt, ':', 2)::date;
-        if (now() at time zone c.tz)::date <= wday then
-          -- still today: settle early only if the high already passed the line
-          select line into ln from public.wx_lines where city = c.code and day = wday;
-          if (public._wx(c.code, wday)->>'obs')::numeric > ln then res := case when b.side = 'yes' then 'win' else 'lose' end; end if;
-        elsif now() at time zone c.tz > wday + interval '1 day 2 hours' then
-          d := public._cached('wxd:' || b.mkt, 'https://api.open-meteo.com/v1/forecast?latitude=' || c.lat || '&longitude=' || c.lon ||
-               '&daily=temperature_2m_max&temperature_unit=fahrenheit&timezone=' || replace(c.tz, '/', '%2F') || '&start_date=' || wday || '&end_date=' || wday, 3600);
-          mx := (d->'daily'->'temperature_2m_max'->>0)::numeric;
-          select line into ln from public.wx_lines where city = c.code and day = wday;
-          if mx is not null then res := case when (mx > ln) = (b.side = 'yes') then 'win' else 'lose' end; end if;
-        end if;
-      else
-        g := public._game(b.kind, b.mdate, b.mkt);
-        if g is not null and g->>'name' in ('STATUS_POSTPONED','STATUS_CANCELED') then res := 'push';
-        elsif g is not null and g->>'state' = 'post' then
-          if b.side like '%:%' then
-            pv := public._line_p(b.kind, g, split_part(b.side, ':', 1), split_part(b.side, ':', 2) = g->'home'->>'abbr', b.line);
-            if right(b.side, 1) = 'N' then pv := 1 - pv; end if;
-            res := case when pv = 1 then 'win' when pv = 0 then 'lose' else 'push' end;
-          elsif coalesce((g->'home'->>'win')::boolean, false) or coalesce((g->'away'->>'win')::boolean, false) then
-            res := case when (b.side = g->'home'->>'abbr') = coalesce((g->'home'->>'win')::boolean, false) then 'win' else 'lose' end;
-          else res := 'push'; end if;
-        end if;
-      end if;
-      if res is null then continue; end if;
-      amt := case res when 'win' then b.shares when 'push' then b.stake else 0 end;
-      update public.ebets set status = res, pay = amt, closed_at = now() where id = b.id;
-      update public.profiles set cash = cash + amt where id = u;
-      acc := acc || jsonb_build_object('id', b.id, 'label', b.label, 'res', res, 'pay', amt, 'stake', b.stake);
-    exception when others then continue;
-    end;
-  end loop;
-  return acc;
-end $$;
+-- settle_my_ebets() is defined in the V5 section below
 
 create or replace function public.my_ebets() returns jsonb
 language sql stable security definer set search_path = public, extensions as $$
@@ -1133,3 +1134,503 @@ revoke all on function public._cities(), public._cached(text, text, int), public
 grant execute on function public.weather_markets() to anon, authenticated;
 grant execute on function public.place_ebet(text, text, text, text, numeric), public.cash_ebet(bigint), public.settle_my_ebets(), public.my_ebets() to authenticated;
 revoke execute on function public.place_ebet(text, text, text, text, numeric), public.cash_ebet(bigint), public.settle_my_ebets(), public.my_ebets() from anon, public;
+
+------------------------------------------------------------------
+-- V5: Squad Boost, Rush Hour, 1v1 duels, parlays, daily missions, win streaks, levels, badges, weekly seasons
+------------------------------------------------------------------
+create table if not exists public.results (
+  id      bigserial primary key,
+  user_id uuid not null references public.profiles on delete cascade,
+  kind    text not null,           -- sell, bet, ebet, parlay, duel, mission
+  ref     bigint,
+  label   text,
+  stake   numeric not null,
+  pay     numeric not null,
+  res     text not null,           -- win, lose, push, cashout, sold, bonus
+  boost   numeric not null default 1,
+  rush    boolean not null default false,
+  at      timestamptz not null default now()
+);
+create index if not exists results_user on public.results(user_id, at desc);
+create index if not exists results_at on public.results(at);
+alter table public.results enable row level security;
+drop policy if exists "read own results" on public.results;
+create policy "read own results" on public.results for select using (auth.uid() = user_id);
+alter table public.holdings add column if not exists opened_at timestamptz not null default now();
+alter table public.bets add column if not exists rush boolean not null default false;
+
+create index if not exists duels_a on public.duels(a, status);
+create index if not exists duels_b on public.duels(b, status);
+alter table public.duels enable row level security;
+
+create index if not exists parlays_user on public.parlays(user_id, status);
+alter table public.parlays enable row level security;
+drop policy if exists "read own parlays" on public.parlays;
+create policy "read own parlays" on public.parlays for select using (auth.uid() = user_id);
+
+create table if not exists public.mission_claims (
+  user_id uuid not null references public.profiles on delete cascade,
+  day date not null, code text not null, amount numeric not null, at timestamptz not null default now(),
+  primary key (user_id, day, code)
+);
+alter table public.mission_claims enable row level security;
+create table if not exists public.trophies (
+  user_id uuid not null references public.profiles on delete cascade,
+  week date not null, place int not null, score numeric not null,
+  primary key (user_id, week)
+);
+alter table public.trophies enable row level security;
+
+-- Earlier results, so streaks and history start with what you already played
+insert into public.results(user_id, kind, ref, label, stake, pay, res, at)
+  select b.user_id, 'bet', b.id, b.sym || ' ' || case when b.dir = 'hi' then 'Up' else 'Down' end, b.stake, coalesce(b.pay, 0), b.status, coalesce(b.closed_at, b.round_end)
+  from public.bets b where b.status <> 'open' and not exists (select 1 from public.results r where r.kind = 'bet' and r.ref = b.id);
+insert into public.results(user_id, kind, ref, label, stake, pay, res, at)
+  select e.user_id, 'ebet', e.id, e.label, e.stake, coalesce(e.pay, 0), e.status, coalesce(e.closed_at, e.placed_at)
+  from public.ebets e where e.status <> 'open' and not exists (select 1 from public.results r where r.kind = 'ebet' and r.ref = e.id);
+
+create or replace function public._friend_ids(u uuid) returns setof uuid
+language sql stable security definer set search_path = public, extensions as $$
+  select case when f.a = u then f.b else f.a end from public.friendships f where f.status = 'accepted' and (f.a = u or f.b = u) $$;
+
+-- Squad Boost: friends who are (or were, while you were in) in the same market. 10% each, up to 5.
+create or replace function public._squad(u uuid, typ text, k text, t0 timestamptz) returns jsonb
+language sql stable security definer set search_path = public, extensions as $$
+  select jsonb_build_object('n', count(*), 'names', coalesce(jsonb_agg(p.nickname::text order by p.nickname::text), '[]'))
+  from public.profiles p
+  where p.id in (select public._friend_ids(u)) and (
+    (typ = 'sym' and (exists (select 1 from public.holdings h where h.user_id = p.id and h.sym = k and h.q > 0)
+                   or exists (select 1 from public.bets b where b.user_id = p.id and b.sym = k and (b.status = 'open' or b.closed_at >= t0))
+                   or exists (select 1 from public.trades t where t.user_id = p.id and t.sym = k and t.at >= t0)))
+    or (typ = 'ev' and exists (select 1 from public.ebets e where e.user_id = p.id and e.mkt = k and (e.status = 'open' or e.closed_at >= t0)))) $$;
+
+-- Every closed position goes through here: applies Rush Hour and Squad Boost, records the result
+create or replace function public._close(u uuid, p_kind text, p_ref bigint, p_label text, p_stake numeric, p_raw numeric, p_res text,
+                                         p_typ text, p_key text, p_t0 timestamptz, p_rush boolean) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare sq jsonb := '{"n":0,"names":[]}'; m numeric := 1; fin numeric := p_raw;
+begin
+  if p_typ is not null then sq := public._squad(u, p_typ, p_key, p_t0); m := 1 + 0.1 * least((sq->>'n')::int, 5); end if;
+  if p_res = 'win' and p_rush then fin := p_stake + (fin - p_stake) * 1.5; end if;
+  if p_res <> 'push' then fin := greatest(0, p_stake + (fin - p_stake) * m); end if;
+  fin := floor(fin * 100) / 100;
+  insert into public.results(user_id, kind, ref, label, stake, pay, res, boost, rush)
+    values (u, p_kind, p_ref, p_label, p_stake, fin, p_res, m, coalesce(p_rush, false) and p_res = 'win');
+  return jsonb_build_object('pay', fin, 'boost', m, 'squad', sq->'names', 'rush', coalesce(p_rush, false) and p_res = 'win');
+end $$;
+
+-- Rush Hour: two surprise hours a day (between 8 AM and 11 PM Central), each with one coin whose Up/Down wins pay 1.5x profit
+create or replace function public._rush_slots(d date) returns table(sym text, st timestamptz)
+language plpgsql immutable as $$
+declare m text := md5('rush:' || d); c text[] := array['BTC','ETH','SOL','XRP','DOGE','ADA','AVAX','LINK','LTC','DOT','SHIB','SUI'];
+        h1 int; h2 int;
+begin
+  h1 := ('x' || substr(m, 1, 2))::bit(8)::int % 15;
+  h2 := (h1 + 3 + ('x' || substr(m, 3, 2))::bit(8)::int % 10) % 15;
+  sym := c[1 + ('x' || substr(m, 5, 2))::bit(8)::int % 12]; st := d::timestamp at time zone 'utc' + interval '14 hours' + make_interval(hours => h1); return next;
+  sym := c[1 + ('x' || substr(m, 7, 2))::bit(8)::int % 12]; st := d::timestamp at time zone 'utc' + interval '14 hours' + make_interval(hours => h2); return next;
+end $$;
+create or replace function public._rush_at(t timestamptz) returns text
+language sql immutable as $$
+  select r.sym from generate_series(-1, 0) g, public._rush_slots((t at time zone 'utc')::date + g) r
+  where t >= r.st and t < r.st + interval '1 hour' limit 1 $$;
+create or replace function public.rush_now() returns jsonb
+language sql stable as $$
+  select jsonb_build_object('sym', r.sym, 'start', r.st, 'end', r.st + interval '1 hour', 'live', now() >= r.st)
+  from generate_series(-1, 1) g, public._rush_slots((now() at time zone 'utc')::date + g) r
+  where r.st + interval '1 hour' > now() order by r.st limit 1 $$;
+
+-- The result of a sports or weather pick once it is known (null while still undecided)
+create or replace function public._eres(p_kind text, p_mkt text, p_mdate text, p_side text, p_line numeric) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare g jsonb; d jsonb; c record; mx numeric; lnv int; wday date; pv float8;
+begin
+  if p_kind = 'wx' then
+    select * into c from public._cities() x where x.code = split_part(p_mkt, ':', 1);
+    wday := split_part(p_mkt, ':', 2)::date;
+    select wl.line into lnv from public.wx_lines wl where wl.city = c.code and wl.day = wday;
+    if (now() at time zone c.tz)::date <= wday then
+      if (public._wx(c.code, wday)->>'obs')::numeric > lnv then return case when p_side = 'yes' then 'win' else 'lose' end; end if;
+    elsif now() at time zone c.tz > wday + interval '1 day 2 hours' then
+      d := public._cached('wxd:' || p_mkt, 'https://api.open-meteo.com/v1/forecast?latitude=' || c.lat || '&longitude=' || c.lon ||
+           '&daily=temperature_2m_max&temperature_unit=fahrenheit&timezone=' || replace(c.tz, '/', '%2F') || '&start_date=' || wday || '&end_date=' || wday, 3600);
+      mx := (d->'daily'->'temperature_2m_max'->>0)::numeric;
+      if mx is not null then return case when (mx > lnv) = (p_side = 'yes') then 'win' else 'lose' end; end if;
+    end if;
+    return null;
+  end if;
+  g := public._game(p_kind, p_mdate, p_mkt);
+  if g is null then return null; end if;
+  if g->>'name' in ('STATUS_POSTPONED','STATUS_CANCELED') then return 'push'; end if;
+  if g->>'state' <> 'post' then return null; end if;
+  if p_side like '%:%' then
+    pv := public._line_p(p_kind, g, split_part(p_side, ':', 1), split_part(p_side, ':', 2) = g->'home'->>'abbr', p_line);
+    if right(p_side, 1) = 'N' then pv := 1 - pv; end if;
+    return case when pv = 1 then 'win' when pv = 0 then 'lose' else 'push' end;
+  end if;
+  if coalesce((g->'home'->>'win')::boolean, false) or coalesce((g->'away'->>'win')::boolean, false) then
+    return case when (p_side = g->'home'->>'abbr') = coalesce((g->'home'->>'win')::boolean, false) then 'win' else 'lose' end;
+  end if;
+  return 'push';
+end $$;
+
+create or replace function public.settle_my_ebets() returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); b record; res text; amt numeric; r jsonb; acc jsonb := '[]';
+begin
+  for b in select * from public.ebets where user_id = u and status = 'open' order by placed_at for update loop
+    begin
+      res := public._eres(b.kind, b.mkt, b.mdate, b.side, b.line);
+      if res is null then continue; end if;
+      amt := case res when 'win' then b.shares when 'push' then b.stake else 0 end;
+      r := public._close(u, 'ebet', b.id, b.label, b.stake, amt, res, 'ev', b.mkt, b.placed_at, false);
+      amt := (r->>'pay')::numeric;
+      update public.ebets set status = res, pay = amt, closed_at = now() where id = b.id;
+      update public.profiles set cash = cash + amt where id = u;
+      acc := acc || jsonb_build_object('id', b.id, 'label', b.label, 'res', res, 'pay', amt, 'stake', b.stake, 'boost', r->'boost', 'squad', r->'squad');
+    exception when others then continue;
+    end;
+  end loop;
+  return acc;
+end $$;
+
+-- ---------- 1v1 duels: best % gain in total wallet value over 15 minutes or 1 hour wins both wagers ----------
+create or replace function public._val(uid uuid) returns numeric
+language sql stable security definer set search_path = public, extensions as $$ select v.value from public._values() v where v.id = uid $$;
+create or replace function public._duel_settle(d_id bigint) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare d record; ga numeric; gb numeric; w uuid; na text; nb text;
+begin
+  select * into d from public.duels where id = d_id for update;
+  if d.status = 'pending' and d.created_at < now() - interval '1 hour' then
+    update public.duels set status = 'canceled' where id = d.id;
+    update public.profiles set cash = cash + d.wager where id = d.a;
+    return;
+  end if;
+  if d.status <> 'active' or now() < d.end_at then return; end if;
+  perform public._refresh_held_prices();
+  d.a1 := public._val(d.a); d.b1 := public._val(d.b);
+  ga := d.a1 / nullif(d.a0, 0) - 1; gb := d.b1 / nullif(d.b0, 0) - 1;
+  if abs(coalesce(ga, 0) - coalesce(gb, 0)) < 0.000001 then w := null; elsif coalesce(ga, 0) > coalesce(gb, 0) then w := d.a; else w := d.b; end if;
+  update public.duels set status = 'done', a1 = d.a1, b1 = d.b1, winner = w where id = d.id;
+  select nickname::text into na from public.profiles where id = d.a; select nickname::text into nb from public.profiles where id = d.b;
+  if w is null then
+    update public.profiles set cash = cash + d.wager where id in (d.a, d.b);
+    perform public._close(d.a, 'duel', d.id, 'Duel vs ' || nb, d.wager, d.wager, 'push', null, null, null, false);
+    perform public._close(d.b, 'duel', d.id, 'Duel vs ' || na, d.wager, d.wager, 'push', null, null, null, false);
+  else
+    update public.profiles set cash = cash + 2 * d.wager where id = w;
+    perform public._close(d.a, 'duel', d.id, 'Duel vs ' || nb, d.wager, case when w = d.a then 2 * d.wager else 0 end, case when w = d.a then 'win' else 'lose' end, null, null, null, false);
+    perform public._close(d.b, 'duel', d.id, 'Duel vs ' || na, d.wager, case when w = d.b then 2 * d.wager else 0 end, case when w = d.b then 'win' else 'lose' end, null, null, null, false);
+  end if;
+end $$;
+create or replace function public.duel_challenge(nick text, wager numeric default 0, mins int default 15) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); o uuid := public._pid(nick); new_id bigint;
+begin
+  if o is null or o = u then raise exception 'Pick a friend'; end if;
+  if o not in (select public._friend_ids(u)) then raise exception 'You can only duel friends'; end if;
+  if mins not in (15, 60) then raise exception 'Duels last 15 minutes or 1 hour'; end if;
+  wager := round(coalesce(wager, 0), 2);
+  if wager < 0 or wager > 10000 then raise exception 'Wager from $0 to $10,000'; end if;
+  if exists (select 1 from public.duels where status in ('pending','active') and ((a = u and b = o) or (a = o and b = u))) then
+    raise exception 'You already have a duel going with %', nick; end if;
+  perform 1 from public.profiles where id = u and cash >= wager for update;
+  if not found then raise exception 'Not enough cash for that wager'; end if;
+  update public.profiles set cash = cash - wager where id = u;
+  insert into public.duels(a, b, wager, mins) values (u, o, wager, mins) returning id into new_id;
+  return jsonb_build_object('id', new_id);
+end $$;
+create or replace function public.duel_respond(duel_id bigint, accept boolean) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); d record;
+begin
+  perform public._duel_settle(duel_id);
+  select * into d from public.duels where id = duel_id and b = u and status = 'pending' for update;
+  if not found then raise exception 'That challenge is no longer open'; end if;
+  if not accept then
+    update public.duels set status = 'declined' where id = d.id;
+    update public.profiles set cash = cash + d.wager where id = d.a;
+    return jsonb_build_object('status', 'declined');
+  end if;
+  perform 1 from public.profiles where id = u and cash >= d.wager for update;
+  if not found then raise exception 'Not enough cash to match the wager'; end if;
+  update public.profiles set cash = cash - d.wager where id = u;
+  perform public._refresh_held_prices();
+  update public.duels set status = 'active', start_at = now(), end_at = now() + make_interval(mins => d.mins) where id = d.id;
+  update public.duels set a0 = public._val(d.a), b0 = public._val(d.b) where id = d.id;   -- after the status change, so both wagers count
+  return jsonb_build_object('status', 'active');
+end $$;
+create or replace function public.duel_cancel(duel_id bigint) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); d record;
+begin
+  select * into d from public.duels where id = duel_id and a = u and status = 'pending' for update;
+  if not found then raise exception 'That challenge is no longer open'; end if;
+  update public.duels set status = 'canceled' where id = d.id;
+  update public.profiles set cash = cash + d.wager where id = u;
+  return jsonb_build_object('status', 'canceled');
+end $$;
+create or replace function public.my_duels() returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); d record; acc jsonb := '[]'; mine numeric; theirs numeric; live boolean := false;
+begin
+  for d in select id from public.duels where (a = u or b = u) and status in ('pending','active') loop
+    perform public._duel_settle(d.id);
+  end loop;
+  if exists (select 1 from public.duels where (a = u or b = u) and status = 'active') then perform public._refresh_held_prices(); live := true; end if;
+  for d in select x.*, pa.nickname::text na, pb.nickname::text nb from public.duels x
+             join public.profiles pa on pa.id = x.a join public.profiles pb on pb.id = x.b
+           where (x.a = u or x.b = u) and (x.status in ('pending','active') or x.created_at > now() - interval '7 days')
+           order by x.created_at desc limit 20 loop
+    mine := null; theirs := null;
+    if d.status = 'active' then
+      mine := public._val(u) / nullif(case when d.a = u then d.a0 else d.b0 end, 0) - 1;
+      theirs := public._val(case when d.a = u then d.b else d.a end) / nullif(case when d.a = u then d.b0 else d.a0 end, 0) - 1;
+    elsif d.status = 'done' then
+      mine := case when d.a = u then d.a1 / nullif(d.a0, 0) else d.b1 / nullif(d.b0, 0) end - 1;
+      theirs := case when d.a = u then d.b1 / nullif(d.b0, 0) else d.a1 / nullif(d.a0, 0) end - 1;
+    end if;
+    acc := acc || jsonb_build_object('id', d.id, 'them', case when d.a = u then d.nb else d.na end, 'mine_sent', d.a = u, 'wager', d.wager, 'mins', d.mins,
+      'status', d.status, 'start', d.start_at, 'end', d.end_at, 'me', round(mine * 100, 3), 'them_pct', round(theirs * 100, 3),
+      'won', case when d.status = 'done' then case when d.winner is null then null else d.winner = u end end, 'created', d.created_at);
+  end loop;
+  return acc;
+end $$;
+
+-- ---------- Parlays: 2 to 6 picks from sports, weather and Up/Down rounds. All must win. ----------
+create or replace function public.place_parlay(legs jsonb, stake numeric) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); l jsonb; out_legs jsonb := '[]'; keys text[] := '{}'; k text; mult numeric := 1; cc int; pr record;
+        secs int; rs timestamptz; re timestamptz; tgt numeric; cur numeric; p float8; new_id bigint; nm text;
+begin
+  if jsonb_typeof(legs) <> 'array' or jsonb_array_length(legs) < 2 or jsonb_array_length(legs) > 6 then raise exception 'A parlay needs 2 to 6 picks'; end if;
+  if stake is null or stake <= 0 then raise exception 'Enter an amount'; end if;
+  if stake > 10000 then raise exception 'Max $10,000 per parlay'; end if;
+  perform 1 from public.profiles where id = u and cash >= stake - 0.000001 for update;
+  if not found then raise exception 'Not enough cash'; end if;
+  for l in select x from jsonb_array_elements(legs) x loop
+    if l->>'kind' = 'ud' then
+      secs := coalesce((l->>'secs')::int, 900);
+      if secs not in (900, 3600, 86400) then raise exception 'Unknown round length'; end if;
+      if l->>'dir' not in ('hi','lo') then raise exception 'Pick Up or Down'; end if;
+      perform 1 from public.markets where sym = l->>'sym';
+      if not found then raise exception 'Unknown market'; end if;
+      k := 'ud:' || (l->>'sym') || ':' || secs;
+      rs := public._rstart(now(), secs); re := rs + make_interval(secs => secs);
+      if re - now() < interval '30 seconds' then raise exception 'The % round is closing. Remove it or wait a moment.', l->>'sym'; end if;
+      tgt := public._targetn(l->>'sym', rs, secs); cur := public._price(l->>'sym');
+      p := public._chance_up(l->>'sym', tgt, re, cur); if l->>'dir' = 'lo' then p := 1 - p; end if;
+      if p < 0.01 or p > 0.985 then raise exception '% % is basically decided', l->>'sym', case when l->>'dir' = 'hi' then 'Up' else 'Down' end; end if;
+      nm := case secs when 900 then '15 min' when 3600 then '1 hour' else 'Daily' end;
+      cc := greatest(1, least(99, round(p * 100)::int + 1));
+      out_legs := out_legs || jsonb_build_object('kind', 'ud', 'sym', l->>'sym', 'dir', l->>'dir', 'secs', secs, 'target', tgt, 'round_end', re,
+        'cents', cc, 'label', (l->>'sym') || ' ' || nm || ' ' || case when l->>'dir' = 'hi' then 'Up' else 'Down' end || ' (beat ' || tgt || ')');
+    else
+      k := (l->>'kind') || ':' || (l->>'mkt');
+      select * into pr from public._eprice(l->>'kind', l->>'mkt', l->>'mdate', l->>'side', null);
+      if not pr.live then raise exception '% is closed', pr.label; end if;
+      if pr.p < 0.01 or pr.p > 0.985 then raise exception '% is basically decided', pr.label; end if;
+      cc := greatest(1, least(99, round(pr.p * 100)::int + 1));
+      out_legs := out_legs || jsonb_build_object('kind', l->>'kind', 'mkt', l->>'mkt', 'mdate', l->>'mdate', 'side', l->>'side',
+        'line', case when l->>'kind' = 'wx' then null else pr.line end, 'cents', cc, 'label', pr.label);
+    end if;
+    if k = any(keys) then raise exception 'Only one pick per game or market in a parlay'; end if;
+    keys := keys || k;
+    mult := mult * 100.0 / cc;
+  end loop;
+  mult := least(round(mult, 4), 1000);
+  update public.profiles set cash = cash - stake where id = u;
+  insert into public.parlays(user_id, stake, mult, legs) values (u, stake, mult, out_legs) returning id into new_id;
+  return jsonb_build_object('id', new_id, 'mult', mult, 'legs', out_legs);
+end $$;
+create or replace function public._leg_res(l jsonb) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare bar record; secs int; re timestamptz;
+begin
+  if l->>'res' is not null then return l->>'res'; end if;
+  if l->>'kind' = 'ud' then
+    secs := (l->>'secs')::int; re := (l->>'round_end')::timestamptz;
+    if now() < re + interval '20 seconds' then return null; end if;
+    select * into bar from public._barn(l->>'sym', re - make_interval(secs => secs), secs);
+    if bar.c is null then return null; end if;
+    if not bar.fin and now() < re + interval '2 minutes' then return null; end if;
+    return case when bar.c = (l->>'target')::numeric then 'push' when (l->>'dir' = 'hi') = (bar.c > (l->>'target')::numeric) then 'win' else 'lose' end;
+  end if;
+  return public._eres(l->>'kind', l->>'mkt', l->>'mdate', l->>'side', (l->>'line')::numeric);
+end $$;
+create or replace function public.settle_my_parlays() returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); pl record; l jsonb; nl jsonb; r text; anylose boolean; alldone boolean; m numeric; wins int; amt numeric; res text; acc jsonb := '[]'; i int;
+begin
+  for pl in select * from public.parlays where user_id = u and status = 'open' order by placed_at for update loop
+    begin
+      nl := '[]'; anylose := false; alldone := true; m := 1; wins := 0;
+      for i in 0 .. jsonb_array_length(pl.legs) - 1 loop
+        l := pl.legs->i;
+        begin r := public._leg_res(l); exception when others then r := null; end;
+        if r is not null then l := l || jsonb_build_object('res', r); end if;
+        if r = 'lose' then anylose := true; elsif r is null then alldone := false;
+        elsif r = 'win' then m := m * 100.0 / (l->>'cents')::numeric; wins := wins + 1; end if;
+        nl := nl || l;
+      end loop;
+      update public.parlays set legs = nl where id = pl.id;
+      if not anylose and not alldone then continue; end if;
+      res := case when anylose then 'lose' when wins = 0 then 'push' else 'win' end;
+      amt := case res when 'win' then round(pl.stake * least(m, 1000), 2) when 'push' then pl.stake else 0 end;
+      perform public._close(u, 'parlay', pl.id, jsonb_array_length(nl) || '-pick parlay', pl.stake, amt, res, null, null, null, false);
+      update public.parlays set status = res, pay = amt, closed_at = now() where id = pl.id;
+      update public.profiles set cash = cash + amt where id = u;
+      acc := acc || jsonb_build_object('id', pl.id, 'res', res, 'pay', amt, 'stake', pl.stake, 'n', jsonb_array_length(nl));
+    exception when others then continue;
+    end;
+  end loop;
+  return acc;
+end $$;
+create or replace function public.my_parlays() returns jsonb
+language sql stable security definer set search_path = public, extensions as $$
+  select coalesce(jsonb_agg(to_jsonb(p) - 'user_id' order by p.placed_at desc), '[]')
+  from (select * from public.parlays where user_id = auth.uid() and (status = 'open' or closed_at > now() - interval '7 days') order by placed_at desc limit 30) p $$;
+
+-- ---------- Win streaks, daily missions, levels, badges, weekly seasons ----------
+create or replace function public._streak(u uuid, since timestamptz default '-infinity') returns jsonb
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare r record; cur int := 0; best int := 0;
+begin
+  for r in select res from public.results where user_id = u and kind in ('bet','ebet','parlay') and res in ('win','lose') and at >= since order by at, id loop
+    if r.res = 'win' then cur := cur + 1; best := greatest(best, cur); else cur := 0; end if;
+  end loop;
+  return jsonb_build_object('cur', cur, 'best', best);
+end $$;
+create or replace function public._cday() returns date language sql stable as $$ select (now() at time zone 'America/Chicago')::date $$;
+create or replace function public._missions() returns table(code text, title text, goal int, reward numeric)
+language sql immutable as $$ values
+  ('ud3', 'Win 3 Up/Down rounds', 3, 300::numeric), ('sport1', 'Make an NFL or NBA pick', 1, 200), ('wx1', 'Make a weather pick', 1, 150),
+  ('trade2', 'Make 2 trades', 2, 150), ('spin5', 'Spin the slots 5 times', 5, 150), ('parlay1', 'Place a parlay', 1, 300),
+  ('duel1', 'Start a duel with a friend', 1, 300), ('sell1', 'Sell a position for a profit', 1, 250), ('streak3', 'Win 3 in a row', 3, 400),
+  ('ud1h', 'Bet on a 1 hour or daily round', 1, 200) $$;
+create or replace function public._mission_prog(u uuid, c text, since timestamptz) returns int
+language sql stable security definer set search_path = public, extensions as $$
+  select (case c
+    when 'ud3' then (select count(*) from public.results where user_id = u and kind = 'bet' and res = 'win' and at >= since)
+    when 'sport1' then (select count(*) from public.ebets where user_id = u and kind in ('nfl','nba') and placed_at >= since)
+    when 'wx1' then (select count(*) from public.ebets where user_id = u and kind = 'wx' and placed_at >= since)
+    when 'trade2' then (select count(*) from public.trades where user_id = u and at >= since)
+    when 'spin5' then (select count(*) from public.spins where user_id = u and at >= since)
+    when 'parlay1' then (select count(*) from public.parlays where user_id = u and placed_at >= since)
+    when 'duel1' then (select count(*) from public.duels where (a = u or b = u) and status in ('active','done') and start_at >= since)
+    when 'sell1' then (select count(*) from public.results where user_id = u and res in ('cashout','sold') and pay > stake and at >= since)
+    when 'streak3' then (public._streak(u, since)->>'best')::bigint
+    when 'ud1h' then (select count(*) from public.bets where user_id = u and secs > 900 and placed_at >= since)
+    else 0 end)::int $$;
+create or replace function public.my_missions() returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); d date := public._cday(); since timestamptz := d::timestamp at time zone 'America/Chicago'; acc jsonb := '[]'; m record;
+begin
+  for m in select * from public._missions() x order by md5(x.code || d) limit 3 loop
+    acc := acc || jsonb_build_object('code', m.code, 'title', m.title, 'goal', m.goal, 'reward', m.reward,
+      'prog', least(public._mission_prog(u, m.code, since), m.goal),
+      'claimed', exists (select 1 from public.mission_claims c where c.user_id = u and c.day = d and c.code = m.code));
+  end loop;
+  return jsonb_build_object('day', d, 'missions', acc, 'streak', public._streak(u));
+end $$;
+create or replace function public.mission_claim(code text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); d date := public._cday(); since timestamptz := d::timestamp at time zone 'America/Chicago'; m record;
+begin
+  select * into m from (select * from public._missions() x order by md5(x.code || d) limit 3) t where t.code = mission_claim.code;
+  if not found then raise exception 'That mission isn''t on today''s list'; end if;
+  if public._mission_prog(u, m.code, since) < m.goal then raise exception 'Not done yet'; end if;
+  insert into public.mission_claims(user_id, day, code, amount) values (u, d, m.code, m.reward) on conflict do nothing;
+  if not found then raise exception 'Already claimed'; end if;
+  update public.profiles set cash = cash + m.reward where id = u;
+  insert into public.results(user_id, kind, label, stake, pay, res) values (u, 'mission', m.title, 0, m.reward, 'bonus');
+  return jsonb_build_object('reward', m.reward);
+end $$;
+
+create or replace function public._xp(u uuid) returns int
+language sql stable security definer set search_path = public, extensions as $$
+  select (10 * (select count(*) from public.trades where user_id = u)
+        + 10 * (select count(*) from public.bets where user_id = u)
+        + 10 * (select count(*) from public.ebets where user_id = u)
+        + 20 * (select count(*) from public.parlays where user_id = u)
+        + 25 * (select count(*) from public.results where user_id = u and res = 'win' and kind in ('bet','ebet','parlay','duel'))
+        + 50 * (select count(*) from public.mission_claims where user_id = u)
+        + 30 * (select count(*) from public.duels where (a = u or b = u) and status = 'done')
+        + least(500, (select count(*) from public.spins where user_id = u)))::int $$;
+create or replace function public._level(xp int) returns int language sql immutable as $$ select floor(sqrt(xp / 40.0))::int + 1 $$;
+create or replace function public._badges(u uuid) returns jsonb
+language sql stable security definer set search_path = public, extensions as $$
+  select coalesce(jsonb_agg(b), '[]') from (
+    select 'first_win' b where exists (select 1 from public.results where user_id = u and res = 'win')
+    union all select 'on_fire' where (public._streak(u)->>'best')::int >= 5
+    union all select 'diamond' where exists (select 1 from public.holdings where user_id = u and q > 0 and opened_at < now() - interval '3 days')
+    union all select 'whale' where coalesce(public._val(u), 0) >= 100000
+    union all select 'parlay_king' where exists (select 1 from public.parlays where user_id = u and status = 'win' and jsonb_array_length(legs) >= 3)
+    union all select 'jackpot' where exists (select 1 from public.spins where user_id = u and pay >= bet * 100)
+    union all select 'squad' where exists (select 1 from public.results where user_id = u and boost > 1)
+    union all select 'duelist' where exists (select 1 from public.duels where winner = u)
+    union all select 'weatherman' where (select count(*) from public.ebets where user_id = u and kind = 'wx' and status = 'win') >= 3
+    union all select 'rush' where exists (select 1 from public.results where user_id = u and rush)
+    union all select 'champ' where exists (select 1 from public.trophies where user_id = u and place = 1)
+  ) t $$;
+
+-- Weekly seasons: a separate weekly score (profit from closed trades, picks, parlays and duels since Monday, Central time).
+-- Wallets never reset. Top 3 each week get a trophy on their profile.
+create or replace function public._week_start(t timestamptz default now()) returns timestamptz
+language sql stable as $$ select date_trunc('week', t at time zone 'America/Chicago') at time zone 'America/Chicago' $$;
+create or replace function public._season_close() returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare ws timestamptz := public._week_start(); pw timestamptz := ws - interval '7 days';
+begin
+  if exists (select 1 from public.trophies where week = (pw at time zone 'America/Chicago')::date) then return; end if;
+  if not exists (select 1 from public.results where at >= pw and at < ws) then return; end if;
+  insert into public.trophies(user_id, week, place, score)
+    select id, (pw at time zone 'America/Chicago')::date, rk, g from (
+      select p.id, sum(r.pay - r.stake) g, row_number() over (order by sum(r.pay - r.stake) desc) rk
+      from public.results r join public.profiles p on p.id = r.user_id
+      where r.at >= pw and r.at < ws and r.kind in ('sell','bet','ebet','parlay','duel') and not p.hidden
+      group by p.id having sum(r.pay - r.stake) > 0) s where rk <= 3
+  on conflict do nothing;
+end $$;
+create or replace function public.season_info() returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare ws timestamptz := public._week_start();
+begin
+  perform public._season_close();
+  return jsonb_build_object('start', ws, 'end', ws + interval '7 days',
+    'champs', coalesce((select jsonb_agg(jsonb_build_object('nickname', p.nickname::text, 'place', t.place, 'score', round(t.score, 2)) order by t.place)
+                        from public.trophies t join public.profiles p on p.id = t.user_id where t.week = ((ws - interval '7 days') at time zone 'America/Chicago')::date), '[]'));
+end $$;
+create or replace function public.my_progress() returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); xp int := public._xp(u); lv int := public._level(xp); ws timestamptz := public._week_start();
+begin
+  perform public._season_close();
+  return jsonb_build_object('xp', xp, 'level', lv, 'lvl_from', (lv - 1) * (lv - 1) * 40, 'lvl_to', lv * lv * 40,
+    'badges', public._badges(u), 'streak', public._streak(u), 'rush', public.rush_now(),
+    'week', coalesce((select round(sum(pay - stake), 2) from public.results where user_id = u and at >= ws and kind in ('sell','bet','ebet','parlay','duel')), 0),
+    'trophies', coalesce((select jsonb_agg(jsonb_build_object('week', week, 'place', place) order by week desc) from public.trophies where user_id = u), '[]'));
+end $$;
+
+-- Squad Boost status for your open positions: which friends are in the same market right now
+create or replace function public.my_squad() returns jsonb
+language sql stable security definer set search_path = public, extensions as $$
+  select coalesce(jsonb_object_agg(k, n), '{}') from (
+    select k, public._squad(auth.uid(), t, substr(k, 5), now())->'names' n from (
+      select distinct 'sym:' || sym k, 'sym' t from public.holdings where user_id = auth.uid() and q > 0
+      union select distinct 'sym:' || sym, 'sym' from public.bets where user_id = auth.uid() and status = 'open'
+      union select distinct 'evt:' || mkt, 'ev' from public.ebets where user_id = auth.uid() and status = 'open') s) z
+  where jsonb_array_length(n) > 0 $$;
+
+revoke all on function public._friend_ids(uuid), public._squad(uuid, text, text, timestamptz),
+  public._close(uuid, text, bigint, text, numeric, numeric, text, text, text, timestamptz, boolean), public._eres(text, text, text, text, numeric),
+  public._val(uuid), public._duel_settle(bigint), public._leg_res(jsonb), public._streak(uuid, timestamptz), public._mission_prog(uuid, text, timestamptz),
+  public._xp(uuid), public._badges(uuid), public._season_close() from public, anon, authenticated;
+grant execute on function public.rush_now(), public.season_info() to anon, authenticated;
+grant execute on function public.duel_challenge(text, numeric, int), public.duel_respond(bigint, boolean), public.duel_cancel(bigint), public.my_duels(),
+  public.place_parlay(jsonb, numeric), public.settle_my_parlays(), public.my_parlays(), public.my_missions(), public.mission_claim(text),
+  public.my_progress(), public.my_squad() to authenticated;
+revoke execute on function public.duel_challenge(text, numeric, int), public.duel_respond(bigint, boolean), public.duel_cancel(bigint), public.my_duels(),
+  public.place_parlay(jsonb, numeric), public.settle_my_parlays(), public.my_parlays(), public.my_missions(), public.mission_claim(text),
+  public.my_progress(), public.my_squad() from anon, public;
