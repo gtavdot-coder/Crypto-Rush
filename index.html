@@ -174,6 +174,20 @@ body[data-tab=home] #v-home,body[data-tab=markets] #v-markets,body[data-tab=pred
 .gm .cb{display:flex;gap:2px;height:4px;border-radius:4px;overflow:hidden;margin:6px 0 2px;background:#ffffff14}.gm .cb i:last-child{flex:1}
 .gm .wq b{display:block;font-size:17px;margin:4px 0 2px}.gm .wq span{font-size:13px}.gm .ud{margin-top:10px}.gm .pos{margin-top:10px}
 .you{color:var(--acc);font-weight:700}
+.gm.tapc{cursor:pointer}
+#gp .wrap{max-width:720px}@media(min-width:1000px){#gp .wrap{padding-right:16px}}
+.gsc{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:18px 0 6px;text-align:center}
+.gsc .tm{display:grid;justify-items:center;gap:4px}.gsc .tm .lg{width:54px;height:54px;border-radius:50%;background:var(--tc);display:grid;place-items:center;overflow:hidden}
+.gsc .tm .lg img{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 1px 2px #0007)}.gsc .tm .lg i{font-style:normal;font-weight:800;color:#fff}.gsc .tm .lg img~i{display:none}
+.gsc .tm b{font-size:16px}.gsc .tm span{font-size:15px;font-weight:700}
+.gsc .mid{display:grid;grid-template-columns:auto auto auto;align-items:center;gap:10px}.gsc .mid .s{font-size:clamp(28px,8vw,40px);font-weight:800;line-height:1}.gsc .mid .c{font-size:13px;display:grid;gap:2px;justify-items:center;min-width:64px}
+.glast{text-align:center;color:var(--dim);font-size:14px;min-height:20px;margin:6px 0 4px}
+.gch{position:relative;background:var(--panel);border-radius:20px;padding:14px 14px 10px;margin:10px 0 4px}
+.gch svg{width:100%;height:170px;display:block}.gch .lb{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:6px}
+.gsec{background:var(--panel);border-radius:20px;padding:6px 14px;margin-top:12px}.gsec h3{margin:10px 0 4px;font-size:17px}
+.gmk{display:grid;grid-template-columns:minmax(0,1fr) 78px 78px;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.gmk:first-of-type{border-top:0}
+.gmk .nm{display:flex;align-items:center;gap:10px;min-width:0;font-size:15px}.gmk .nm .lg{width:30px;height:30px;flex:none;border-radius:50%;background:var(--tc);display:grid;place-items:center;overflow:hidden}.gmk .nm .lg img{width:26px;height:26px;object-fit:contain}.gmk .nm .lg i{font-style:normal;font-size:9px;font-weight:800;color:#fff}.gmk .nm .lg img~i{display:none}
+.gmk button{min-height:44px;padding:0;border-radius:999px;font-weight:800;font-size:15px;background:transparent;border:1.5px solid #21d07a88;color:var(--up)}.gmk button.n{border-color:#ff547088;color:var(--down)}.gmk .x0{color:var(--dim);text-align:center;font-size:13px}
 .modal>div{background:var(--panel);border-radius:22px;padding:20px;max-width:380px}
 .modal p{margin:0 0 14px}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
@@ -358,7 +372,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset">Start over</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
-    <footer>Crypto Rush v4.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v4.2 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -387,6 +401,10 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="head"><h2>Your positions here</h2></div>
     <div id="dBets"></div>
   </div>
+</div>
+<div class="page" id="gp" aria-hidden="true">
+  <div class="top"><div class="wrap"><button class="ib" id="gBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b id="gTitle" style="font-size:16px;flex:1;text-align:center;margin-right:44px"></b></div></div>
+  <div class="wrap" id="gBody"></div>
 </div>
 <div class="dact" id="dact" hidden><div class="wrap"><button class="gold" id="dTrade">Buy / Sell</button><button id="dPredict">Up / Down</button></div></div>
 
@@ -820,8 +838,8 @@ let navDepth=0,flipping=false;
 function pushNav(){try{history.pushState({cr:++navDepth},'')}catch(e){}}
 let ignorePop=0;
 function popNav(){if(navDepth>0){navDepth--;ignorePop++;try{history.back()}catch(e){ignorePop--}}}
-addEventListener('popstate',()=>{if(ignorePop>0){ignorePop--;return}if(slotOn)closeSlots(true);else if(sheetMode&&!$('sheet').classList.contains('dock'))closeSheet(true);else if(detailOpen)closeDetail(true);navDepth=Math.max(0,navDepth-1)});
-function tab(t){if(typeof slotOn!=='undefined'&&slotOn)closeSlots();if(!['home','markets','predict','mine'].concat(SB_ON?['ranks']:[]).includes(t))t='home';if(sheetMode)closeSheet(true);if(detailOpen)closeDetail();st.tab=t;document.body.dataset.tab=t;
+addEventListener('popstate',()=>{if(ignorePop>0){ignorePop--;return}if(gpOpen&&!slotOn){navDepth=Math.max(0,navDepth-1);return}if(slotOn)closeSlots(true);else if(sheetMode&&!$('sheet').classList.contains('dock'))closeSheet(true);else if(detailOpen)closeDetail(true);navDepth=Math.max(0,navDepth-1)});
+function tab(t){if(typeof slotOn!=='undefined'&&slotOn)closeSlots();if(!['home','markets','predict','mine'].concat(SB_ON?['ranks']:[]).includes(t))t='home';if(sheetMode)closeSheet(true);if(detailOpen)closeDetail();if(typeof gpOpen!=='undefined'&&gpOpen)closeGame();st.tab=t;document.body.dataset.tab=t;
   document.querySelectorAll('#nav button').forEach(b=>b.dataset.go===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));save();scrollTo(0,0);renderAll(true);if(t==='ranks')rRanks()}
 function openDetail(s,round){if(!M[s])return;if(sheetMode)closeSheet();st.sel=s;if(round)st.tf=0;save();detailOpen=true;rTF();$('detail').classList.add('on');$('detail').setAttribute('aria-hidden','false');$('detail').scrollTop=0;$('dact').hidden=false;pushNav();$('dact').classList.toggle('dock',matchMedia('(min-width:1000px)').matches);rDetail();requestAnimationFrame(draw);if(dockMode())openSheet(st.lastMode||'bet')}
 function closeDetail(fromPop){if(!detailOpen)return;if(sheetMode)closeSheet(true);detailOpen=false;$('detail').classList.remove('on');$('detail').setAttribute('aria-hidden','true');$('dact').hidden=true;if(!fromPop)popNav();renderAll(true)}
@@ -1071,7 +1089,9 @@ const etDay=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'America/New_Yor
 const buyC=p=>Math.max(1,Math.min(99,Math.round(p*100)+1)),bidC=p=>Math.max(0,Math.min(99,Math.round(p*100)-1));
 function parseGames(kind,d){return (d.events||[]).map(e=>{const c=(e.competitions||[])[0]||{},cs=c.competitors||[],s=e.status||{},ty=s.type||{};
   const tm=x=>x?{abbr:x.team?.abbreviation||'?',name:x.team?.shortDisplayName||x.team?.name||'',color:'#'+(x.team?.color||'5a5080'),logo:x.team?.logo||'',score:+x.score||0,rec:(x.records||[])[0]?.summary||'',win:x.winner===true}:null;
-  return {kind,id:String(e.id),mdate:etDay(e.date),t:Date.parse(e.date),state:ty.state,sname:ty.name||'',detail:ty.shortDetail||'',period:+s.period||0,clock:+s.clock||0,home:tm(cs.find(x=>x.homeAway==='home')),away:tm(cs.find(x=>x.homeAway==='away'))}}).filter(g=>g.home&&g.away)}
+  const o=(c.odds||[])[0]||{},ml=x=>{const v=parseFloat(String(x??'').replace('+',''));return isFinite(v)?v:null},wp=c.situation?.lastPlay?.probability?.homeWinPercentage;
+  return {kind,id:String(e.id),mdate:etDay(e.date),t:Date.parse(e.date),state:ty.state,sname:ty.name||'',detail:ty.shortDetail||'',period:+s.period||0,clock:+s.clock||0,home:tm(cs.find(x=>x.homeAway==='home')),away:tm(cs.find(x=>x.homeAway==='away')),
+    wp:typeof wp==='number'?wp:null,mlh:ml(o.moneyline?.home?.close?.odds),mla:ml(o.moneyline?.away?.close?.odds),spread:typeof o.spread==='number'?o.spread:null,ou:typeof o.overUnder==='number'?o.overUnder:null,venue:c.venue?.fullName||'',bc:(c.broadcasts||[]).flatMap(b=>b.names||[]).join(', ')}}).filter(g=>g.home&&g.away)}
 async function loadFeed(kind,date){const k=kind+'|'+(date||''),f=FEED[k];if(f&&Date.now()-f.at<(f.live?15000:60000))return f;if(eLoading[k])return f;eLoading[k]=1;
   try{const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/${EK[kind][0]}/scoreboard${date?'?dates='+date:''}`);if(!r.ok)throw 0;const g=parseGames(kind,await r.json());FEED[k]={at:Date.now(),games:g,live:g.some(x=>x.state==='in')}}
   catch(e){if(!FEED[k]||FEED[k].err)FEED[k]={at:Date.now()-45000,games:FEED[k]?.games||[],err:1}}
@@ -1079,10 +1099,31 @@ async function loadFeed(kind,date){const k=kind+'|'+(date||''),f=FEED[k];if(f&&D
 function gamesOf(kind){const m=new Map();Object.keys(FEED).filter(k=>k.startsWith(kind+'|')).sort((a,b)=>FEED[a].at-FEED[b].at).forEach(k=>FEED[k].games.forEach(g=>m.set(g.id,g)));return [...m.values()]}
 function findGame(kind,id){return gamesOf(kind).find(g=>g.id===id)||null}
 function recp(r){const p=String(r||'0-0').split('-').map(Number),w=p[0]||0,l=p[1]||0,t=p[2]||0;return (w+t/2+2)/(w+l+t+4)}
-function homeP(g){if(g.state==='post')return g.home.win?1:g.away.win?0:.5;const a=recp(g.home.rec),b=recp(g.away.rec);let p0=(a-a*b)/((a+b-2*a*b)||NaN);
-  p0=Math.min(.95,Math.max(.05,(isFinite(p0)?p0:.5)+.03));if(g.state!=='in')return p0;
-  const sig=g.kind==='nfl'?13.5:12,q=g.kind==='nfl'?900:720,m0=sig*Math.log(p0/(1-p0))/1.702;
-  let r=g.period<=4?((4-g.period)*q+g.clock)/(4*q):g.clock/(4*q);r=Math.max(.008,Math.min(1,r));return ncdf((g.home.score-g.away.score+m0*r)/(sig*Math.sqrt(r)))}
+/* same math as the server: ESPN live win chance in games, sportsbook moneyline before, records if neither */
+const mlq=v=>v==null?null:v<0?-v/(-v+100):100/(v+100);
+function remF(g){if(g.state!=='in')return 1;const q=g.kind==='nfl'?900:720,r=g.period<=4?((4-g.period)*q+g.clock)/(4*q):g.clock/(4*q);return Math.max(.008,Math.min(1,r))}
+function homeP(g){if(g.state==='post')return g.home.win?1:g.away.win?0:.5;if(g.state==='in'&&g.wp!=null)return Math.min(.999,Math.max(.001,g.wp));
+  const qh=mlq(g.mlh),qa=mlq(g.mla);let p0;if(qh!=null&&qa!=null)p0=qh/(qh+qa);else{const a=recp(g.home.rec),b=recp(g.away.rec);p0=(a-a*b)/((a+b-2*a*b)||NaN);p0=(isFinite(p0)?p0:.5)+.03}
+  p0=Math.min(.97,Math.max(.03,p0));if(g.state!=='in')return p0;
+  const sig=g.kind==='nfl'?13.5:12,m0=sig*Math.log(p0/(1-p0))/1.702,r=remF(g);return ncdf((g.home.score-g.away.score+m0*r)/(sig*Math.sqrt(r)))}
+function probit(p){p=Math.min(.9999,Math.max(.0001,p));const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-.007784894002430293,-.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[.007784695709041462,.3224671290700398,2.445134137142996,3.754408661907416];
+  if(p<.02425){const q=Math.sqrt(-2*Math.log(p));return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+  if(p>1-.02425){const q=Math.sqrt(-2*Math.log(1-p));return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
+  const q=p-.5,r=q*q;return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)}
+/* spread: chance the favorite wins by more than the line. total: chance the points go over */
+function lineP(g,typ,favHome,line){const r=remF(g),hs=g.home.score,aw=g.away.score;let mu,sd;
+  if(typ==='SP'){mu=favHome?hs-aw:aw-hs;if(g.state==='post')return mu>line?1:mu<line?0:.5;sd=(g.kind==='nfl'?13.5:12)*Math.sqrt(r);
+    if(g.state==='in'&&g.wp!=null){mu+=(favHome?1:-1)*(probit(g.wp)*sd-(hs-aw));return ncdf((mu-line)/sd)}return ncdf((mu+line*r-line)/sd)}
+  mu=hs+aw;if(g.state==='post')return mu>line?1:mu<line?0:.5;sd=(g.kind==='nfl'?13:18)*Math.sqrt(r);return ncdf((mu+line*r-line)/sd)}
+const SUM={};
+async function loadSum(g){const f=SUM[g.id];if(f&&(f.busy||Date.now()-f.at<(g.state==='in'?10000:60000)))return;SUM[g.id]=Object.assign(f||{},{busy:1});
+  try{const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/${EK[g.kind][0]}/summary?event=${g.id}`);if(!r.ok)throw 0;const d=await r.json(),pc=(d.pickcenter||[])[0]||{},pl=d.plays||[],dr=d.drives?.current?.plays||[];
+    const last=pl.length?pl[pl.length-1]:dr.length?dr[dr.length-1]:d.situation?.lastPlay||null;
+    SUM[g.id]={at:Date.now(),wp:(d.winprobability||[]).map(x=>x.homeWinPercentage).filter(x=>typeof x==='number'),spread:typeof pc.spread==='number'?pc.spread:null,ou:typeof pc.overUnder==='number'?pc.overUnder:null,last:last?.text||''}}
+  catch(e){SUM[g.id]=Object.assign(SUM[g.id]||{},{busy:0,at:Date.now()-50000})}dirty=true}
+/* current pre-game lines: from the scoreboard before the game, from the summary after */
+function gLines(g){if(g.spread!=null&&g.ou!=null)return {spread:g.spread,ou:g.ou};const s=SUM[g.id];if(s&&s.spread!=null)return {spread:s.spread,ou:s.ou};return null}
+function lineSides(g){const L=gLines(g);if(!L||!L.spread)return null;const fav=L.spread<0?g.home:g.away;return {fav,line:Math.abs(L.spread),ou:L.ou}}
 /* weather: the server sets the lines when you can reach it, otherwise this device does, the same way */
 function wxDay(x,day){const off=x.utc_offset_seconds||0,loc=new Date(Date.now()+off*1000).toISOString().slice(0,16),T=x.hourly?.time||[],V=x.hourly?.temperature_2m||[];let obs=null,fc=null,cur=null;
   T.forEach((t,i)=>{const v=V[i];if(v==null)return;if(t<=loc)cur=v;if(t.slice(0,10)!==day)return;if(t<=loc)obs=obs==null?v:Math.max(obs,v);else fc=fc==null?v:Math.max(fc,v)});
@@ -1102,20 +1143,25 @@ const wxLine=mkt=>{const w=(WX||[]).find(x=>x.mkt===mkt);if(w)return w.line;try{
 const dayName=d=>new Date(d+'T12:00Z').toLocaleDateString([], {weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
 function eLabel(s){if(s.kind==='wx'){const w=(WX||[]).find(x=>x.mkt===s.mkt),[cc,d]=s.mkt.split(':'),nm=w?w.name:(CITIES.find(c=>c[0]===cc)||[0,cc])[1];
     return `${nm} ${new Date(d+'T12:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})} high ${s.side==='yes'?'above':'not above'} ${wxLine(s.mkt)}°F`}
-  const g=findGame(s.kind,s.mkt);if(!g)return s.side;return `${s.side} beats ${s.side===g.home.abbr?g.away.abbr:g.home.abbr}`}
+  const g=findGame(s.kind,s.mkt);if(!g)return s.side;
+  if(s.side.includes(':')){const P=s.side.split(':'),e=eP(s),ln=e?e.line:'?';return P[0]==='SP'?`${P[1]} ${P[2]==='Y'?'wins':'doesn’t win'} by over ${ln}`:`${P[1]==='Y'?'Over':'Under'} ${ln} total points (${g.away.abbr}–${g.home.abbr})`}
+  return `${s.side} beats ${s.side===g.home.abbr?g.away.abbr:g.home.abbr}`}
 /* chance (0..1) that this side wins, and whether it can still be bought or sold */
 function eP(s){if(s.kind==='wx'){const w=(WX||[]).find(x=>x.mkt===s.mkt);if(!w)return null;return {p:s.side==='yes'?w.p:1-w.p,live:!!w.open&&w.hours_left>0&&w.p>0&&w.p<1,w}}
-  const g=findGame(s.kind,s.mkt);if(!g)return null;const hp=homeP(g);return {p:s.side===g.home.abbr?hp:1-hp,live:(g.state==='pre'||g.state==='in')&&!/POSTPONED|CANCELED/.test(g.sname),g}}
+  const g=findGame(s.kind,s.mkt);if(!g)return null;const live=(g.state==='pre'||g.state==='in')&&!/POSTPONED|CANCELED/.test(g.sname);
+  if(s.side.includes(':')){const P=s.side.split(':'),L=lineSides(g),line=s.line!=null?+s.line:P[0]==='SP'?(L&&L.fav.abbr===P[1]?L.line:null):L&&L.ou;if(line==null)return null;
+    const v=lineP(g,P[0],P[0]==='SP'&&P[1]===g.home.abbr,line);return {p:P[P.length-1]==='Y'?v:1-v,live,g,line}}
+  const hp=homeP(g);return {p:s.side===g.home.abbr?hp:1-hp,live,g}}
 const eWorth=b=>{const e=eP(b);return e?Math.floor(b.shares*bidC(e.p))/100:null};
-const eOff=()=>online()&&eSrv===false;
+const eOff=()=>online()&&eSrv===false,dec=p=>p<.01||p>.985;
 
 /* ---- render ---- */
 function rPF(){$('pF').innerHTML=PF.map(([k,l])=>`<button data-pf="${k}" aria-pressed="${st.pf===k}">${l}</button>`).join('');$('pPrice').hidden=st.pf!=='price';$('pEv').hidden=st.pf==='price'}
 function setHTML(el,h){if(el._h!==h){el.innerHTML=h;el._h=h}}
-function teamRow(g,t,mine){const e={kind:g.kind,mkt:g.id,side:t.abbr},x=eP(e),open=x&&x.live,dn=g.state!=='pre';
+function teamRow(g,t,mine){const e={kind:g.kind,mkt:g.id,side:t.abbr},x=eP(e),open=x&&x.live&&!dec(x.p),dn=g.state!=='pre';
   return `<div class="tr"><span class="lg" style="--tc:${t.color}">${t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy" onerror="this.remove()">`:''}<i>${esc(t.abbr)}</i></span><span class="tn"><b>${esc(t.name||t.abbr)}</b><small class="dim num">${esc(t.rec)}${mine.length?' · <span class="you">You’re in</span>':''}</small></span>${dn?`<b class="sc num${g.state==='post'&&t.win?' w':''}">${t.score}</b>`:''}${open?`<button class="eb num" data-eb="${g.kind}|${g.id}|${g.mdate}|${esc(t.abbr)}" aria-label="Buy ${esc(t.abbr)} to win at ${buyC(x.p)} cents">${buyC(x.p)}¢</button>`:`<span class="eb off">${g.state==='post'?(t.win?'Won':'—'):'—'}</span>`}</div>`}
 function gameCard(g){const hp=homeP(g),mine=st.eb.filter(b=>b.kind===g.kind&&b.mkt===g.id),st8=g.state==='in'?`<span class="live">LIVE</span> ${esc(g.detail)}`:g.state==='post'?esc(g.detail||'Final'):`${dayName(new Date(g.t).toLocaleDateString('en-CA'))} · ${clock(g.t)}`;
-  return `<div class="gm"><div class="gh"><span>${st8}</span><span class="num">${g.state==='post'?'':`${esc(g.away.abbr)} ${Math.round((1-hp)*100)}% · ${esc(g.home.abbr)} ${Math.round(hp*100)}%`}</span></div>
+  return `<div class="gm tapc" data-game="${g.kind}|${g.id}" role="button" tabindex="0" aria-label="Open ${esc(g.away.name)} at ${esc(g.home.name)}"><div class="gh"><span>${st8}</span><span class="num">${g.state==='post'?'':`${esc(g.away.abbr)} ${Math.round((1-hp)*100)}% · ${esc(g.home.abbr)} ${Math.round(hp*100)}%`}</span></div>
   ${teamRow(g,g.away,mine.filter(b=>b.side===g.away.abbr))}${teamRow(g,g.home,mine.filter(b=>b.side===g.home.abbr))}
   <div class="cb"><i style="width:${(1-hp)*100}%;background:${g.away.color}"></i><i style="background:${g.home.color}"></i></div>${mine.map(b=>ePos(b)).join('')}</div>`}
 function wxCard(w){const mine=st.eb.filter(b=>b.kind==='wx'&&b.mkt===w.mkt),y=buyC(w.p),n=buyC(1-w.p),live=w.open&&w.hours_left>0&&w.p>0&&w.p<1,f=v=>v==null?'—':Math.round(v)+'°';
@@ -1124,10 +1170,10 @@ function wxCard(w){const mine=st.eb.filter(b=>b.kind==='wx'&&b.mkt===w.mkt),y=bu
   <div class="chance"><span>Chance it goes above</span><b class="num">${Math.round(w.p*100)}%</b></div>
   ${live?`<div class="ud"><button data-eb="wx|${w.mkt}|x|yes">Yes ${y}¢</button><button class="dn" data-eb="wx|${w.mkt}|x|no">No ${n}¢</button></div>`:''}${mine.map(b=>ePos(b)).join('')}</div>`}
 function ePos(b){const v=eWorth(b),e=eP(b),g=v==null?0:v-b.stake;
-  return `<div class="pos"><span><b class="you">Your ${esc(b.kind==='wx'?(b.side==='yes'?'Yes':'No'):b.side)}</b> · ${money(b.stake,2)} in · pays ${money(b.shares,2)}<br><span class="num">${v==null?'<span class="dim">Waiting for the result</span>':`Worth now <b class="${g>=0?'up':'down'}">${money(v,2)}</b> (${sgn(g)})`}</span></span>${e&&e.live&&v>0?`<span class="pb"><button class="co" data-es="${b.id}">Sell</button></span>`:''}</div>`}
+  return `<div class="pos"><span><b class="you">${esc(b.kind==='wx'?'Your '+(b.side==='yes'?'Yes':'No'):b.side.includes(':')?b.label:'Your '+b.side)}</b> · ${money(b.stake,2)} in · pays ${money(b.shares,2)}<br><span class="num">${v==null?'<span class="dim">Waiting for the result</span>':`Worth now <b class="${g>=0?'up':'down'}">${money(v,2)}</b> (${sgn(g)})`}</span></span>${e&&e.live&&v>0?`<span class="pb"><button class="co" data-es="${b.id}">Sell</button></span>`:''}</div>`}
 function eCard(b,link){const v=eWorth(b),g=v==null?0:v-b.stake,e=eP(b),gm=e&&e.g,K=b.kind==='wx'?'Weather':EK[b.kind][1];
   const sub=gm?(gm.state==='in'?`${gm.away.abbr} ${gm.away.score} – ${gm.home.score} ${gm.home.abbr} · ${gm.detail}`:gm.state==='pre'?`Starts ${when(gm.t)}`:gm.detail):e&&e.w?`Forecast high ${Math.round(Math.max(e.w.fc??-99,e.w.obs??-99))}°`:'';
-  return `<div class="bet${link?' tapc':''}"${link?` data-pfgo="${b.kind}" role="button" tabindex="0" aria-label="Open ${K} markets"`:''}><b>${K} · ${esc(b.label)}</b><span class="num" style="text-align:end;font-weight:700">${e?Math.round(e.p*100)+'%':''}</span><span class="num dim">${b.shares.toFixed(1)} shares at ${b.cents}¢ · ${money(b.stake,2)} in · pays ${money(b.shares,2)} if right</span><span class="${v==null?'dim':g>=0?'up':'down'}" style="text-align:end;font-weight:700">${v==null?'':sgn(g)}</span><span class="num dim">${esc(sub)}</span><span></span>${e&&e.live&&v>0?`<button class="co num" data-es="${b.id}">Sell now for ${money(v,2)}</button>`:`<span class="dim" style="grid-column:1/-1;font-size:13px;margin-top:6px">Pays out when it ends</span>`}</div>`}
+  return `<div class="bet${link?' tapc':''}"${link?(b.kind==='wx'?` data-pfgo="wx"`:` data-game="${b.kind}|${b.mkt}"`)+` role="button" tabindex="0" aria-label="Open ${K} market"`:''}><b>${K} · ${esc(b.label)}</b><span class="num" style="text-align:end;font-weight:700">${e?Math.round(e.p*100)+'%':''}</span><span class="num dim">${b.shares.toFixed(1)} shares at ${b.cents}¢ · ${money(b.stake,2)} in · pays ${money(b.shares,2)} if right</span><span class="${v==null?'dim':g>=0?'up':'down'}" style="text-align:end;font-weight:700">${v==null?'':sgn(g)}</span><span class="num dim">${esc(sub)}</span><span></span>${e&&e.live&&v>0?`<button class="co num" data-es="${b.id}">Sell now for ${money(v,2)}</button>`:`<span class="dim" style="grid-column:1/-1;font-size:13px;margin-top:6px">Pays out when it ends</span>`}</div>`}
 function actE(b){const net=b.pay-b.stake,lab=b.res==='win'?'Won':b.res==='lose'?'Lost':b.res==='cashout'?'Sold early':'Even';
   return `<div class="act" data-rc="e:${b.id}" role="button" tabindex="0"><span><b>${b.kind==='wx'?'Weather':EK[b.kind][1]} · ${esc(b.label)}</b> · ${money(b.stake,2)}<br><span class="dim num" style="font-size:13px">${b.cents}¢ · ${when(b.end)}</span></span><span class="r num ${net>0?'up':net<0?'down':'dim'}">${lab}<br>${b.res==='push'?'':sgn(net)}</span></div>`}
 function rEv(){const k=st.pf,E=$('pEv');if(!E)return;let h='';const mine=st.eb.filter(b=>b.kind===k),log=st.ebLog.filter(b=>b.kind===k);
@@ -1148,25 +1194,26 @@ function openEb(kind,mkt,mdate,side){ebSel={kind,mkt,mdate,side};$('ebm').classL
 function closeEb(){$('ebm').classList.remove('on');ebSel=null}
 function rEb(){if(!ebSel)return;const e=eP(ebSel),a=amount('ebAmt');$('ebT').textContent=eLabel(ebSel);
   const g=e&&e.g;$('ebS').textContent=g?(g.state==='in'?`${g.away.abbr} ${g.away.score} – ${g.home.score} ${g.home.abbr} · ${g.detail}`:`${g.away.abbr} at ${g.home.abbr} · ${when(g.t)}`):e&&e.w?`${e.w.today?'Today':'Tomorrow'} · forecast high ${Math.round(Math.max(e.w.fc??-99,e.w.obs??-99))}°F`:'';
+  if(e&&e.live&&dec(e.p)){$('ebC').textContent=`${Math.round(e.p*100)}% chance`;$('ebPay').textContent='—';$('ebH').textContent='This one is basically decided. Pick another market.';$('ebGo').disabled=true;return}
   if(!e||!e.live){$('ebC').textContent='Closed';$('ebPay').textContent='—';$('ebH').textContent='This market is closed.';$('ebGo').disabled=true;return}
   const c=buyC(e.p),n=a/(c/100);$('ebC').textContent=`${c}¢ · ${Math.round(e.p*100)}% chance`;$('ebPay').textContent=a>0?money(n,2):'—';
-  $('ebH').textContent=a>st.cash+1e-9?'Not enough cash':a>0?`${n.toFixed(1)} shares. Win ${sgn(n-a)} if right, lose ${money(a,2)} if wrong.`:'Enter an amount';$('ebGo').disabled=a<=0||a>st.cash+1e-9||eOff();$('ebGo').textContent='Buy '+(ebSel.kind==='wx'?(ebSel.side==='yes'?'Yes':'No'):ebSel.side)}
-function ebBuy(){const s=ebSel,a=amount('ebAmt'),e=s&&eP(s);if(!s)return;if(!e||!e.live)return toast('This market is closed');if(a<=0)return;if(a>st.cash+1e-9)return toast('Not enough cash');
+  $('ebH').textContent=a>st.cash+1e-9?'Not enough cash':a>0?`${n.toFixed(1)} shares. Win ${sgn(n-a)} if right, lose ${money(a,2)} if wrong.`:'Enter an amount';$('ebGo').disabled=a<=0||a>st.cash+1e-9||eOff();$('ebGo').textContent='Buy '+(ebSel.kind==='wx'||ebSel.side.includes(':')?(/(yes|:Y)$/.test(ebSel.side)?'Yes':'No'):ebSel.side)}
+function ebBuy(){const s=ebSel,a=amount('ebAmt'),e=s&&eP(s);if(!s)return;if(!e||!e.live)return toast('This market is closed');if(dec(e.p))return toast('This one is basically decided');if(a<=0)return;if(a>st.cash+1e-9)return toast('Not enough cash');
   if(online())return act('place_ebet',{kind:s.kind,mkt:s.mkt,mdate:s.mdate,side:s.side,stake:a},r=>{toast(`Bought ${(+r.shares).toFixed(1)} shares at ${r.cents}¢ · ${r.label}`);closeEb();loadE()});
-  const c=buyC(e.p),n=a/(c/100);st.cash-=a;st.eb.push({id:Date.now(),kind:s.kind,mkt:s.mkt,mdate:s.mdate,side:s.side,label:eLabel(s),stake:a,cents:c,shares:n,t:Date.now()});save();closeEb();dirty=true;renderAll(true);toast(`Bought ${n.toFixed(1)} shares at ${c}¢`)}
+  const c=buyC(e.p),n=a/(c/100);st.cash-=a;st.eb.push({id:Date.now(),kind:s.kind,mkt:s.mkt,mdate:s.mdate,side:s.side,label:eLabel(s),stake:a,cents:c,shares:n,t:Date.now(),line:e.line??null});save();closeEb();dirty=true;renderAll(true);toast(`Bought ${n.toFixed(1)} shares at ${c}¢`)}
 function ebSell(id){const b=st.eb.find(x=>x.id===id);if(!b)return;const e=eP(b);if(!e||!e.live)return toast('This market is closed. It pays out when it ends.');
   ask(`Sell “${b.label}” for about ${money(eWorth(b),2)}?`,'Sell',()=>{if(online())return act('cash_ebet',{bet_id:id},async r=>{toast('Sold for '+money(+r.pay,2));await loadE();const l=st.ebLog.find(x=>x.id===id);if(l)showRC(rcEv(l))});
     const i=st.eb.indexOf(b),v=eWorth(b);if(i<0||v==null)return;st.eb.splice(i,1);st.cash+=v;st.ebLog.unshift({...b,res:'cashout',pay:v,end:Date.now()});st.ebLog=st.ebLog.slice(0,100);save();dirty=true;renderAll(true);toast('Sold for '+money(v,2));showRC(rcEv(st.ebLog[0]))})}
 
 /* ---- server sync and results ---- */
-const mapE=b=>({id:b.id,kind:b.kind,mkt:b.mkt,mdate:b.mdate,side:b.side,label:b.label,stake:+b.stake,cents:b.cents,shares:+b.shares,t:Date.parse(b.placed_at),res:b.status,pay:+b.pay||0,end:Date.parse(b.closed_at||b.placed_at)});
+const mapE=b=>({id:b.id,kind:b.kind,mkt:b.mkt,mdate:b.mdate,side:b.side,line:b.line==null?null:+b.line,label:b.label,stake:+b.stake,cents:b.cents,shares:+b.shares,t:Date.parse(b.placed_at),res:b.status,pay:+b.pay||0,end:Date.parse(b.closed_at||b.placed_at)});
 async function loadE(){if(!online())return;try{const d=await rpc('my_ebets');st.eb=(d.open||[]).map(mapE);st.ebLog=(d.log||[]).map(mapE);eSrv=true}catch(e){eSrv=/function|schema/i.test(e.message)?false:eSrv}dirty=true}
 function eResToast(label,res,pay,stake){toast(res==='win'?`${label}: won! +${money(pay,2)}`:res==='push'?`${label}: no result, money returned`:`${label}: lost ${money(stake,2)}`)}
 function eDone(b,res){const amt=res==='win'?b.shares:res==='push'?b.stake:0,i=st.eb.indexOf(b);if(i<0)return;st.eb.splice(i,1);st.cash+=amt;st.ebLog.unshift({...b,res,pay:amt,end:Date.now()});st.ebLog=st.ebLog.slice(0,100);save();dirty=true;eResToast(b.label,res,amt,b.stake);showRC(rcEv(st.ebLog[0]))}
 const wxFinal={};
 async function eSettle(){const now=Date.now();if(!st.eb.length)return;
   if(online()){if(busy||eOff()||now<eSetAt)return;eSetAt=now+45000;try{const r=await rpc('settle_my_ebets');if(r&&r.length){r.forEach(x=>eResToast(x.label,x.res,+x.pay,+x.stake));await sync();await loadE();r.forEach(x=>{const l=st.ebLog.find(y=>y.id===x.id);if(l)showRC(rcEv(l))})}}catch(e){}return}
-  for(const b of [...st.eb]){if(b.kind!=='wx'){const g=findGame(b.kind,b.mkt);if(!g)continue;if(/POSTPONED|CANCELED/.test(g.sname))eDone(b,'push');else if(g.state==='post')eDone(b,g.home.win||g.away.win?((b.side===g.home.abbr)===g.home.win?'win':'lose'):'push');continue}
+  for(const b of [...st.eb]){if(b.kind!=='wx'){const g=findGame(b.kind,b.mkt);if(!g)continue;if(/POSTPONED|CANCELED/.test(g.sname))eDone(b,'push');else if(g.state==='post'){if(b.side.includes(':')){const e=eP(b);if(e)eDone(b,e.p>=1?'win':e.p<=0?'lose':'push')}else eDone(b,g.home.win||g.away.win?((b.side===g.home.abbr)===g.home.win?'win':'lose'):'push')}continue}
     const w=(WX||[]).find(x=>x.mkt===b.mkt),line=wxLine(b.mkt);if(line==null)continue;if(w&&w.obs!=null&&w.obs>line){eDone(b,b.side==='yes'?'win':'lose');continue}
     const [cc,day]=b.mkt.split(':'),x=wxRaw[cc];if(!x)continue;const loc=new Date(now+(x.utc_offset_seconds||0)*1000).toISOString().slice(0,13);if(loc<new Date(Date.parse(day)+864e5).toISOString().slice(0,10)+'T02')continue;
     if(wxFinal[b.mkt]===undefined){wxFinal[b.mkt]=null;const c=CITIES.find(c=>c[0]===cc);fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c[2]}&longitude=${c[3]}&daily=temperature_2m_max&temperature_unit=fahrenheit&timezone=auto&start_date=${day}&end_date=${day}`).then(r=>r.json()).then(d=>{const v=d?.daily?.temperature_2m_max?.[0];wxFinal[b.mkt]=v==null?undefined:v}).catch(()=>{delete wxFinal[b.mkt]});continue}
@@ -1191,8 +1238,8 @@ const rcQ=[];let rcCur=null;
 function rcBet(b){const c=M[b.s],ch=b.res==='cashout'&&b.n?Math.max(0,Math.min(100,b.pay/b.n*100)):null;
   return {cat:c&&c.stock?'STOCK':'CRYPTO',title:`${b.s} 15 min · ${money(b.p0)} target`,side:b.dir==='hi'?'Up':'Down',sc:b.dir==='hi'?'var(--up)':'var(--down)',col:c?c.c:'#ffd23f',ic:b.s.slice(0,4),
     sub:b.res==='win'?'Won':b.res==='lose'?'Lost':b.res==='push'?'Ended even':`${ch==null?'':ch.toFixed(1)+'% chance · '}sold early`,cost:b.stake,pay:b.pay,t:b.end,res:b.res}}
-function rcEv(b){const K=b.kind==='wx'?'WEATHER':EK[b.kind][1],g=b.kind!=='wx'&&findGame(b.kind,b.mkt),tm=g&&(g.home.abbr===b.side?g.home:g.away.abbr===b.side?g.away:null),ch=b.res==='cashout'&&b.shares?Math.max(0,Math.min(100,b.pay/b.shares*100)):null;
-  return {cat:K,title:b.label,side:b.kind==='wx'?(b.side==='yes'?'Yes':'No'):b.side,sc:b.kind==='wx'?(b.side==='yes'?'var(--up)':'var(--down)'):'var(--ink)',col:tm?tm.color:b.kind==='wx'?'#3aa0ff':'#ffd23f',ic:b.kind==='wx'?'☀':b.side,logo:tm&&tm.logo,
+function rcEv(b){const K=b.kind==='wx'?'WEATHER':EK[b.kind][1],g=b.kind!=='wx'&&findGame(b.kind,b.mkt),sd0=b.side.includes(':')?b.side.split(':')[1]:b.side,tm=g&&(g.home.abbr===sd0?g.home:g.away.abbr===sd0?g.away:null),ch=b.res==='cashout'&&b.shares?Math.max(0,Math.min(100,b.pay/b.shares*100)):null;
+  return {cat:K,title:b.label,side:b.kind==='wx'||b.side.includes(':')?(/(yes|:Y)$/.test(b.side)?'Yes':'No'):b.side,sc:b.kind==='wx'||b.side.includes(':')?(/(yes|:Y)$/.test(b.side)?'var(--up)':'var(--down)'):'var(--ink)',col:tm?tm.color:b.kind==='wx'?'#3aa0ff':'#ffd23f',ic:b.kind==='wx'?'☀':b.side.startsWith('TO:')?'±':sd0,logo:!b.side.startsWith('TO:')&&tm&&tm.logo,
     sub:b.res==='win'?'Won':b.res==='lose'?'Lost':b.res==='push'?'No result, money back':`${ch==null?'':ch.toFixed(1)+'% chance · '}sold early`,cost:b.stake,pay:b.pay,t:b.end,res:b.res}}
 function showRC(o){if(!o)return;rcQ.push(o);if(!rcCur)nextRC()}
 function nextRC(){rcCur=rcQ.shift()||null;const R=$('rc');if(!rcCur){R.classList.remove('on');return}const o=rcCur,pr=o.pay-o.cost,pc=o.cost?pr/o.cost*100:0,up=pr>=0;
@@ -1212,6 +1259,46 @@ $('rcShare').onclick=async()=>{const o=rcCur;if(!o)return;const pr=o.pay-o.cost,
 addEventListener('keydown',e=>{if(e.key==='Escape'&&rcCur)nextRC()});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-rc]');if(!a)return;const [k,id]=a.dataset.rc.split(':');
   if(k==='b'){const b=st.betLog.find(x=>String(x.id)===id);if(b)showRC(rcBet(b))}else{const b=st.ebLog.find(x=>String(x.id)===id);if(b)showRC(rcEv(b))}});
+
+/* ===== V4.2 game page: score header, win chance chart, your positions, all markets ===== */
+let gpSel=null,gpOpen=false;
+const lgo=(t,cls)=>`<span class="lg" style="--tc:${t.color}">${t.logo?`<img src="${esc(t.logo)}" alt="" onerror="this.remove()">`:''}<i>${esc(t.abbr)}</i></span>`;
+function openGame(kind,id){const g=findGame(kind,id);if(!g)return;gpSel={kind,id};gpOpen=true;$('gp').classList.add('on');$('gp').setAttribute('aria-hidden','false');$('gp').scrollTop=0;$('gBody')._h='';pushNav();loadSum(g);rGame()}
+function closeGame(fromPop){if(!gpOpen)return;gpOpen=false;gpSel=null;$('gp').classList.remove('on');$('gp').setAttribute('aria-hidden','true');if(!fromPop)popNav()}
+function wpChart(g){const S=SUM[g.id],raw=(S&&S.wp||[]),k=Math.max(1,Math.ceil(raw.length/140)),pts=raw.filter((_,i)=>i%k===0||i===raw.length-1);const hp=homeP(g);if(g.state!=='pre'&&(!pts.length||Math.abs(pts[pts.length-1]-hp)>.001))pts.push(hp);
+  if(pts.length<2)return `<div class="gch"><div class="lb"><span style="color:${g.away.color==='#000000'?'var(--ink)':'var(--ink)'}">${esc(g.away.abbr)} ${Math.round((1-hp)*100)}%</span><span>${esc(g.home.abbr)} ${Math.round(hp*100)}%</span></div><p class="dim" style="font-size:13px;margin:6px 0">The win chance chart starts when the game does.</p></div>`;
+  const W=300,H=120,n=pts.length,X=i=>(i/(n-1)*W).toFixed(1),Y=v=>(4+(1-v)*(H-8)).toFixed(1);
+  const ph=pts.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join(''),pa=pts.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(1-v)).join('');
+  const hc=lc(g.home.color),ac=lc(g.away.color);
+  return `<div class="gch"><div class="lb"><span style="color:${ac}">${esc(g.away.abbr)} ${Math.round((1-hp)*100)}%</span><span style="color:${hc}">${esc(g.home.abbr)} ${Math.round(hp*100)}%</span></div>
+  <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Win chance during the game"><line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="#ffffff22" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+  <path d="${pa}" fill="none" stroke="${ac}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path d="${ph}" fill="none" stroke="${hc}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
+  <div class="dim" style="display:flex;justify-content:space-between;font-size:11px;margin-top:4px"><span>Start</span><span>50%</span><span>${g.state==='post'?'Final':'Now'}</span></div></div>`}
+/* team colors can be near black: lift them so lines and text show on the dark page */
+function lc(c){const m=/^#?([0-9a-f]{6})$/i.exec(c||'');if(!m)return '#a99fcc';const v=parseInt(m[1],16),r=v>>16,g=v>>8&255,b=v&255;const L=.2126*r+.7152*g+.0722*b;if(L>=90)return '#'+m[1];const k=90/(L||1);const f=x=>Math.min(255,Math.round(x*k+40)).toString(16).padStart(2,'0');return '#'+f(r)+f(g)+f(b)}
+function mkBtns(g,side,ySide,nSide){const a=eP({kind:g.kind,mkt:g.id,side:ySide});if(!a)return '<span class="x0">—</span><span class="x0">—</span>';
+  if(!a.live||dec(a.p)||dec(1-a.p))return `<span class="x0">${a.p>=.99?'Yes':a.p<=.01?'No':'—'}</span><span class="x0">${a.live&&(a.p>=.99||a.p<=.01)?'locked in':''}</span>`;
+  return `<button data-eb="${g.kind}|${g.id}|${g.mdate}|${esc(ySide)}" aria-label="Buy Yes at ${buyC(a.p)} cents">Yes ${buyC(a.p)}¢</button><button class="n" data-eb="${g.kind}|${g.id}|${g.mdate}|${esc(nSide)}" aria-label="Buy No at ${buyC(1-a.p)} cents">No ${buyC(1-a.p)}¢</button>`}
+function rGame(){if(!gpOpen||!gpSel)return;const g=findGame(gpSel.kind,gpSel.id);if(!g)return;const hp=homeP(g),S=SUM[g.id]||{},L=lineSides(g),mine=st.eb.filter(b=>b.kind===g.kind&&b.mkt===g.id);
+  $('gTitle').textContent=`${g.away.name} vs ${g.home.name}`;
+  const clk=g.state==='in'?`<span class="live">LIVE</span><span class="num">${esc(g.detail)}</span>`:g.state==='post'?`<b>${esc(g.detail||'Final')}</b>`:`<span>${dayName(new Date(g.t).toLocaleDateString('en-CA'))}</span><b class="num">${clock(g.t)}</b>`;
+  const tm=(t,p)=>`<div class="tm">${lgo(t)}<b>${esc(t.abbr)}</b><span class="num" style="color:${lc(t.color)}">${g.state==='post'?(t.win?'Won':''):Math.round(p*100)+'%'}</span></div>`;
+  let h=`<div class="dim" style="text-align:center;font-size:12px;letter-spacing:.14em;font-weight:700;margin-top:12px">${EK[g.kind][1]}</div>
+  <div class="gsc">${tm(g.away,1-hp)}<div class="mid">${g.state==='pre'?'':`<span class="s num">${g.away.score}</span>`}<span class="c">${clk}</span>${g.state==='pre'?'':`<span class="s num">${g.home.score}</span>`}</div>${tm(g.home,hp)}</div>
+  <div class="glast">${esc(S.last||(g.state==='pre'?[g.venue,g.bc].filter(Boolean).join(' · '):''))}</div>${wpChart(g)}`;
+  if(mine.length)h+=`<div class="head"><h2>Your positions</h2></div>`+mine.map(b=>eCard(b)).join('');
+  h+=`<div class="gsec"><h3>Who wins</h3>${[g.away,g.home].map(t=>{const x=eP({kind:g.kind,mkt:g.id,side:t.abbr}),o=t===g.home?g.away:g.home;
+    return `<div class="gmk"><span class="nm">${lgo(t)}<span>${esc(t.name)}</span></span>${x&&x.live&&!dec(x.p)&&!dec(1-x.p)?`<button data-eb="${g.kind}|${g.id}|${g.mdate}|${esc(t.abbr)}">${buyC(x.p)}¢</button><button class="n" data-eb="${g.kind}|${g.id}|${g.mdate}|${esc(o.abbr)}" aria-label="Buy ${esc(t.abbr)} loses, which is ${esc(o.abbr)} wins">No ${buyC(1-x.p)}¢</button>`:`<span class="x0">${g.state==='post'?(t.win?'Won':'Lost'):'—'}</span><span class="x0"></span>`}</div>`}).join('')}</div>`;
+  if(L){h+=`<div class="gsec"><h3>Spread</h3><div class="gmk"><span class="nm">${lgo(L.fav)}<span>${esc(L.fav.name)} win by over ${L.line}</span></span>${mkBtns(g,'SP',`SP:${L.fav.abbr}:Y`,`SP:${L.fav.abbr}:N`)}</div></div>`;
+    if(L.ou!=null)h+=`<div class="gsec"><h3>Total points</h3><div class="gmk"><span class="nm"><span>Over ${L.ou} points, both teams</span></span>${mkBtns(g,'TO','TO:Y','TO:N')}</div></div>`}
+  else if(g.state!=='post')h+=`<p class="dim" style="font-size:13px;margin:12px 4px">${S.at?'No spread or total for this game yet.':'Loading spread and total…'}</p>`;
+  h+=`<p class="dim" style="font-size:12px;margin:16px 4px">Win prices use ESPN’s live win chance during the game and sportsbook odds before it. Spread and total lines are set before the game. Results come from ESPN’s final score. A tie, a postponed game, or a score landing exactly on the line gives your money back. Play money only.</p>`;
+  setHTML($('gBody'),h)}
+$('gBack').onclick=()=>closeGame();
+addEventListener('keydown',e=>{if(e.key==='Escape'&&gpOpen&&!ebSel&&!rcCur&&!$('ask').classList.contains('on'))closeGame()});
+addEventListener('popstate',()=>{if(gpOpen&&!sheetMode&&!slotOn)closeGame(true)});
+setInterval(()=>{if(gpOpen&&gpSel&&document.visibilityState==='visible'){const g=findGame(gpSel.kind,gpSel.id);if(g){loadFeed(g.kind,g.mdate);loadSum(g)}rGame()}},2000);
+document.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-eb],[data-es]'))return;const gm=t.closest('[data-game]');if(gm){const [k,id]=gm.dataset.game.split('|');openGame(k,id)}});
 
 function start(d){load(d&&d.st);setMode('wait');tab(st.tab);connect();startStocks();initAcct()}
 window.claude?.hot?.snapshot?.(()=>({st}));

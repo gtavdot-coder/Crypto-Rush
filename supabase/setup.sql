@@ -93,6 +93,7 @@ create table if not exists public.ebets (
   placed_at  timestamptz not null default now(),
   closed_at  timestamptz
 );
+alter table public.ebets add column if not exists line numeric;
 create index if not exists ebets_user on public.ebets(user_id, status);
 alter table public.ebets enable row level security;
 drop policy if exists "read own ebets" on public.ebets;
@@ -754,7 +755,7 @@ end $$;
 -- One game, simplified: state pre/in/post, period, clock seconds, home/away abbr, score, record
 create or replace function public._game(kind text, mdate text, gid text) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare d jsonb; e jsonb; c jsonb; h jsonb; a jsonb;
+declare d jsonb; e jsonb; c jsonb; h jsonb; a jsonb; o jsonb;
 begin
   if kind not in ('nfl','nba') or mdate !~ '^[0-9]{8}$' then return null; end if;
   d := public._cached(kind || ':' || mdate, 'https://site.api.espn.com/apis/site/v2/sports/' ||
@@ -762,12 +763,31 @@ begin
   select x into e from jsonb_array_elements(d->'events') x where x->>'id' = gid;
   if e is null then return null; end if;
   c := e->'competitions'->0;
+  o := c->'odds'->0;
   select x into h from jsonb_array_elements(c->'competitors') x where x->>'homeAway' = 'home';
   select x into a from jsonb_array_elements(c->'competitors') x where x->>'homeAway' = 'away';
   return jsonb_build_object('state', e->'status'->'type'->>'state', 'name', e->'status'->'type'->>'name',
     'period', coalesce((e->'status'->>'period')::int, 0), 'clock', coalesce((e->'status'->>'clock')::numeric, 0),
+    'wp', c->'situation'->'lastPlay'->'probability'->'homeWinPercentage',
+    'mlh', nullif(replace(o->'moneyline'->'home'->'close'->>'odds', '+', ''), ''), 'mla', nullif(replace(o->'moneyline'->'away'->'close'->>'odds', '+', ''), ''),
+    'spread', o->'spread', 'ou', o->'overUnder',
     'home', jsonb_build_object('abbr', h->'team'->>'abbreviation', 'score', coalesce((h->>'score')::numeric, 0), 'rec', h->'records'->0->>'summary', 'win', (h->>'winner')::boolean),
     'away', jsonb_build_object('abbr', a->'team'->>'abbreviation', 'score', coalesce((a->>'score')::numeric, 0), 'rec', a->'records'->0->>'summary', 'win', (a->>'winner')::boolean));
+end $$;
+
+-- Pre-game spread and total lines. From the scoreboard before kickoff, from the game summary after.
+create or replace function public._lines(kind text, gid text, g jsonb) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare d jsonb; pc jsonb;
+begin
+  if g->'spread' is not null and jsonb_typeof(g->'spread') = 'number' and g->'ou' is not null then
+    return jsonb_build_object('spread', g->'spread', 'ou', g->'ou');
+  end if;
+  d := public._cached('sum:' || gid, 'https://site.api.espn.com/apis/site/v2/sports/' ||
+        case kind when 'nfl' then 'football/nfl' else 'basketball/nba' end || '/summary?event=' || gid, 300);
+  pc := d->'pickcenter'->0;
+  if pc is null or pc->'spread' is null then return null; end if;
+  return jsonb_build_object('spread', pc->'spread', 'ou', pc->'overUnder');
 end $$;
 
 create or replace function public._recp(rec text) returns float8
@@ -779,23 +799,82 @@ exception when others then return 0.5;
 end $$;
 
 -- Chance the home team wins: records + home edge before the game, then score and clock during it
+-- Implied chance from American odds
+create or replace function public._ml(o text) returns float8
+language plpgsql immutable as $$
+declare v float8;
+begin
+  v := o::float8;
+  return case when v < 0 then -v / (-v + 100) else 100 / (v + 100) end;
+exception when others then return null;
+end $$;
+
+-- Share of the game still to play (1 before it starts)
+create or replace function public._rem(kind text, g jsonb) returns float8
+language plpgsql immutable as $$
+declare q float8 := case kind when 'nfl' then 900 else 720 end; per int := (g->>'period')::int; clk float8 := (g->>'clock')::float8; r float8;
+begin
+  if g->>'state' <> 'in' then return 1; end if;
+  r := case when per <= 4 then ((4 - per) * q + clk) / (4 * q) else clk / (4 * q) end;
+  return greatest(0.008, least(1, r));
+end $$;
+
+-- Chance the home team wins: ESPN's live win probability during the game,
+-- the sportsbook moneyline (with the house edge taken out) before it, team records if neither is there
 create or replace function public._home_p(kind text, g jsonb) returns float8
 language plpgsql immutable as $$
 declare a float8 := public._recp(g->'home'->>'rec'); b float8 := public._recp(g->'away'->>'rec');
-        sig float8 := case kind when 'nfl' then 13.5 else 12 end; q float8 := case kind when 'nfl' then 900 else 720 end;
-        p0 float8; m0 float8; r float8; per int := (g->>'period')::int; clk float8 := (g->>'clock')::float8;
+        sig float8 := case kind when 'nfl' then 13.5 else 12 end; qh float8 := public._ml(g->>'mlh'); qa float8 := public._ml(g->>'mla');
+        p0 float8; m0 float8; r float8 := public._rem(kind, g);
         mar float8 := (g->'home'->>'score')::float8 - (g->'away'->>'score')::float8;
 begin
   if g->>'state' = 'post' then
     return case when (g->'home'->>'win')::boolean then 1 when (g->'away'->>'win')::boolean then 0 else 0.5 end;
   end if;
-  p0 := (a - a * b) / nullif(a + b - 2 * a * b, 0);
-  p0 := least(0.95, greatest(0.05, coalesce(p0, 0.5) + 0.03));
+  if g->>'state' = 'in' and jsonb_typeof(g->'wp') = 'number' then return least(0.999, greatest(0.001, (g->>'wp')::float8)); end if;
+  if qh is not null and qa is not null then p0 := qh / (qh + qa);
+  else p0 := (a - a * b) / nullif(a + b - 2 * a * b, 0); p0 := coalesce(p0, 0.5) + 0.03; end if;
+  p0 := least(0.97, greatest(0.03, p0));
   if g->>'state' <> 'in' then return p0; end if;
   m0 := sig * ln(p0 / (1 - p0)) / 1.702;
-  r := case when per <= 4 then ((4 - per) * q + clk) / (4 * q) else clk / (4 * q) end;
-  r := greatest(0.008, least(1, r));
   return public._ncdf((mar + m0 * r) / (sig * sqrt(r)));
+end $$;
+
+-- Inverse of the normal curve (Acklam's method)
+create or replace function public._probit(p float8) returns float8
+language plpgsql immutable as $$
+declare q float8; r float8;
+begin
+  p := least(0.9999, greatest(0.0001, p));
+  if p < 0.02425 then q := sqrt(-2 * ln(p));
+    return (((((-7.784894002430293e-03*q-3.223964580411365e-01)*q-2.400758277161838)*q-2.549732539343734)*q+4.374664141464968)*q+2.938163982698783)/((((7.784695709041462e-03*q+3.224671290700398e-01)*q+2.445134137142996)*q+3.754408661907416)*q+1);
+  elsif p > 1 - 0.02425 then q := sqrt(-2 * ln(1 - p));
+    return -(((((-7.784894002430293e-03*q-3.223964580411365e-01)*q-2.400758277161838)*q-2.549732539343734)*q+4.374664141464968)*q+2.938163982698783)/((((7.784695709041462e-03*q+3.224671290700398e-01)*q+2.445134137142996)*q+3.754408661907416)*q+1);
+  end if;
+  q := p - 0.5; r := q * q;
+  return (((((-3.969683028665376e+01*r+2.209460984245205e+02)*r-2.759285104469687e+02)*r+1.383577518672690e+02)*r-3.066479806614716e+01)*r+2.506628277459239)*q/(((((-5.447609879822406e+01*r+1.615858368580409e+02)*r-1.556989798598866e+02)*r+6.680131188771972e+01)*r-1.328068155288572e+01)*r+1);
+end $$;
+
+-- Spread: chance the favorite wins by more than the line. Total: chance the points go over the line.
+create or replace function public._line_p(kind text, g jsonb, typ text, fav_home boolean, line float8) returns float8
+language plpgsql immutable as $$
+declare r float8 := public._rem(kind, g); hs float8 := (g->'home'->>'score')::float8; aw float8 := (g->'away'->>'score')::float8; mu float8; sd float8;
+begin
+  if typ = 'SP' then
+    mu := case when fav_home then hs - aw else aw - hs end;
+    if g->>'state' = 'post' then return case when mu > line then 1 when mu < line then 0 else 0.5 end; end if;
+    sd := case kind when 'nfl' then 13.5 else 12 end * sqrt(r);
+    -- during the game, the final margin the win chance points to (so spreads agree with the win price)
+    if g->>'state' = 'in' and jsonb_typeof(g->'wp') = 'number' then
+      mu := mu + case when fav_home then 1 else -1 end * (public._probit((g->>'wp')::float8) * sd - (hs - aw));
+      return public._ncdf((mu - line) / sd);
+    end if;
+    return public._ncdf((mu + line * r - line) / sd);
+  end if;
+  mu := hs + aw;
+  if g->>'state' = 'post' then return case when mu > line then 1 when mu < line then 0 else 0.5 end; end if;
+  sd := case kind when 'nfl' then 13 else 18 end * sqrt(r);
+  return public._ncdf((mu + line * r - line) / sd);
 end $$;
 
 -- Weather for one city on one local day: high so far, forecast high for the rest of it, hours left in it
@@ -860,31 +939,60 @@ begin
 end $$;
 
 -- Price of one side right now: chance (0..1) that the side wins, plus a label
-create or replace function public._eprice(kind text, mkt text, mdate text, side text, out p float8, out label text, out live boolean)
+drop function if exists public._eprice(text, text, text, text);
+create or replace function public._eprice(kind text, mkt text, mdate text, side text, inout line numeric, out p float8, out label text, out live boolean)
 language plpgsql security definer set search_path = public, extensions as $$
-declare g jsonb; w jsonb; ln int; hp float8; other text; wd date;
+declare g jsonb; w jsonb; ln int; hp float8; other text; wd date; parts text[] := string_to_array(side, ':'); ls jsonb; fh boolean; v float8;
 begin
   if kind = 'wx' then
     begin wd := split_part(mkt, ':', 2)::date; exception when others then raise exception 'Market not found'; end;
     w := public._wx(split_part(mkt, ':', 1), wd);
     if w is null then raise exception 'Market not found'; end if;
-    select line into ln from public.wx_lines where city = split_part(mkt, ':', 1) and day = wd;
+    select wl.line into ln from public.wx_lines wl where wl.city = split_part(mkt, ':', 1) and wl.day = wd;
     if ln is null then raise exception 'Market not found'; end if;
     hp := public._wx_p(w, ln);
     if side not in ('yes','no') then raise exception 'Pick Yes or No'; end if;
     p := case when side = 'yes' then hp else 1 - hp end;
     label := (w->>'name') || ' ' || to_char(wd, 'Mon FMDD') || ' high ' || case when side = 'yes' then 'above ' else 'not above ' end || ln || '°F';
     live := public._wx_open(w) and (w->>'hours_left')::float8 > 0 and hp > 0 and hp < 1;
-  else
-    g := public._game(kind, mdate, mkt);
-    if g is null then raise exception 'Game not found'; end if;
+    line := ln;
+    return;
+  end if;
+  g := public._game(kind, mdate, mkt);
+  if g is null then raise exception 'Game not found'; end if;
+  live := g->>'state' in ('pre','in') and coalesce(g->>'name','') not in ('STATUS_POSTPONED','STATUS_CANCELED');
+  if array_length(parts, 1) = 1 then
     hp := public._home_p(kind, g);
     if side = g->'home'->>'abbr' then p := hp; other := g->'away'->>'abbr';
     elsif side = g->'away'->>'abbr' then p := 1 - hp; other := g->'home'->>'abbr';
     else raise exception 'Pick a team'; end if;
     label := side || ' beats ' || other;
-    live := g->>'state' in ('pre','in') and coalesce(g->>'name','') not in ('STATUS_POSTPONED','STATUS_CANCELED');
+    line := null;
+    return;
   end if;
+  if parts[1] not in ('SP','TO') or parts[array_length(parts, 1)] not in ('Y','N') then raise exception 'Market not found'; end if;
+  if line is null then
+    ls := public._lines(kind, mkt, g);
+    if ls is null then raise exception 'No line for this game yet'; end if;
+    if parts[1] = 'SP' then
+      line := abs((ls->>'spread')::numeric);
+      if line = 0 then raise exception 'No spread for this game'; end if;
+      -- home spread below zero means home is the favorite
+      other := g->'away'->>'abbr';
+      if (ls->>'spread')::numeric < 0 then other := g->'home'->>'abbr'; end if;
+      if parts[2] <> other then raise exception 'The line changed. Refresh and try again.'; end if;
+    else line := (ls->>'ou')::numeric; end if;
+  end if;
+  if parts[1] = 'SP' then
+    if parts[2] not in (g->'home'->>'abbr', g->'away'->>'abbr') then raise exception 'Pick a team'; end if;
+    fh := parts[2] = g->'home'->>'abbr';
+    v := public._line_p(kind, g, 'SP', fh, line);
+    label := parts[2] || case when parts[3] = 'Y' then ' wins by over ' else ' doesn''t win by over ' end || line;
+  else
+    v := public._line_p(kind, g, 'TO', null, line);
+    label := case when parts[2] = 'Y' then 'Over ' else 'Under ' end || line || ' total points (' || (g->'away'->>'abbr') || '–' || (g->'home'->>'abbr') || ')';
+  end if;
+  p := case when parts[array_length(parts, 1)] = 'Y' then v else 1 - v end;
 end $$;
 
 create or replace function public.place_ebet(kind text, mkt text, mdate text, side text, stake numeric) returns jsonb
@@ -895,14 +1003,15 @@ begin
   if stake > 100000 then raise exception 'Max $100,000 per bet'; end if;
   perform 1 from public.profiles where id = u and cash >= stake - 0.000001 for update;
   if not found then raise exception 'Not enough cash'; end if;
-  select * into pr from public._eprice(kind, mkt, mdate, side);
+  select * into pr from public._eprice(kind, mkt, mdate, side, null);
   if not pr.live then raise exception 'This market is closed'; end if;
+  if pr.p < 0.01 or pr.p > 0.985 then raise exception 'This one is basically decided. Pick another market.'; end if;
   cc := greatest(1, least(99, round(pr.p * 100)::int + 1));
   n := stake / (cc / 100.0);
   update public.profiles set cash = greatest(cash - stake, 0) where id = u;
-  insert into public.ebets(user_id, kind, mkt, mdate, side, label, stake, cents, shares)
-    values (u, kind, mkt, mdate, side, pr.label, stake, cc, n) returning ebets.id into new_id;
-  return jsonb_build_object('id', new_id, 'cents', cc, 'shares', n, 'label', pr.label);
+  insert into public.ebets(user_id, kind, mkt, mdate, side, label, stake, cents, shares, line)
+    values (u, kind, mkt, mdate, side, pr.label, stake, cc, n, case when kind = 'wx' then null else pr.line end) returning ebets.id into new_id;
+  return jsonb_build_object('id', new_id, 'cents', cc, 'shares', n, 'label', pr.label, 'line', pr.line);
 end $$;
 
 create or replace function public.cash_ebet(bet_id bigint) returns jsonb
@@ -911,7 +1020,7 @@ declare u uuid := public._me(); b record; pr record; bid int; v numeric;
 begin
   select * into b from public.ebets where id = bet_id and user_id = u and status = 'open' for update;
   if not found then raise exception 'That position is already closed'; end if;
-  select * into pr from public._eprice(b.kind, b.mkt, b.mdate, b.side);
+  select * into pr from public._eprice(b.kind, b.mkt, b.mdate, b.side, b.line);
   if not pr.live then raise exception 'This market is closed. It pays out soon.'; end if;
   bid := greatest(0, least(99, round(pr.p * 100)::int - 1));
   v := floor(b.shares * bid) / 100;
@@ -922,7 +1031,7 @@ end $$;
 
 create or replace function public.settle_my_ebets() returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me(); b record; g jsonb; res text; amt numeric; acc jsonb := '[]'; d jsonb; c record; mx numeric; ln int; wday date;
+declare u uuid := public._me(); b record; g jsonb; res text; amt numeric; acc jsonb := '[]'; d jsonb; c record; mx numeric; ln int; wday date; pv float8;
 begin
   for b in select * from public.ebets where user_id = u and status = 'open' order by placed_at for update loop
     begin
@@ -945,7 +1054,11 @@ begin
         g := public._game(b.kind, b.mdate, b.mkt);
         if g is not null and g->>'name' in ('STATUS_POSTPONED','STATUS_CANCELED') then res := 'push';
         elsif g is not null and g->>'state' = 'post' then
-          if coalesce((g->'home'->>'win')::boolean, false) or coalesce((g->'away'->>'win')::boolean, false) then
+          if b.side like '%:%' then
+            pv := public._line_p(b.kind, g, split_part(b.side, ':', 1), split_part(b.side, ':', 2) = g->'home'->>'abbr', b.line);
+            if right(b.side, 1) = 'N' then pv := 1 - pv; end if;
+            res := case when pv = 1 then 'win' when pv = 0 then 'lose' else 'push' end;
+          elsif coalesce((g->'home'->>'win')::boolean, false) or coalesce((g->'away'->>'win')::boolean, false) then
             res := case when (b.side = g->'home'->>'abbr') = coalesce((g->'home'->>'win')::boolean, false) then 'win' else 'lose' end;
           else res := 'push'; end if;
         end if;
@@ -968,7 +1081,7 @@ language sql stable security definer set search_path = public, extensions as $$
     'log',  coalesce((select jsonb_agg(x order by x->>'closed_at' desc) from (select to_jsonb(b) x from public.ebets b where b.user_id = auth.uid() and b.status <> 'open' order by b.closed_at desc limit 50) t), '[]')) $$;
 
 revoke all on function public._cities(), public._cached(text, text, int), public._game(text, text, text), public._wx(text, date),
-  public._eprice(text, text, text, text) from public, anon, authenticated;
+  public._eprice(text, text, text, text, numeric), public._lines(text, text, jsonb) from public, anon, authenticated;
 grant execute on function public.weather_markets() to anon, authenticated;
 grant execute on function public.place_ebet(text, text, text, text, numeric), public.cash_ebet(bigint), public.settle_my_ebets(), public.my_ebets() to authenticated;
 revoke execute on function public.place_ebet(text, text, text, text, numeric), public.cash_ebet(bigint), public.settle_my_ebets(), public.my_ebets() from anon, public;
