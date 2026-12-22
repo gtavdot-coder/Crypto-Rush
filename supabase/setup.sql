@@ -110,6 +110,12 @@ create table if not exists public.bars15 (
   sym text not null, t timestamptz not null, o numeric not null, c numeric not null, final boolean not null,
   primary key (sym, t)
 );
+-- Opening and closing prices for 1 hour and daily rounds
+create table if not exists public.barsn (
+  sym text not null, t timestamptz not null, secs int not null, o numeric not null, c numeric not null, final boolean not null,
+  primary key (sym, t, secs)
+);
+alter table public.bets add column if not exists secs int not null default 900;
 
 -- Row level security: players can read their own rows. All writes go through the functions below.
 alter table public.markets     enable row level security;
@@ -120,6 +126,7 @@ alter table public.bets        enable row level security;
 alter table public.price_cache enable row level security;
 alter table public.bars_cache  enable row level security;
 alter table public.bars15      enable row level security;
+alter table public.barsn       enable row level security;
 
 drop policy if exists "read markets" on public.markets;
 create policy "read markets" on public.markets for select using (true);
@@ -219,6 +226,43 @@ begin
   fin := now() >= t + interval '16 minutes';
   insert into public.bars15 values (s, t, o, c, fin)
     on conflict on constraint bars15_pkey do update set o = excluded.o, c = excluded.c, final = excluded.final;
+end $$;
+
+-- Any round length: 900 = 15 min, 3600 = 1 hour, 86400 = 1 day (days start at midnight UTC)
+create or replace function public._barn(s text, t timestamptz, secs int, out o numeric, out c numeric, out fin boolean)
+language plpgsql security definer set search_path = public, extensions as $$
+declare j jsonb; e jsonb; k text := public._kind(s); ep bigint := extract(epoch from t)::bigint;
+begin
+  if secs = 900 then select * into o, c, fin from public._bar15(s, t); return; end if;
+  if secs not in (3600, 86400) then raise exception 'Unknown round length'; end if;
+  select b.o, b.c, b.final into o, c, fin from public.barsn b where b.sym = s and b.t = _barn.t and b.secs = _barn.secs;
+  if fin then return; end if;
+  if k = 'crypto' then
+    j := public._get('https://api.exchange.coinbase.com/products/' || s || '-USD/candles?granularity=' || secs || '&start='
+         || to_char(t at time zone 'utc','YYYY-MM-DD"T"HH24:MI:SS"Z"') || '&end='
+         || to_char((t + make_interval(secs => secs)) at time zone 'utc','YYYY-MM-DD"T"HH24:MI:SS"Z"'));
+    select x into e from jsonb_array_elements(j) x where (x->>0)::bigint = ep;
+    if e is not null then o := (e->>3)::numeric; c := (e->>4)::numeric; end if;
+  else
+    j := public._get('https://api.kraken.com/0/public/OHLC?asset_class=tokenized_asset&interval=' || (secs / 60) || '&pair=' || s || 'xUSD&since=' || (ep - 1));
+    select x into e from jsonb_array_elements(public._kraken_rows(j)) x where (x->>0)::bigint = ep;
+    if e is not null then o := (e->>1)::numeric; c := (e->>4)::numeric; end if;
+  end if;
+  if o is null then fin := false; return; end if;
+  fin := now() >= t + make_interval(secs => secs + 60);
+  insert into public.barsn values (s, t, secs, o, c, fin)
+    on conflict on constraint barsn_pkey do update set o = excluded.o, c = excluded.c, final = excluded.final;
+end $$;
+create or replace function public._rstart(ts timestamptz, secs int) returns timestamptz
+language sql immutable as $$ select to_timestamp(floor(extract(epoch from ts) / secs) * secs) $$;
+create or replace function public._targetn(s text, rs timestamptz, secs int) returns numeric
+language plpgsql security definer set search_path = public, extensions as $$
+declare b record;
+begin
+  select * into b from public._barn(s, rs, secs);
+  if b.o is not null then return b.o; end if;
+  if now() - rs < interval '3 minutes' then return public._price(s); end if;
+  raise exception 'No opening price for this % round yet', s;
 end $$;
 
 create or replace function public._round_start(ts timestamptz) returns timestamptz
@@ -365,25 +409,28 @@ begin
   return jsonb_build_object('q', q, 'price', p, 'usd', got);
 end $$;
 
-create or replace function public.place_bet(s text, dir text, stake numeric) returns jsonb
+drop function if exists public.place_bet(text, text, numeric);
+create or replace function public.place_bet(s text, dir text, stake numeric, secs int default 900) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me(); rs timestamptz := public._round_start(now()); re timestamptz;
+declare u uuid := public._me(); rs timestamptz; re timestamptz;
         tgt numeric; cur numeric; p float8; up int; cc int; n numeric; new_id bigint;
 begin
-  re := rs + interval '15 minutes';
+  if secs not in (900, 3600, 86400) then raise exception 'Pick 15 min, 1 hour or daily'; end if;
+  rs := public._rstart(now(), secs);
+  re := rs + make_interval(secs => secs);
   if dir not in ('hi','lo') then raise exception 'Pick Up or Down'; end if;
   if stake is null or stake <= 0 then raise exception 'Enter an amount'; end if;
   if re - now() < interval '10 seconds' then raise exception 'This round is closing. Try again in a few seconds.'; end if;
   perform 1 from public.profiles where id = u and cash >= stake - 0.000001 for update;
   if not found then raise exception 'Not enough cash'; end if;
-  tgt := public._target(s, rs); cur := public._price(s);
+  tgt := public._targetn(s, rs, secs); cur := public._price(s);
   p := public._chance_up(s, tgt, re, cur);
   up := greatest(1, least(99, round(p * 100)::int));
   cc := case when dir = 'hi' then up else greatest(1, least(99, 100 - up + 1)) end;
   n := stake / (cc / 100.0);
   update public.profiles set cash = greatest(cash - stake, 0) where id = u;
-  insert into public.bets(user_id, sym, dir, stake, cents, shares, target, entry, round_end)
-    values (u, s, dir, stake, cc, n, tgt, cur, re) returning bets.id into new_id;
+  insert into public.bets(user_id, sym, dir, stake, cents, shares, target, entry, round_end, secs)
+    values (u, s, dir, stake, cc, n, tgt, cur, re, secs) returning bets.id into new_id;
   return jsonb_build_object('id', new_id, 'cents', cc, 'shares', n, 'target', tgt);
 end $$;
 
@@ -413,7 +460,7 @@ begin
   for b in select * from public.bets where user_id = u and status = 'open'
            and round_end <= now() - interval '20 seconds' order by round_end for update loop
     begin
-      select * into bar from public._bar15(b.sym, b.round_end - interval '15 minutes');
+      select * into bar from public._barn(b.sym, b.round_end - make_interval(secs => b.secs), b.secs);
       if bar.c is null then continue; end if;
       if not bar.fin and now() < b.round_end + interval '2 minutes' then continue; end if;
       res := case when bar.c = b.target then 'push'
@@ -547,14 +594,15 @@ end $$;
 -- Who may call what
 revoke all on function public._get(text), public._kind(text), public._price(text), public._bars(text),
   public._bar15(text, timestamptz), public._target(text, timestamptz), public._vol(text),
-  public._chance_up(text, numeric, timestamptz, numeric), public._me(), public._refresh_held_prices(), public._values()
+  public._chance_up(text, numeric, timestamptz, numeric), public._me(), public._refresh_held_prices(), public._values(),
+  public._barn(text, timestamptz, int), public._targetn(text, timestamptz, int)
   from public, anon, authenticated;
 grant execute on function public.nickname_free(text), public.leaderboard(text, int), public.profile(text) to anon, authenticated;
 grant execute on function public.claim_nickname(text), public.import_wallet(numeric, jsonb), public.buy(text, numeric),
-  public.sell(text, numeric), public.place_bet(text, text, numeric), public.cash_out(bigint), public.settle_my_bets(),
+  public.sell(text, numeric), public.place_bet(text, text, numeric, int), public.cash_out(bigint), public.settle_my_bets(),
   public.claim_bonus(), public.start_over(), public.my_state() to authenticated;
 revoke execute on function public.claim_nickname(text), public.import_wallet(numeric, jsonb), public.buy(text, numeric),
-  public.sell(text, numeric), public.place_bet(text, text, numeric), public.cash_out(bigint), public.settle_my_bets(),
+  public.sell(text, numeric), public.place_bet(text, text, numeric, int), public.cash_out(bigint), public.settle_my_bets(),
   public.claim_bonus(), public.start_over(), public.my_state() from anon, public;
 
 ------------------------------------------------------------------

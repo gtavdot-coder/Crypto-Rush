@@ -174,6 +174,10 @@ body[data-tab=home] #v-home,body[data-tab=markets] #v-markets,body[data-tab=pred
 .gm .cb{display:flex;gap:2px;height:4px;border-radius:4px;overflow:hidden;margin:6px 0 2px;background:#ffffff14}.gm .cb i:last-child{flex:1}
 .gm .wq b{display:block;font-size:17px;margin:4px 0 2px}.gm .wq span{font-size:13px}.gm .ud{margin-top:10px}.gm .pos{margin-top:10px}
 .you{color:var(--acc);font-weight:700}
+.cats.rl{margin:0 0 6px}.cats.rl button{min-height:34px;font-size:13px;padding:0 14px}#bQ .cats.rl{margin:0 0 10px}
+.pa{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.pa:first-child{border-top:0}
+.pa .pn{display:flex;align-items:center;gap:10px;background:none;padding:0;min-height:44px;text-align:start;font-weight:400;min-width:0}.pa .pn b{display:block;font-size:15px}.pa .pn small{font-size:12px}
+.pa .u,.pa .d{min-height:42px;padding:0;border-radius:999px;font-size:14px;font-weight:800;background:transparent;border:1.5px solid #21d07a88;color:var(--up)}.pa .d{border-color:#ff547088;color:var(--down)}
 .gm.tapc{cursor:pointer}
 #gp .wrap{max-width:720px}@media(min-width:1000px){#gp .wrap{padding-right:16px}}
 .gsc{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:18px 0 6px;text-align:center}
@@ -347,9 +351,12 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="cats" id="pF" role="group" aria-label="Market type" style="margin-bottom:6px"></div>
     <div id="pEv" hidden></div>
     <div id="pPrice">
-    <div class="head"><h2>15 minute markets</h2><span class="dim num" style="font-size:13px" id="pWin"></span></div>
-    <p class="dim" style="margin:0 0 12px;font-size:14px">Will the price finish this 15-minute round above or below the price to beat? Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p>
+    <div id="pRL"></div>
+    <div class="head"><h2 id="pH">15 minute markets</h2><span class="dim num" style="font-size:13px" id="pWin"></span></div>
+    <p class="dim" style="margin:0 0 12px;font-size:14px">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p>
     <div class="prow" id="pHot"></div>
+    <div class="head"><h2>Every coin and stock</h2><span class="dim" style="font-size:13px">Same round, Up or Down</span></div>
+    <div class="card" style="padding:4px 12px" id="pAll"></div>
     <div class="head"><h2>Your open positions</h2></div>
     <div id="pBets"></div>
     <div class="head"><h2>Recent results</h2><button class="link" data-go="mine">All activity</button></div>
@@ -372,7 +379,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset">Start over</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
-    <footer>Crypto Rush v4.2 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v4.3 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -413,7 +420,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
   <div class="pan" role="dialog" aria-modal="true" aria-labelledby="sTitle"><div class="wrap">
     <div class="grab"></div>
     <div style="display:flex;align-items:center;gap:10px"><span class="ic" id="sIc" style="width:36px;height:36px;font-size:11px"></span><div><h3 id="sTitle"></h3><div class="dim num" style="font-size:14px" id="sPrice"></div></div></div>
-    <div class="mtabs" id="mtabs"><button data-mode="bet">15 min market</button><button data-mode="trade">Buy / Sell</button></div>
+    <div class="mtabs" id="mtabs"><button data-mode="bet">Up / Down</button><button data-mode="trade">Buy / Sell</button></div>
     <div id="fTrade">
       <div class="seg"><button class="b" id="bBuy" aria-pressed="true">Buy</button><button class="s" id="bSell" aria-pressed="false">Sell</button></div>
       <label class="amt"><span>$</span><input id="amt" type="text" inputmode="decimal" value="500" aria-label="Amount in dollars"></label>
@@ -438,7 +445,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
       <details class="auto" data-kind="bet"><summary><b>Auto sell</b><span class="ast" id="bASt">Off</span></summary>
         <div class="arow"><span>Sell early at gain of</span><input id="bATp" inputmode="decimal" placeholder="Off" aria-label="Sell early at gain of"><div class="useg"><button data-au="tp" data-uv="%">%</button><button data-au="tp" data-uv="$">$</button></div></div>
         <div class="arow"><span>Sell early at loss of</span><input id="bASl" inputmode="decimal" placeholder="Off" aria-label="Sell early at loss of"><div class="useg"><button data-au="sl" data-uv="%">%</button><button data-au="sl" data-uv="$">$</button></div></div>
-        <p class="dim" style="font-size:12px;margin:6px 0 0">Sells your open <span class="aSym"></span> 15 min positions early when a target is hit. Stays on for new bets until you clear it. Works while the game is open.</p>
+        <p class="dim" style="font-size:12px;margin:6px 0 0">Sells your open <span class="aSym"></span> Up / Down positions early when a target is hit. Stays on for new bets until you clear it. Works while the game is open.</p>
       </details>
       <button class="cta gold" id="bGo">Buy Up</button>
     </div>
@@ -522,7 +529,7 @@ const chg=c=>c.open&&c.price?(c.price/c.open-1)*100:null;
 const ic=(c,sz)=>`<span class="ic" style="background:${c.c}${sz?';width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz/3.3)+'px':''}">${c.s.slice(0,4)}</span>`;
 
 function load(o){try{const s=o||JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.cash==='number')st=Object.assign(st,s)}catch(e){}
-  st.bets=st.bets||[];st.betLog=st.betLog||[];st.eb=st.eb||[];st.ebLog=st.ebLog||[];if(!['price','nfl','nba','wx'].includes(st.pf))st.pf='price';st.hist=st.hist||[];st.hold=st.hold||{};
+  st.bets=st.bets||[];st.betLog=st.betLog||[];st.eb=st.eb||[];st.ebLog=st.ebLog||[];if(!['price','nfl','nba','wx'].includes(st.pf))st.pf='price';if(![900000,3600000,86400000].includes(st.rl))st.rl=900000;st.hist=st.hist||[];st.hold=st.hold||{};
   for(const k in st.hold)if(!M[k]){st.cash+=st.hold[k].cost||0;delete st.hold[k]}
   if(!M[st.sel])st.sel='BTC';if(!CATS.some(c=>c[0]===st.cat))st.cat='all';if(!TF.some(t=>t[0]===st.tf))st.tf=0;
   if(st.tab==='live')st.tab='predict';if(!['home','markets','predict','mine','ranks'].includes(st.tab))st.tab='home'}
@@ -555,15 +562,18 @@ function rMarkets(){const q=$('q').value.trim().toLowerCase();
   const list=ALL.filter(a=>(st.cat==='all'||(st.cat==='held'?st.hold[a[0]]:a[4]===st.cat))&&(!q||a[0].toLowerCase().includes(q)||a[1].toLowerCase().includes(q))).map(a=>M[a[0]]);
   $('mCount').textContent=list.length+(list.length===1?' market':' markets');
   $('list').innerHTML=list.length?list.map(c=>row(c,c.s+(c.stock?' · stock':'')+(st.hold[c.s]?' · owned':'')+(simSet.has(c.s)?' · practice':''))).join(''):`<p class="empty">${st.cat==='held'?'You don’t own anything yet.':'No markets match.'}</p>`}
-function betCard(b,link){const c=M[b.s],l=Math.max(0,b.end-Date.now()),cur=c?.price||b.p0,w=cur===b.p0?null:(b.dir==='hi')===(cur>b.p0);
-  const mm=Math.floor(l/60000),ss=String(Math.floor(l%60000/1000)).padStart(2,'0'),n=bShares(b);
-  return `<div class="bet${link?' tapc':''}"${link?` data-s="${b.s}" data-tf0="1" role="button" tabindex="0" aria-label="Open ${b.s} 15 min market"`:''}><b>${b.s} 15 min · <span class="${b.dir==='hi'?'up':'down'}">${b.dir==='hi'?'Up':'Down'}</span> · ${money(b.stake,2)}</b><span class="tm num">${mm}:${ss}</span><span class="num dim">${n.toFixed(1)} shares${b.cents?' at '+b.cents+'¢':''} · pays ${money(n,2)} if right</span><span class="${w===null?'dim':w?'up':'down'}" style="text-align:end;font-weight:700">${w===null?'Even':w?'Winning':'Losing'}</span><span class="num dim">To beat ${money(b.p0)} · now ${money(cur)}</span><span></span><span class="bar2"><i style="width:${(1-l/BET_MS)*100}%"></i></span><button class="co num" data-co="${b.id}">Sell now for ${money(cashValue(b),2)}</button></div>`}
-function rPredict(){rPF();if(st.pf!=='price'){rEv();return}$('pWin').textContent='Round '+win(Date.now());
+function betCard(b,link){const c=M[b.s],l=Math.max(0,b.end-Date.now()),BL=b.len||BET_MS,cur=c?.price||b.p0,w=cur===b.p0?null:(b.dir==='hi')===(cur>b.p0);
+  const n=bShares(b);
+  return `<div class="bet${link?' tapc':''}"${link?` data-s="${b.s}" data-tf0="1" role="button" tabindex="0" aria-label="Open ${b.s} ${rlName(BL)} market"`:''}${link?` data-rl="${BL}"`:''}><b>${b.s} ${rlName(BL)} · <span class="${b.dir==='hi'?'up':'down'}">${b.dir==='hi'?'Up':'Down'}</span> · ${money(b.stake,2)}</b><span class="tm num">${dur(l)}</span><span class="num dim">${n.toFixed(1)} shares${b.cents?' at '+b.cents+'¢':''} · pays ${money(n,2)} if right</span><span class="${w===null?'dim':w?'up':'down'}" style="text-align:end;font-weight:700">${w===null?'Even':w?'Winning':'Losing'}</span><span class="num dim">To beat ${money(b.p0)} · now ${money(cur)}</span><span></span><span class="bar2"><i style="width:${(1-l/BL)*100}%"></i></span><button class="co num" data-co="${b.id}">Sell now for ${money(cashValue(b),2)}</button></div>`}
+function rlChips(id){return `<div class="cats rl" id="${id}" role="group" aria-label="Round length">${RLS.map(([ms,l])=>`<button data-rlset="${ms}" aria-pressed="${RL()===ms}">${l}</button>`).join('')}</div>`}
+function rPredict(){rPF();if(st.pf!=='price'){rEv();return}setHTML($('pRL'),rlChips('pRLc'));$('pH').textContent=RL()===BET_MS?'15 minute markets':RL()===3600000?'1 hour markets':'Daily markets';$('pWin').textContent=(RL()>=86400000?'':'Round ')+win(Date.now());
   $('pHot').innerHTML=HOT.map(s=>`<div class="mk" style="margin:0">${mkCard(M[s],1)}</div>`).join('');
+  setHTML($('pAll'),ALL.filter(a=>!HOT.includes(a[0])).map(a=>{const c=M[a[0]];if(!c.price)return `<div class="pa"><button class="pn" data-s="${c.s}" data-tf0="1">${ic(c,30)}<b>${c.s}</b></button><span class="dim" style="grid-column:2/4;text-align:end;font-size:13px">Waiting for price…</span></div>`;const k=cents(c);
+    return `<div class="pa"><button class="pn" data-s="${c.s}" data-tf0="1">${ic(c,30)}<span><b>${c.s}</b><small class="dim num">${Math.round(k.p*100)}% up</small></span></button><button class="u" data-bet="${c.s}" data-d="hi">Up ${k.up}¢</button><button class="d" data-bet="${c.s}" data-d="lo">Down ${k.dn}¢</button></div>`}).join(''));
   $('pBets').innerHTML=st.bets.length?st.bets.map(b=>betCard(b,1)).join(''):'<div class="card"><p class="empty" style="margin:0">No open positions right now.</p></div>';
   $('pRes').innerHTML=st.betLog.length?st.betLog.slice(0,5).map(actBet).join(''):'<p class="empty">Results show up here when a round ends.</p>'}
 function actBet(b){const net=b.pay-b.stake,lab=b.res==='win'?'Won':b.res==='lose'?'Lost':b.res==='cashout'?'Sold early':'Even';
-  return `<div class="act" data-rc="b:${b.id}" role="button" tabindex="0"><span><b>${b.s} 15 min ${b.dir==='hi'?'Up':'Down'}</b> · ${money(b.stake,2)}<br><span class="dim num" style="font-size:13px">${money(b.p0)} → ${money(b.p1)} · ${when(b.end)}</span></span><span class="r num ${net>0?'up':net<0?'down':'dim'}">${lab}<br>${b.res==='push'?'':sgn(net)}</span></div>`}
+  return `<div class="act" data-rc="b:${b.id}" role="button" tabindex="0"><span><b>${b.s} ${rlName(b.len)} ${b.dir==='hi'?'Up':'Down'}</b> · ${money(b.stake,2)}<br><span class="dim num" style="font-size:13px">${money(b.p0)} → ${money(b.p1)} · ${when(b.end)}</span></span><span class="r num ${net>0?'up':net<0?'down':'dim'}">${lab}<br>${b.res==='push'?'':sgn(net)}</span></div>`}
 function actTrade(h){return `<div class="act"><span><b class="${h.side==='buy'?'up':'down'}">${h.side==='buy'?'Bought':'Sold'}</b> ${qty(h.q)} ${h.s}<br><span class="dim num" style="font-size:13px">at ${money(h.p)} · ${when(h.t)}</span></span><span class="r num">${money(h.usd,2)}</span></div>`}
 function rMine(){const w=worth(),pl=w-START;let hv=0;for(const s in st.hold)hv+=st.hold[s].q*(M[s]?.price||0);const bv=st.bets.reduce((a,b)=>a+b.stake,0)+st.eb.reduce((a,b)=>a+b.stake,0);
   $('mTot').textContent=money(w,2);$('mPl').innerHTML=`<span class="${pl>=0?'up':'down'}">${sgn(pl)}</span> <span class="dim">since you started with ${money(START,0)}</span>`;
@@ -760,7 +770,7 @@ function rSheet(){const c=M[st.sel];$('sIc').style.background=c.c;$('sIc').textC
     $('tHint').textContent=msg;$('tGo').disabled=!ok}
   else{const a=amount('stake'),hi=st.dir==='hi',k=cents(c),cc=hi?k.up:k.dn,n=cc?a/(cc/100):0,t=target(c);
     $('bHi').setAttribute('aria-pressed',hi);$('bLo').setAttribute('aria-pressed',!hi);$('bHi').textContent='Up '+k.up+'¢';$('bLo').textContent='Down '+k.dn+'¢';
-    $('bQ').innerHTML=c.price?`<b>${c.s} 15 min</b> · ${win(Date.now())}<br><span class="dim num">To beat <b style="color:var(--ink)">${money(t)}</b> · ends in ${left()}</span>`:'';
+    $('bQ').innerHTML=c.price?`${rlChips('sRL')}<b>${c.s} ${rlName(RL())}</b> · ${win(Date.now())}<br><span class="dim num">To beat <b style="color:var(--ink)">${money(t)}</b> · ends in ${left()}</span>`:'';
     $('bPos').innerHTML=myPos(c);
     $('bOdds').textContent=(hi?Math.round(k.p*100):100-Math.round(k.p*100))+'% chance';$('bPay').textContent=money(n,2);
     const ok=c.price>0&&a>0&&a<=st.cash+1e-9;$('bHint').textContent=a>st.cash+1e-9?'Not enough cash. You have '+money(st.cash,2):`${n.toFixed(2)} shares at ${cc}¢ · each pays $1 if ${c.s} finishes ${hi?'above':'below'} ${money(t)}`;
@@ -778,17 +788,26 @@ function trade(){if(online())return srvTrade();const c=M[st.sel],a=amount('amt')
   st.hist=st.hist.slice(0,200);save();closeSheet();renderAll(true)}
 
 /* 15-minute rounds, like Kalshi: price to beat = price when the round opened */
-const rStart=t=>Math.floor(t/BET_MS)*BET_MS,rEnd=t=>rStart(t)+BET_MS;
-function target(c){const now=Date.now(),k=rStart(now);c.tg=c.tg||{};if(c.tg[k])return c.tg[k];
-  const mb=st.bets.find(b=>b.s===c.s&&b.end===k+BET_MS&&b.p0);if(mb)return c.tg[k]=mb.p0;   /* your bet's price to beat */
-  const bar=c.bars.find(b=>b[0]===k);if(bar&&bar[1]>0&&!simSet.has(c.s))return c.tg[k]=bar[1];  /* the round's real opening price */
+const RLS=[[900000,'15 min'],[3600000,'1 hour'],[86400000,'Daily']];
+const RL=()=>RLS.some(r=>r[0]===st.rl)?st.rl:BET_MS,rlName=ms=>(RLS.find(r=>r[0]===(ms||BET_MS))||RLS[0])[1];
+const rStart=t=>Math.floor(t/RL())*RL(),rEnd=t=>rStart(t)+RL();
+/* opening price of the current 1 hour or daily bar (days start at midnight UTC, like the exchanges) */
+const OPN={};
+async function loadOpen(c,L,k){const key=c.s+':'+L+':'+k;if(OPN[key]!==undefined)return;OPN[key]=null;
+  try{let o=0;if(!c.stock){const r=await fetch(`https://api.exchange.coinbase.com/products/${c.s}-USD/candles?granularity=${L/1000}&start=${new Date(k).toISOString()}&end=${new Date(k+L).toISOString()}`);const d=await r.json();const row=Array.isArray(d)&&d.find(x=>x[0]*1000===k);if(row)o=+row[3]}
+    else{const r=await fetch(`https://api.kraken.com/0/public/OHLC?asset_class=tokenized_asset&interval=${L/60000}&pair=${c.s}xUSD&since=${k/1000-1}`);const j=await r.json();const kk=j.result&&Object.keys(j.result).find(x=>x!=='last'),row=kk&&j.result[kk].find(v=>v[0]*1000===k);if(row)o=+row[1]}
+    OPN[key]=o||0;if(!o)setTimeout(()=>{delete OPN[key]},30000);dirty=true}catch(e){setTimeout(()=>{delete OPN[key]},30000)}}
+function target(c){const now=Date.now(),L=RL(),k=rStart(now),tk=L+':'+k;c.tg=c.tg||{};if(c.tg[tk])return c.tg[tk];
+  const mb=st.bets.find(b=>b.s===c.s&&b.end===k+L&&b.p0);if(mb)return c.tg[tk]=mb.p0;   /* your bet's price to beat */
+  if(L!==BET_MS){if(simSet.has(c.s)){if(!c.price)return 0;c.tg[tk]=priceNear(c,k)||c.price;return c.tg[tk]}const o=OPN[c.s+':'+L+':'+k];if(o)return c.tg[tk]=o;loadOpen(c,L,k);return o===0?(priceNear(c,k)||0):0}
+  const bar=c.bars.find(b=>b[0]===k);if(bar&&bar[1]>0&&!simSet.has(c.s))return c.tg[tk]=bar[1];  /* the round's real opening price */
   if(!c.price)return 0;
   let v=0,best=Infinity;for(const q of c.series){const d=Math.abs(q[0]-k);if(d<best&&d<=60000){best=d;v=q[1]}}
   for(const q of c.ticks){const d=Math.abs(q[0]-k);if(d<best&&d<=60000){best=d;v=q[1]}}
   const sim=simSet.has(c.s),tried=c.barsAt&&now-c.barsAt>8000;
   if(!sim&&!tried)loadBars(c.s);               /* fetch the 15 min bar; until it arrives show a best guess */
-  if(v)return sim||tried?c.tg[k]=v:v;
-  if(now-k<60000||sim)return c.tg[k]=c.price;
+  if(v)return sim||tried?c.tg[tk]=v:v;
+  if(now-k<60000||sim)return c.tg[tk]=c.price;
   return c.price}
 function priceNear(c,t){let v=0,best=Infinity;for(const arr of [c.series,c.ticks])for(const q of arr){const d=Math.abs(q[0]-t);if(d<best&&d<=90000){best=d;v=q[1]}}return v}
 const hmm=t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/i,'');
@@ -803,12 +822,13 @@ function quarters(c){const now=Date.now(),hs=Math.floor(now/3600000)*3600000;let
 function chanceUp(c,tgt,end){const cur=c.price;if(!cur||!tgt)return .5;const left=(end-Date.now())/60000;
   if(left<=0)return cur>tgt?1:cur<tgt?0:.5;const z=Math.log(cur/tgt)/(vol(c)*Math.sqrt(left));return ncdf(z)}
 function cents(c){const p=chanceUp(c,target(c),rEnd(Date.now())),up=Math.max(1,Math.min(99,Math.round(p*100)));return {up,dn:Math.max(1,Math.min(99,100-up+1)),p}}
-const left=()=>{const l=rEnd(Date.now())-Date.now(),m=Math.floor(l/60000);return m+':'+String(Math.floor(l%60000/1000)).padStart(2,'0')};
-const win=t=>clock(rStart(t))+' – '+clock(rEnd(t));
+const dur=l=>{l=Math.max(0,l);const h=Math.floor(l/3600000),m=Math.floor(l%3600000/60000),s2=String(Math.floor(l%60000/1000)).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+s2:m+':'+s2};
+const left=()=>dur(rEnd(Date.now())-Date.now());
+const win=t=>RL()>=86400000?'Ends '+when(rEnd(t)):clock(rStart(t))+' – '+clock(rEnd(t));
 function mkCard(c,compact){const t=target(c),k=cents(c),d=c.price-t,pc=t?d/t*100:0;
-  return `${compact?`<button class="t" data-s="${c.s}" data-tf0="1" style="display:flex;align-items:center;gap:10px;background:none;padding:0;min-height:0;text-align:start;font-weight:400;width:100%">${ic(c,36)}<span><b style="display:block;font-size:16px">${c.s} 15 min</b><span class="dim num" style="font-size:13px">${win(Date.now())}</span></span><span class="live" style="margin-inline-start:auto;font-size:12px">LIVE</span></button>`:`<div class="top2"><b style="color:var(--ink);font-size:16px">${c.s} 15 min</b><span class="num">${win(Date.now())}</span><span class="live">LIVE</span></div>`}
+  return `${compact?`<button class="t" data-s="${c.s}" data-tf0="1" style="display:flex;align-items:center;gap:10px;background:none;padding:0;min-height:0;text-align:start;font-weight:400;width:100%">${ic(c,36)}<span><b style="display:block;font-size:16px">${c.s} ${rlName(RL())}</b><span class="dim num" style="font-size:13px">${win(Date.now())}</span></span><span class="live" style="margin-inline-start:auto;font-size:12px">LIVE</span></button>`:`<div class="top2"><b style="color:var(--ink);font-size:16px">${c.s} ${rlName(RL())}</b><span class="num">${win(Date.now())}</span><span class="live">LIVE</span></div>`}
   <div class="tb num"><div><small>TO BEAT</small><b>${t?money(t):'—'}</b></div><div><small>NOW</small><b class="${d>=0?'up':'down'}">${c.price?money(c.price):'—'}</b><div class="${d>=0?'up':'down'}" style="font-size:12px">${c.price&&t?sgn(d).replace('$','$')+' ('+pct(pc)+')':''}</div></div><div class="cd"><small>ENDS IN</small><b>${left()}</b></div></div>
-  ${quarters(c)}
+  ${RL()===BET_MS?quarters(c):''}
   ${myPos(c)}
   <div class="chance"><span>Chance it finishes up</span><b class="num">${Math.round(k.p*100)}%</b></div>
   <div class="ud"><button data-bet="${c.s}" data-d="hi">Up ${k.up}¢</button><button class="dn" data-bet="${c.s}" data-d="lo">Down ${k.dn}¢</button></div>`}
@@ -823,7 +843,8 @@ function priceAt(c,t){if(Date.now()-t<20000)return c.price;let v=0;for(const q o
 function placeBet(){if(online())return srvBet();const c=M[st.sel],a=amount('stake'),now=Date.now();if(!c.price||a<=0||a>st.cash+1e-9)return;
   if(rEnd(now)-now<10000){toast('This round is closing. Try again in a few seconds.');return}
   const k=cents(c),cc=st.dir==='hi'?k.up:k.dn,n=a/(cc/100);
-  st.cash-=a;st.bets.push({id:now,s:c.s,dir:st.dir,stake:a,p0:target(c),px:c.price,t0:now,end:rEnd(now),cents:cc,n});save();
+  const tg=target(c);if(!tg){toast('Getting the price to beat… try again in a moment');return}
+  st.cash-=a;st.bets.push({id:now,s:c.s,dir:st.dir,stake:a,p0:tg,px:c.price,t0:now,end:rEnd(now),len:RL(),cents:cc,n});save();
   toast(`Bought ${n.toFixed(1)} ${st.dir==='hi'?'Up':'Down'} shares of ${c.s} at ${cc}¢`);if(!dockMode())closeSheet();renderAll(true);draw()}
 function cashOut(id){if(online())return srvCashOut(id);const i=st.bets.findIndex(b=>b.id===id);if(i<0)return;const b=st.bets[i],v=cashValue(b);st.bets.splice(i,1);st.cash+=v;
   st.betLog.unshift(Object.assign({},b,{p1:M[b.s]?.price||b.p0,res:'cashout',pay:v,end:Date.now()}));st.betLog=st.betLog.slice(0,100);save();toast(`Sold for ${money(v,2)} · ${b.s} ${b.dir==='hi'?'Up':'Down'}`);renderAll(true);draw();if(!flipping)showRC(rcBet(st.betLog[0]))}
@@ -847,10 +868,11 @@ function closeDetail(fromPop){if(!detailOpen)return;if(sheetMode)closeSheet(true
 document.addEventListener('click',e=>{const t=e.target;
   const fl=t.closest('[data-flip]');if(fl){const b=st.bets.find(x=>x.id===+fl.dataset.flip);if(b)ask(`Sell your ${b.s} ${b.dir==='hi'?'Up':'Down'} position for about ${money(cashValue(b),2)} and bet again?`,'Sell & re-bet',()=>{if(!st.bets.includes(b))return;const v=cashValue(b);flipping=true;cashOut(b.id);flipping=false;$('stake').value=v.toFixed(2);st.dir=b.dir==='hi'?'lo':'hi';st.lastMode='bet';openSheet('bet',b.s);toast(`Sold for ${money(v,2)}. Pick Up or Down to bet again.`)});return}
   const co=t.closest('[data-co]');if(co){const b=st.bets.find(x=>x.id===+co.dataset.co);if(b)ask(`Sell your ${b.s} ${b.dir==='hi'?'Up':'Down'} position for about ${money(cashValue(b),2)}?`,'Sell',()=>cashOut(b.id));return}
+  const rls=t.closest('[data-rlset]');if(rls){st.rl=+rls.dataset.rlset;save();dirty=true;renderAll(true);if(detailOpen)draw();return}
   const bt=t.closest('[data-bet]');if(bt){st.dir=bt.dataset.d;st.lastMode='bet';openSheet('bet',bt.dataset.bet);return}
   const g=t.closest('[data-go]');if(g){tab(g.dataset.go);return}
   const md=t.closest('[data-mode]');if(md){st.lastMode=md.dataset.mode;openSheet(md.dataset.mode);return}
-  const r=t.closest('[data-s]');if(r){openDetail(r.dataset.s,!!r.dataset.tf0);return}
+  const r=t.closest('[data-s]');if(r){if(r.dataset.rl)st.rl=+r.dataset.rl;openDetail(r.dataset.s,!!r.dataset.tf0);return}
   const cat=t.closest('[data-cat]');if(cat){st.cat=cat.dataset.cat;save();rMarkets();return}
   const f=t.closest('[data-f]');if(f){st.af=f.dataset.f;rMine();return}
   const m=t.closest('#tf [data-m]');if(m){st.tf=+m.dataset.m;save();rTF();draw()}});
@@ -891,8 +913,8 @@ async function refreshMe(){try{const d=await rpc('my_state');if(!d){me=null;rAcc
   catch(e){toast(e.message)}}
 const num=v=>v==null?0:+v;
 function applyState(d){st.cash=num(d.cash);st.hold={};for(const k in d.hold||{})if(M[k])st.hold[k]={q:num(d.hold[k].q),cost:num(d.hold[k].cost)};
-  st.bets=(d.bets||[]).filter(b=>M[b.sym]).map(b=>({id:b.id,s:b.sym,dir:b.dir,stake:num(b.stake),p0:num(b.target),px:num(b.entry)||num(b.target),t0:Date.parse(b.placed_at),end:Date.parse(b.round_end),cents:b.cents,n:num(b.shares)}));
-  st.betLog=(d.log||[]).map(b=>({id:b.id,s:b.sym,dir:b.dir,stake:num(b.stake),p0:num(b.target),p1:num(b.end_price)||num(b.target),res:b.status,pay:num(b.pay),end:Date.parse(b.closed_at||b.round_end),cents:b.cents,n:num(b.shares)}));
+  st.bets=(d.bets||[]).filter(b=>M[b.sym]).map(b=>({id:b.id,s:b.sym,dir:b.dir,stake:num(b.stake),p0:num(b.target),px:num(b.entry)||num(b.target),t0:Date.parse(b.placed_at),end:Date.parse(b.round_end),len:(+b.secs||900)*1000,cents:b.cents,n:num(b.shares)}));
+  st.betLog=(d.log||[]).map(b=>({id:b.id,s:b.sym,dir:b.dir,stake:num(b.stake),p0:num(b.target),p1:num(b.end_price)||num(b.target),res:b.status,pay:num(b.pay),end:Date.parse(b.closed_at||b.round_end),len:(+b.secs||900)*1000,cents:b.cents,n:num(b.shares)}));
   st.hist=(d.hist||[]).map(h=>({side:h.side,s:h.sym,q:num(h.q),p:num(h.price),usd:num(h.usd),t:Date.parse(h.at)}));
   st.bonus=d.bonus_ready?'':today();loadE();if(me&&me.nickname)me.requests=+d.requests||0;setTimeout(rBadge);dirty=true;renderAll(true);if(detailOpen)draw();if(sheetMode)rSheet()}
 async function sync(){if(!online())return;try{applyState(await rpc('my_state'))}catch(e){}}
@@ -901,8 +923,8 @@ async function act(fn,args,done){if(busy)return;busy=true;document.body.classLis
 function srvTrade(){const c=M[st.sel],a=amount('amt');if(a<=0)return;
   if(st.side==='buy'){if(a>st.cash+1e-9)return toast('Not enough cash');act('buy',{s:c.s,usd:a},r=>{toast(`Bought ${qty(+r.q)} ${c.s} at ${money(+r.price)}`);closeSheet()})}
   else act('sell',{s:c.s,usd:a},r=>{toast(`Sold ${qty(+r.q)} ${c.s} for ${money(+r.usd,2)}`);closeSheet()})}
-function srvBet(){const c=M[st.sel],a=amount('stake');if(a<=0)return;if(a>st.cash+1e-9)return toast('Not enough cash');const d=st.dir;
-  act('place_bet',{s:c.s,dir:d,stake:a},r=>{toast(`Bought ${(+r.shares).toFixed(1)} ${d==='hi'?'Up':'Down'} shares of ${c.s} at ${r.cents}¢`);if(!dockMode())closeSheet();draw()})}
+function srvBet(){const c=M[st.sel],a=amount('stake');if(a<=0)return;if(a>st.cash+1e-9)return toast('Not enough cash');const d=st.dir,L=RL();
+  act('place_bet',L===BET_MS?{s:c.s,dir:d,stake:a}:{s:c.s,dir:d,stake:a,secs:L/1000},r=>{toast(`Bought ${(+r.shares).toFixed(1)} ${d==='hi'?'Up':'Down'} shares of ${c.s} at ${r.cents}¢`);if(!dockMode())closeSheet();draw()})}
 function srvCashOut(id){const b=st.bets.find(x=>x.id===id),fl=flipping;act('cash_out',{bet_id:id},r=>{toast(`Sold for ${money(+r.pay,2)}`+(b?` · ${b.s} ${b.dir==='hi'?'Up':'Down'}`:''));draw();const l=st.betLog.find(x=>x.id===id);if(l&&!fl)showRC(rcBet(l))})}
 function srvSettle(){const now=Date.now();if(busy||now<settling||!st.bets.some(b=>now>b.end+25000))return;settling=now+20000;
   rpc('settle_my_bets').then(async r=>{const ids=(r||[]).map(x=>x.id);(r||[]).forEach(x=>{const pay=+x.pay;toast(x.res==='win'?`${x.sym} ${x.dir==='hi'?'Up':'Down'} won! +${money(pay,2)}`:x.res==='push'?`${x.sym} ended exactly even, money returned`:`${x.sym} ${x.dir==='hi'?'Up':'Down'} lost ${money(+x.stake,2)}`)});if(r&&r.length){await sync();ids.forEach(id=>{const l=st.betLog.find(x=>x.id===id);if(l)showRC(rcBet(l))})}}).catch(()=>{})}
@@ -1082,7 +1104,7 @@ if(!(D.fullscreenEnabled||D.webkitFullscreenEnabled))$('fs').hidden=true;
 
 /* ===== V4.1 sports (NFL, NBA) and weather markets. Scores: ESPN. Weather: Open-Meteo. No keys. ===== */
 const EK={nfl:['football/nfl','NFL'],nba:['basketball/nba','NBA']};
-const PF=[['price','15 min'],['nfl','NFL'],['nba','NBA'],['wx','Weather']];
+const PF=[['price','Up / Down'],['nfl','NFL'],['nba','NBA'],['wx','Weather']];
 const CITIES=[['CHI','Chicago',41.88,-87.63],['NYC','New York',40.71,-74.01],['LAX','Los Angeles',34.05,-118.24],['MIA','Miami',25.76,-80.19],['DAL','Dallas',32.78,-96.8],['DEN','Denver',39.74,-104.99]];
 const WXK='cryptoRush.wx',FEED={},eLoading={};let WX=[],wxAt=0,wxRaw={},eSrv=null,eSetAt=0;
 const etDay=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'America/New_York'}).replace(/-/g,'');
@@ -1236,7 +1258,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&ebSel)closeEb()});
 /* ===== V4.1 closed position card (shows when you sell or a position pays out) ===== */
 const rcQ=[];let rcCur=null;
 function rcBet(b){const c=M[b.s],ch=b.res==='cashout'&&b.n?Math.max(0,Math.min(100,b.pay/b.n*100)):null;
-  return {cat:c&&c.stock?'STOCK':'CRYPTO',title:`${b.s} 15 min · ${money(b.p0)} target`,side:b.dir==='hi'?'Up':'Down',sc:b.dir==='hi'?'var(--up)':'var(--down)',col:c?c.c:'#ffd23f',ic:b.s.slice(0,4),
+  return {cat:c&&c.stock?'STOCK':'CRYPTO',title:`${b.s} ${rlName(b.len)} · ${money(b.p0)} target`,side:b.dir==='hi'?'Up':'Down',sc:b.dir==='hi'?'var(--up)':'var(--down)',col:c?c.c:'#ffd23f',ic:b.s.slice(0,4),
     sub:b.res==='win'?'Won':b.res==='lose'?'Lost':b.res==='push'?'Ended even':`${ch==null?'':ch.toFixed(1)+'% chance · '}sold early`,cost:b.stake,pay:b.pay,t:b.end,res:b.res}}
 function rcEv(b){const K=b.kind==='wx'?'WEATHER':EK[b.kind][1],g=b.kind!=='wx'&&findGame(b.kind,b.mkt),sd0=b.side.includes(':')?b.side.split(':')[1]:b.side,tm=g&&(g.home.abbr===sd0?g.home:g.away.abbr===sd0?g.away:null),ch=b.res==='cashout'&&b.shares?Math.max(0,Math.min(100,b.pay/b.shares*100)):null;
   return {cat:K,title:b.label,side:b.kind==='wx'||b.side.includes(':')?(/(yes|:Y)$/.test(b.side)?'Yes':'No'):b.side,sc:b.kind==='wx'||b.side.includes(':')?(/(yes|:Y)$/.test(b.side)?'var(--up)':'var(--down)'):'var(--ink)',col:tm?tm.color:b.kind==='wx'?'#3aa0ff':'#ffd23f',ic:b.kind==='wx'?'☀':b.side.startsWith('TO:')?'±':sd0,logo:!b.side.startsWith('TO:')&&tm&&tm.logo,
