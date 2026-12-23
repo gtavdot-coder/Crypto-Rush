@@ -48,9 +48,11 @@ body[data-tab=home] #v-home,body[data-tab=markets] #v-markets,body[data-tab=pred
 .lbr{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;background:transparent;text-align:start;padding:10px 8px;border-radius:14px;min-height:52px;font-weight:400}
 .lbr:hover{background:#ffffff08}.lbr .rk{font-weight:800;color:var(--dim);text-align:center}.lbr.me{background:#ffd23f18;outline:1px solid #ffd23f55}
 .lbr:nth-child(1) .rk{color:#ffd23f}.lbr:nth-child(2) .rk{color:#d9d9e8}.lbr:nth-child(3) .rk{color:#e59a5b}
-.fm{display:grid;gap:10px;margin:4px 0 14px}.fm input{background:#ffffff10;border:1px solid var(--line);border-radius:14px;min-height:48px;padding:0 14px;font-size:16px;outline:0;width:100%}.fm input:focus{border-color:var(--acc)}
+.fm{display:grid;gap:10px;margin:4px 0 14px}.fm input,#admQ{background:#ffffff10;border:1px solid var(--line);border-radius:14px;min-height:48px;padding:0 14px;font-size:16px;outline:0;width:100%}.fm input:focus{border-color:var(--acc)}
 .fm .hint{font-size:13px;min-height:18px}.ck{display:flex;gap:10px;align-items:flex-start;font-size:14px}.ck input{width:20px;height:20px;min-height:0;margin-top:2px;accent-color:var(--acc)}
 #acc>div{width:min(420px,100%);max-height:calc(100dvh - 32px);overflow-y:auto}
+.pcols>div{min-width:0}
+@media(min-width:1000px){#acc>div.wide{width:min(1120px,calc(100vw - 64px));max-width:none;padding:28px 32px}.pcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}.pcols>div>.fsec:first-child{margin-top:0}#acc .wide .pst{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 16px}.pst div{background:#ffffff0c;border-radius:14px;padding:10px 12px}.pst small{display:block;color:var(--dim);font-size:12px}.pst b{font-size:17px}
 .pav{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:22px;background:var(--acc);color:var(--acc-ink);flex:none}
 .x{position:absolute;top:12px;right:12px;min-width:36px;min-height:36px;border-radius:10px;background:#ffffff10;padding:0}
@@ -448,7 +450,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset" hidden>Bankrupt? Reset to $10,000</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
-    <footer>Crypto Rush v5.9.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v5.9.2 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -1089,7 +1091,7 @@ function openAcct(v){accView=v||(online()?'me':'out');$('acc').classList.add('on
 function closeAcct(){$('acc').classList.remove('on');accView=''}
 const X='<button class="x" data-accx="1" aria-label="Close">✕</button>';
 function guestHas(){let g={};try{g=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}const bets=(g.bets||[]).reduce((a,b)=>a+(b.stake||0),0);return g&&typeof g.cash==='number'&&(Math.abs(g.cash+bets-START)>.01||Object.keys(g.hold||{}).length)?g:null}
-function rAcc(){const B=$('accBox');
+function rAcc(){const B=$('accBox');B.classList.toggle('wide',accView==='admin');
   if(accView==='out'||accView==='up'){const up=accView==='up';B.innerHTML=`${X}<h2 style="margin-bottom:4px">${up?'Create your account':'Sign in'}</h2><p class="dim" style="font-size:14px;margin:0 0 12px">Free. Play money only. Your wallet follows you to any phone or PC.</p>
     <form class="fm" id="authF"><input id="aEm" type="email" autocomplete="email" placeholder="Email" required><input id="aPw" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="Password (6+ characters)" minlength="6" required><div class="hint down" id="aErr"></div>
     <button class="cta" style="background:var(--acc);color:var(--acc-ink)">${up?'Create account':'Sign in'}</button></form>
@@ -1107,12 +1109,12 @@ function rAcc(){const B=$('accBox');
     $('npF').onsubmit=async e=>{e.preventDefault();const h=$('npH');if($('npPw').value!==$('npPw2').value){h.className='hint down';h.textContent="Those don't match";return}
       try{const {error}=await sb.auth.updateUser({password:$('npPw').value});if(error)throw error;toast('Password changed');closeAcct();refreshMe()}catch(x){h.className='hint down';h.textContent=x.message||'Could not save'}};return}
   if(accView==='admin'){if(!online()||!me.is_admin){closeAcct();return}B.innerHTML=`${X}<h2 style="margin-bottom:4px">Admin panel</h2><p class="dim" style="font-size:14px;margin:0 0 10px">Owner only. Your account never shows on the leaderboards.</p>
-    <div class="pst num" style="grid-template-columns:1fr;margin:0 0 12px"><div><small>Your cash</small><b id="admCash">${money(st.cash,2)}</b></div></div>
+    <div class="pcols"><div><div class="pst num" style="grid-template-columns:1fr;margin:0 0 12px"><div><small>Your cash</small><b id="admCash">${money(st.cash,2)}</b></div></div>
     <div class="schips" style="grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 8px">${[1000,10000,100000,1000000].map(v=>`<button data-adm="${v}" class="hi">+${v>=1e6?v/1e6+'M':v/1e3+'K'}</button>`).join('')}${[1000,10000,100000,1000000].map(v=>`<button data-adm="${-v}" class="lo">−${v>=1e6?v/1e6+'M':v/1e3+'K'}</button>`).join('')}</div>
     <form class="fm" id="admF" style="margin-top:12px"><input id="admV" inputmode="decimal" placeholder="Amount, like 2500"><div class="btns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><button type="button" data-admf="add">Add</button><button type="button" data-admf="sub">Remove</button><button type="button" data-admf="set">Set to</button></div><div class="hint" id="admH"></div></form>
-    <div class="fsec" style="margin-top:16px"><b>Players</b><p class="dim" style="font-size:13px;margin:4px 0 8px">Give or take money, suspend for a while, or ban. Everything can be undone, and nothing is deleted. Banned players can’t play and are hidden from the leaderboards.</p>
+    </div><div><div class="fsec" style="margin-top:16px"><b>Players</b><p class="dim" style="font-size:13px;margin:4px 0 8px">Give or take money, suspend for a while, or ban. Everything can be undone, and nothing is deleted. Banned players can’t play and are hidden from the leaderboards.</p>
     <input id="admQ" type="search" placeholder="Search nickname" autocomplete="off" style="width:100%"><div class="hint" id="admPH"></div><div id="admPL"><p class="dim">Loading…</p></div></div>
-    <button class="link" id="admBack">Back to profile</button>`;
+    </div></div><button class="link" id="admBack">Back to profile</button>`;
     let admOpen=null,admT=0;
     const pStat=p=>p.banned?'<span class="stag">Banned</span>':p.suspended_until?`<span class="stag">Suspended until ${new Date(p.suspended_until).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}</span>`:'';
     const loadPl=async()=>{try{const L=await rpc('admin_players',{q:$('admQ').value.trim()});const E=$('admPL');if(!E)return;
@@ -1144,14 +1146,14 @@ function rAcc(){const B=$('accBox');
       if(g&&$('nkImp')?.checked){const cash=g.cash+(g.bets||[]).reduce((a,b)=>a+b.stake,0);try{await rpc('import_wallet',{cash,hold:g.hold||{}});toast('Guest wallet brought over')}catch(x){toast(x.message)}}
       me=null;await refreshMe();closeAcct()}catch(x){$('nkH').className='hint down';$('nkH').textContent=x.message}};return}
   if(accView==='me'||accView==='view')return showProfile(accView==='me'?me.nickname:accView.prof)}
-async function showProfile(nick){const B=$('accBox');accView=nick===me?.nickname?'me':{prof:nick};B.innerHTML=X+'<p class="dim">Loading…</p>';$('acc').classList.add('on');
-  try{const p=await rpc('profile',{nick});const tot=p.won+p.lost,wr=tot?Math.round(p.won/tot*100)+'%':'—',mine=me&&me.nickname&&p.nickname.toLowerCase()===me.nickname.toLowerCase();
+async function showProfile(nick){const B=$('accBox');B.classList.add('wide');accView=nick===me?.nickname?'me':{prof:nick};B.innerHTML=X+'<p class="dim">Loading…</p>';$('acc').classList.add('on');
+  try{let PX;const p=await rpc('profile',{nick});const tot=p.won+p.lost,wr=tot?Math.round(p.won/tot*100)+'%':'—',mine=me&&me.nickname&&p.nickname.toLowerCase()===me.nickname.toLowerCase();
     B.innerHTML=`${X}<div style="display:flex;gap:12px;align-items:center;margin-bottom:4px"><span class="pav">${esc(p.nickname[0].toUpperCase())}</span><span><h2>${esc(p.nickname)}</h2><span class="dim" style="font-size:13px">${p.hidden?(mine&&me.is_admin?'Owner':'Hidden')+' · not ranked':'#'+p.rank+' of '+p.players} · ${RANKS[rankOf(+p.value)][1]} · since ${new Date(p.since).toLocaleDateString([], {month:'short',year:'numeric'})}</span></span></div>
-    <div class="pst num"><div><small>Total value</small><b>${money(+p.value,2)}</b></div><div><small>All-time gain</small><b class="${p.gain>=0?'up':'down'}">${sgn(+p.gain)}</b></div>
+    <div class="pcols"><div><div class="pst num"><div><small>Total value</small><b>${money(+p.value,2)}</b></div><div><small>All-time gain</small><b class="${p.gain>=0?'up':'down'}">${sgn(+p.gain)}</b></div>
     <div><small>15 min record</small><b>${p.won}W · ${p.lost}L</b></div><div><small>Win rate</small><b>${wr}</b></div>
     <div><small>Sold early</small><b>${p.sold}</b></div><div><small>Best result</small><b class="${p.best>0?'up':p.best<0?'down':''}">${sgn(+p.best)}</b></div>
     <div><small>Trades made</small><b>${p.trades}</b></div><div><small>Slot spins</small><b>${p.spins??0}</b></div><div><small>Best slot win</small><b class="${p.slot_best>0?'up':''}">${sgn(+(p.slot_best||0))}</b></div><div><small>Favorite market</small><b>${esc(p.fav||'—')}</b></div></div>
-    ${profExtra(p,mine)}${!mine&&online()&&p.friend?'<div class="btns" style="margin-bottom:8px">'+(p.friend==='friends'?'<span class="fst up" style="align-self:center">Friends ✓</span><button class="fb" data-fx="'+esc(p.nickname)+'">Remove friend</button>':fBtn(p.nickname,p.friend)+(p.friend==='received'?'<button class="fb" data-fd="'+esc(p.nickname)+'">Deny</button>':''))+'</div>':''}${mine?'<div class="btns">'+(me.is_admin?'<button id="pAdm" style="background:var(--acc);color:var(--acc-ink)">Admin panel</button>':'')+'<button id="pPw">Change password</button><button id="pOut">Sign out</button></div>':''}`;
+    ${(PX=profExtra(p,mine)).l}${!mine&&online()&&p.friend?'<div class="btns" style="margin-bottom:8px">'+(p.friend==='friends'?'<span class="fst up" style="align-self:center">Friends ✓</span><button class="fb" data-fx="'+esc(p.nickname)+'">Remove friend</button>':fBtn(p.nickname,p.friend)+(p.friend==='received'?'<button class="fb" data-fd="'+esc(p.nickname)+'">Deny</button>':''))+'</div>':''}${mine?'<div class="btns">'+(me.is_admin?'<button id="pAdm" style="background:var(--acc);color:var(--acc-ink)">Admin panel</button>':'')+'<button id="pPw">Change password</button><button id="pOut">Sign out</button></div>':''}</div><div>${PX.r}</div></div>`;
     if(mine&&me.is_admin)$('pAdm').onclick=()=>{accView='admin';rAcc()};if(mine)$('pPw').onclick=()=>{accView='newpw';rAcc()};if(mine)$('pOut').onclick=async()=>{await sb.auth.signOut();closeAcct();toast('Signed out. Playing as guest.')}}
   catch(e){B.innerHTML=X+`<p>${esc(e.message)}</p>`}}
 
@@ -1585,12 +1587,12 @@ async function plSettle(){if(!online()||V5.off||busy||Date.now()<plSetAt||!V5.pa
 function badgeGrid(have){return `<div class="bdg">${BADGES.map(([k,e,n,d])=>`<div class="${have.includes(k)?'got':''}" title="${esc(d)}"><span>${e}</span><b>${n}</b><small>${esc(d)}</small></div>`).join('')}</div>`}
 function themePick(){const lv=lvl(),cur=localStorage.getItem(TKEY)||'default';return `<div class="fsec"><b>Theme</b><div class="thm">${THEMES.map(([k,n,need,v])=>`<button data-theme="${k}" ${lv<need?'disabled':''} aria-pressed="${cur===k}" style="--tb:${v['--bg']||'#140d2b'};--ta:${v['--acc']||'#ffd23f'}"><i></i>${n}${lv<need?`<small>Lv ${need}</small>`:''}</button>`).join('')}</div></div>`}
 const bankrupt=()=>st.cash<100&&!Object.values(st.hold).some(h=>h.q>0)&&!st.bets.length&&!st.eb.length&&!V5.parlays.some(p=>p.status==='open');
-function profExtra(p,mine){const tr=p.trophies||[];let h='';
+function profExtra(p,mine){const tr=p.trophies||[];let h='',r='';
   if(p.level)h+=`<div class="v5s" style="margin:4px 0 10px"><span class="lv">Lv ${p.level}</span><span>🔥 best streak <b>${(p.streak&&p.streak.best)||0}</b></span>${tr.length?`<span>🏆 ${tr.map(t=>['','🥇','🥈','🥉'][t.place]).join('')}</span>`:''}</div>`;
-  if(p.badges)h+=`<div class="fsec"><b>Badges · ${p.badges.length}/${BADGES.length}</b>${badgeGrid(p.badges)}</div>`;
+  if(p.badges)r+=`<div class="fsec"><b>Badges · ${p.badges.length}/${BADGES.length}</b>${badgeGrid(p.badges)}</div>`;
   if(!mine&&p.friend==='friends'&&online()&&!V5.off)h+=`<div class="btns" style="margin:8px 0"><button data-duel="${esc(p.nickname)}" style="background:var(--acc);color:var(--acc-ink)">⚔️ Challenge to a duel</button></div>`;
-  if(mine){h+=themePick();h+=`<div class="fsec"><b>Reset wallet</b><p class="dim" style="font-size:13px;margin:4px 0 8px">Only if you go bankrupt: under $100 cash with nothing open. You keep your nickname, friends, level and badges.</p><button id="pReset" ${bankrupt()?'':'disabled'}>Reset to $10,000</button></div>`}
-  return h}
+  if(mine){r+=themePick();r+=`<div class="fsec"><b>Reset wallet</b><p class="dim" style="font-size:13px;margin:4px 0 8px">Only if you go bankrupt: under $100 cash with nothing open. You keep your nickname, friends, level and badges.</p><button id="pReset" ${bankrupt()?'':'disabled'}>Reset to $10,000</button></div>`}
+  return {l:h,r}}
 
 /* ---- seasons ---- */
 async function seasonNote(){try{V5.season=await rpc('season_info')}catch(e){return}const s=V5.season;if(!s||lbBoard!=='week')return;const e=Date.parse(s.end)-Date.now(),d=Math.floor(e/864e5),hh=Math.floor(e%864e5/36e5);
