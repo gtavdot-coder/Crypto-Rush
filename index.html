@@ -112,9 +112,9 @@ body[data-tab=home] #v-home,body[data-tab=markets] #v-markets,body[data-tab=pred
 .act{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 4px;border-bottom:1px solid var(--line);font-size:14px}
 .act:last-child{border-bottom:0}
 .act .r{text-align:end;font-weight:700}
-.lockscroll,.lockscroll body{overflow:hidden}
+.lockscroll{overflow:hidden}
 .dstrip{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:14px;color:var(--dim)}.dstrip b{color:var(--ink)}.dstrip .cd{color:var(--acc)}
-.page{position:fixed;inset:calc(61px + env(safe-area-inset-top)) 0 0 0;z-index:8;background:var(--bg);overflow-y:auto;padding-bottom:130px;transform:translateX(100%);transition:transform .22s ease;visibility:hidden}
+.page{overscroll-behavior:contain;position:fixed;inset:calc(61px + env(safe-area-inset-top)) 0 0 0;z-index:8;background:var(--bg);overflow-y:auto;padding-bottom:130px;transform:translateX(100%);transition:transform .22s ease;visibility:hidden}
 .page.on{transform:none;visibility:visible}
 .page .top{position:sticky;top:0;z-index:2;background:#140d2bee;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .page .top .wrap{display:flex;align-items:center;gap:10px;height:52px}
@@ -136,7 +136,8 @@ body[data-tab=home] #v-home,body[data-tab=markets] #v-markets,body[data-tab=pred
 .dact{position:fixed;left:0;right:0;bottom:0;z-index:9;background:#140d2bf2;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 0 calc(max(20px, env(safe-area-inset-bottom)) + 10px)}
 .dact[hidden]{display:none}
 .dact .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.dact button{min-height:54px;font-size:17px;font-weight:800}
+.dact button{min-height:54px;font-size:17px;font-weight:800;white-space:nowrap}
+#dPredict{font-size:clamp(13px,3.9vw,17px)}
 .gold{background:var(--acc);color:var(--acc-ink)}
 .sheet{position:fixed;inset:0;z-index:12;display:none}
 .sheet.on{display:block}
@@ -535,7 +536,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
     <div class="head"><h2>How it works</h2></div>
     <div class="card hiw"><b>15 minute, 1 hour and daily markets</b><p class="dim">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. For coins, the price to beat is the average price over the minute before the round starts, and the result is the average over its last minute, like Kalshi. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p></div>
-    <footer>Crypto Rush v7.2 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v7.2.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -887,7 +888,7 @@ function barsOf(c){let b=c.bars.map(x=>x.slice());
   if(c.price){const k=Math.floor(Date.now()/900000)*900000,l=b[b.length-1];
     if(l&&l[0]===k){l[2]=Math.max(l[2],c.price);l[3]=Math.min(l[3],c.price);l[4]=c.price}else if(!l||l[0]<k){const o=l?l[4]:c.price;b.push([k,o,Math.max(o,c.price),Math.min(o,c.price),c.price])}}
   return b.slice(-96)}
-let hov=null;
+let hov=null,AN={};
 function draw(){if(!detailOpen)return;
   const c=M[st.sel],w=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;if(!w)return;
   cv.width=w*r;cv.height=H*r;const x=cv.getContext('2d');x.scale(r,r);x.clearRect(0,0,w,H);
@@ -917,12 +918,12 @@ function draw(){if(!detailOpen)return;
     x.textBaseline='alphabetic'};
   const ref=(yy,col,dash,x0)=>{x.save();x.setLineDash(dash);x.strokeStyle=col;x.lineWidth=1.5;x.beginPath();x.moveTo(x0||0,Math.round(yy)+.5);x.lineTo(PW,Math.round(yy)+.5);x.stroke();x.restore()};
   const refs=(Y,Xt)=>{
-    if(avg){const g=c.price?(c.price/avg-1)*100:0;ref(Y(avg),C.buy,[6,4]);tag(avg,Y(avg),C.buy,'#04203a',`You bought${c.price?' · '+(g>=0?'+':'')+g.toFixed(2)+'%':''}`)}
+    if(avg){const g=c.price?(c.price/avg-1)*100:0,ya=Y(avg),off=ya<PT-1?-1:ya>PT+PH+1?1:0,lb=`You bought${c.price?' · '+(g>=0?'+':'')+g.toFixed(2)+'%':''}`;if(!off){ref(ya,C.buy,[6,4]);tag(avg,ya,C.buy,'#04203a',lb)}else tag(avg,off<0?PT+9:PT+PH-9,C.buy,'#04203a',(off<0?'↑ ':'↓ ')+lb)}
     myB.forEach(b=>{const v=b.px||b.p0,yy=Y(v),xs=Xt?Math.max(0,Math.min(PW,Xt(b.t0))):0,col=b.dir==='hi'?C.hi:C.lo;ref(yy,col,[4,4],xs);
       if(Xt){x.beginPath();x.arc(xs,yy,4,0,7);x.fillStyle=col;x.fill();x.lineWidth=2;x.strokeStyle=C.surf;x.stroke()}
       const cv2=c.price?cashValue(b):0,win=c.price&&b.p0?(b.dir==='hi')===(c.price>b.p0):null;
       tag(v,yy,col,'#2a1700',`${b.dir==='hi'?'▲ Up':'▼ Down'} ${money(b.stake,0)} · ${win===null?'even':win?'winning':cv2>b.stake?'behind':'losing'}${cv2?' · worth '+money(cv2,2)+' ('+sgn(cv2-b.stake)+')':''}`,win===null?col:win?C.up:C.dn)})};
-  const tradeMarks=(Xt,Y,t0,t1)=>trs.forEach(h=>{if(h.t<t0||h.t>t1)return;const xx=Xt(h.t),yy=Y(h.p),buy=h.side==='buy';
+  const tradeMarks=(Xt,Y,t0,t1)=>trs.forEach(h=>{if(h.t<t0||h.t>t1)return;const xx=Xt(h.t),yy=Y(h.p),buy=h.side==='buy';if(yy<PT-4||yy>PT+PH+4)return;
     x.beginPath();x.arc(xx,yy,8,0,7);x.fillStyle=buy?C.buy:C.sell;x.fill();x.lineWidth=2;x.strokeStyle=C.surf;x.stroke();
     x.fillStyle='#08122a';x.font=F(9,1);x.textAlign='center';x.textBaseline='middle';x.fillText(buy?'B':'S',xx,yy+.5);x.textAlign='left';x.textBaseline='alphabetic'});
   const showTip=(px,html)=>{tip.innerHTML=html;tip.hidden=false;const tw=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(PW-tw,px-tw/2))+'px'};
@@ -932,7 +933,7 @@ function draw(){if(!detailOpen)return;
   if(st.tf===900){loadBars(c.s);const nb=Math.max(8,Math.min(28,Math.floor(PW/22))),b=barsOf(c).slice(-nb);
     if(!b.length){note.textContent='Loading 15-minute bars…';return empty('Loading 15-minute bars…')}
     const ch=(b[b.length-1][4]/b[0][1]-1)*100;note.innerHTML=`15-minute bars, ${hm(b[0][0])} to ${hm(b[b.length-1][0]+900000)} · <span class="${ch>=0?'up':'down'}">${pct(ch)}</span>`;
-    let lo=Infinity,hi=-Infinity;b.forEach(k=>{lo=Math.min(lo,k[3]);hi=Math.max(hi,k[2])});myB.forEach(q=>{const v=q.px||q.p0;lo=Math.min(lo,v);hi=Math.max(hi,v)});if(avg){lo=Math.min(lo,avg);hi=Math.max(hi,avg)}
+    let lo=Infinity,hi=-Infinity;b.forEach(k=>{lo=Math.min(lo,k[3]);hi=Math.max(hi,k[2])});myB.forEach(q=>{const v=q.px||q.p0;lo=Math.min(lo,v);hi=Math.max(hi,v)});{const sp=Math.max(hi-lo,hi*.002);if(avg&&avg>lo-sp&&avg<hi+sp){lo=Math.min(lo,avg);hi=Math.max(hi,avg)}}
     if(hi===lo){hi+=hi*.001;lo-=lo*.001}const pd=(hi-lo)*.08;hi+=pd;lo-=pd;
     const Y=v=>PT+(hi-v)/(hi-lo)*PH,slot=PW/nb,bw=Math.max(3,Math.min(12,slot*.6)),cx=i=>slot*i+slot/2;
     grid(Y,lo,hi);
@@ -947,7 +948,7 @@ function draw(){if(!detailOpen)return;
     return}
 
   /* line views */
-  let mins=st.tf,now=Date.now(),round=mins===0,hour=mins===4,hs=Math.floor(now/3600000)*3600000,from=round?rStart(now):hour?hs:now-mins*60000,tEnd=round?rEnd(now):hour?hs+3600000:now,tg=round||mins<=15?target(c):0,
+  let mins=st.tf,now=Date.now(),round=mins===0,hour=mins===4,hs=Math.floor(now/3600000)*3600000,lead=round?Math.min(180000,RL()*.2):0,from=round?rStart(now)-lead:hour?hs:now-mins*60000,tEnd=round?rEnd(now):hour?hs+3600000:now,tg=round||mins<=15?target(c):0,
     pts=(LONG[mins]?(loadLong(c,mins),(c.long&&c.long[mins]?c.long[mins].pts:[]).slice()):mins<=1&&!hour?c.ticks.concat(round?c.series.filter(q=>q[0]<(c.ticks[0]||[now])[0]):[]).sort((a,b)=>a[0]-b[0]):c.series).filter(p=>p[0]>=from);
   if(mins<=1&&!hour&&!round&&pts.length>2){const bk=new Map();for(const q of pts){const k=Math.floor(q[0]/1000)*1000,v=bk.get(k);if(v){v[1]+=q[1];v[2]++}else bk.set(k,[k+500,q[1],1])}pts=[...bk.values()].map(v=>[v[0],v[1]/v[2]])}
   if((round||hour)&&pts.length>2){const bk=new Map();for(const q of pts){const k=Math.floor(q[0]/10000)*10000,v=bk.get(k);if(v){v[1]+=q[1];v[2]++;v[0]=q[0]}else bk.set(k,[q[0],q[1],1])}pts=[...bk.values()].map(v=>[v[0],v[1]/v[2]])}  /* round/hour: 10-second averages so the live end is as smooth as the rest */  /* Live: one point per second, so the line is smooth */
@@ -955,14 +956,26 @@ function draw(){if(!detailOpen)return;
   let lab=TF.find(t=>t[0]===mins)[2];if(LONG[mins]&&pts.length>1&&pts[0][0]>from+mins*60000*.15&&!simSet.has(c.s)){const d=(now-pts[0][0])/864e5;lab+=` (only ${d>=1?Math.round(d)+' days':Math.round(d*24)+' hours'} of history available)`}
   if(LONG[mins]&&simSet.has(c.s)){note.textContent=lab;return empty('Long-range charts need live prices')}
   if(pts.length<2){note.textContent=lab;return empty('Chart builds as prices arrive…')}
-  const ch=(pts[pts.length-1][1]/pts[0][1]-1)*100;note.innerHTML=`${lab} · <span class="${ch>=0?'up':'down'}">${pct(ch)}</span>`;
-  let lo=Infinity,hi=-Infinity;pts.forEach(p=>{lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])});myB.forEach(b=>{const v=b.px||b.p0;lo=Math.min(lo,v);hi=Math.max(hi,v)});if(tg){lo=Math.min(lo,tg);hi=Math.max(hi,tg)}if(avg){lo=Math.min(lo,avg);hi=Math.max(hi,avg)}trs.forEach(h=>{if(h.t>=from){lo=Math.min(lo,h.p);hi=Math.max(hi,h.p)}});
+  const ch=round&&tg?(pts[pts.length-1][1]/tg-1)*100:(pts[pts.length-1][1]/pts[0][1]-1)*100;note.innerHTML=`${lab}${round&&tg?' · vs price to beat':''} · <span class="${ch>=0?'up':'down'}">${pct(ch)}</span>`;
+  let lo=Infinity,hi=-Infinity;pts.forEach(p=>{lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])});myB.forEach(b=>{const v=b.px||b.p0;lo=Math.min(lo,v);hi=Math.max(hi,v)});if(tg){lo=Math.min(lo,tg);hi=Math.max(hi,tg)}{const sp=Math.max(hi-lo,hi*(round||mins<=15?.0015:.004)),near=v=>v>lo-sp&&v<hi+sp;if(avg&&near(avg)){lo=Math.min(lo,avg);hi=Math.max(hi,avg)}trs.forEach(h=>{if(h.t>=from&&near(h.p)){lo=Math.min(lo,h.p);hi=Math.max(hi,h.p)}})}
   if(hi===lo){hi+=hi*.001;lo-=lo*.001}const pd=(hi-lo)*.1;hi+=pd;lo-=pd;
+  /* glide: the live end of the line, the dot, the price tag and the scale ease toward each new price instead of jumping */
+  {const key=c.s+'|'+mins,tn=performance.now(),L=pts.length-1,tp=pts[L][1],rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(rm||AN.key!==key||!(AN.p>0)||Math.abs(tp/AN.p-1)>.05)AN={key,p:tp,lo,hi,tlo:lo,thi:hi,t:tn,raf:AN.raf};
+    else{/* zoom holds through small ticks: widen when the price nears an edge, tighten only after it has been too wide for 4 s */
+      const span=AN.thi-AN.tlo;if(lo<AN.tlo||hi>AN.thi){const m=(hi-lo)*.12;AN.tlo=Math.min(AN.tlo,lo-(lo<AN.tlo?m:0));AN.thi=Math.max(AN.thi,hi+(hi>AN.thi?m:0));AN.shr=0}
+      else if(hi-lo<span*.55){if(!AN.shr)AN.shr=tn;else if(tn-AN.shr>4000){AN.tlo=lo;AN.thi=hi;AN.shr=0}}else AN.shr=0;
+      lo=AN.tlo;hi=AN.thi;const dt=Math.min(250,tn-AN.t),k=1-Math.exp(-dt/170),kz=1-Math.exp(-dt/450);AN.t=tn;AN.p+=(tp-AN.p)*k;AN.lo+=(lo-AN.lo)*kz;AN.hi+=(hi-AN.hi)*kz}
+    const moving=Math.abs(AN.p-tp)>tp*2e-7||Math.abs(AN.lo-lo)>(hi-lo)*.003||Math.abs(AN.hi-hi)>(hi-lo)*.003;
+    if(!moving){AN.p=tp;AN.lo=lo;AN.hi=hi}
+    if((moving||(mins===1&&!rm))&&!AN.raf&&!document.hidden)AN.raf=requestAnimationFrame(()=>{AN.raf=0;draw()});
+    pts[L]=[pts[L][0],AN.p];lo=Math.min(AN.lo,AN.p);hi=Math.max(AN.hi,AN.p)}
   const t0=Math.min(from,pts[0][0]),Xt=t=>(t-t0)/Math.max(1,tEnd-t0)*PW,X=i=>Xt(pts[i][0]),Y=v=>PT+(hi-v)/(hi-lo)*PH;
   const lastP=pts[pts.length-1][1],upc=tg?lastP>=tg:lastP>=pts[0][1],col=upc?C.up:C.dn;
   /* background bands */
   if(hour)for(let q=0;q<4;q++){const qs=hs+q*BET_MS;if(qs>now)break;if(qs+BET_MS>now){x.fillStyle='#ffd23f0c';x.fillRect(Xt(qs),PT,Xt(Math.min(qs+BET_MS,tEnd))-Xt(qs),PH)}}
   if((round||hour)&&tEnd>now){const xn=Xt(now);x.fillStyle='#ffffff05';x.fillRect(xn,PT,PW-xn,PH)}
+  if(round&&lead){const xs=Xt(from+lead);x.fillStyle='#00000038';x.fillRect(0,PT,xs,PH);x.save();x.setLineDash([2,3]);x.strokeStyle=C.text;x.lineWidth=1;x.beginPath();x.moveTo(Math.round(xs)+.5,PT);x.lineTo(Math.round(xs)+.5,PT+PH);x.stroke();x.restore();x.font=F(10);x.fillStyle=C.text;x.fillText('Before',4,PT+12)}
   grid(Y,lo,hi);
   if(hour)for(let q=1;q<4;q++){const xx=Math.round(Xt(hs+q*BET_MS))+.5;x.strokeStyle=C.grid;x.lineWidth=1;x.beginPath();x.moveTo(xx,PT);x.lineTo(xx,PT+PH);x.stroke()}
   /* area + line */
