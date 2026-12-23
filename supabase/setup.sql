@@ -1421,7 +1421,7 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare d record; ga numeric; gb numeric; w uuid; na text; nb text;
 begin
   select * into d from public.duels where id = d_id for update;
-  if d.status = 'pending' and d.created_at < now() - interval '1 hour' then
+  if d.status = 'pending' and d.created_at < now() - interval '10 minutes' then
     update public.duels set status = 'canceled' where id = d.id;
     update public.profiles set cash = cash + d.wager where id = d.a;
     return;

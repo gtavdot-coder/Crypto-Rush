@@ -407,7 +407,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset" hidden>Bankrupt? Reset to $10,000</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
-    <footer>Crypto Rush v5.3.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v5.3.2 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -1477,7 +1477,7 @@ function duelSection(){if(!V5.duels.length)return '';const live=V5.duels.filter(
   return `<div class="fsec"><b>Duels</b>${live.map(duelRow).join('')}${old.length?`<div class="dim" style="font-size:12px;margin-top:6px">Recent</div>${old.map(duelRow).join('')}`:''}</div>`}
 let duelNick=null,duelMins=15;
 function openDuel(nick){duelNick=nick;duelMins=15;$('duelT').textContent='Duel '+nick;$('duelW').value='100';rDuel();$('duelm').classList.add('on')}
-function rDuel(){document.querySelectorAll('#duelL button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.dm===duelMins));const w=amount('duelW');$('duelH').textContent=w>st.cash?'Not enough cash':`You both put in ${money(w,0)}. Whoever gains the bigger % of their total value in ${duelMins===60?'1 hour':'15 minutes'} wins ${money(2*w,0)}. They have 1 hour to accept.`;$('duelGo').disabled=w>st.cash}
+function rDuel(){document.querySelectorAll('#duelL button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.dm===duelMins));const w=amount('duelW');$('duelH').textContent=w>st.cash?'Not enough cash':`You both put in ${money(w,0)}. Whoever gains the bigger % of their total value in ${duelMins===60?'1 hour':'15 minutes'} wins ${money(2*w,0)}. They have 10 minutes to accept.`;$('duelGo').disabled=w>st.cash}
 async function duelAct(fn,args,msg){try{await rpc(fn,args);if(msg)toast(msg)}catch(e){toast(e.message)}await sync();V5.at=0;loadV5(true)}
 
 /* ---- parlays ---- */
@@ -1561,7 +1561,7 @@ function showDuelIn(d){duelSeen.add(d.id);duelInId=d.id;$('duelInT').textContent
   $('duelInP').textContent=`You each put in ${money(+d.wager,0)}. Whoever gains the bigger % of their total value in ${d.mins===60?'1 hour':'15 minutes'} wins ${money(2*d.wager,0)}.`;$('duelIn').classList.add('on')}
 $('duelInYes').onclick=()=>{$('duelIn').classList.remove('on');duelAct('duel_respond',{duel_id:duelInId,accept:true},'Duel on! Best % gain wins.')};
 $('duelInNo').onclick=()=>{$('duelIn').classList.remove('on');duelAct('duel_respond',{duel_id:duelInId,accept:false},'Duel declined')};
-$('duelInLater').onclick=()=>{$('duelIn').classList.remove('on');toast('You can answer it on Home or the Friends board for the next hour')};
+$('duelInLater').onclick=()=>{$('duelIn').classList.remove('on');toast('You can answer it on Home or the Friends board for 10 minutes')};
 setInterval(pollDuels,10000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollDuels()});
 
 function start(d){load(d&&d.st);setMode('wait');tab(st.tab);connect();startStocks();initAcct()}
