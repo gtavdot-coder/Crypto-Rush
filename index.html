@@ -432,7 +432,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset" hidden>Bankrupt? Reset to $10,000</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
-    <footer>Crypto Rush v5.8.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v5.8.2 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -610,7 +610,7 @@ const HOT=['BTC','ETH','SOL','DOGE','NVDA','TSLA','AAPL','SPY'];
 const M={};ALL.forEach(([s,n,c,ref,cat])=>M[s]={s,n,c,price:0,open:0,hi:0,lo:0,series:[],ticks:[],bars:[],barsAt:0,ref,cat,stock:cat!=='crypto'});
 const simSet=new Set();
 const START=10000,KEY='cryptoRush.v1',BET_MS=900000;
-const TF=[[0,'Round','This 15-minute round'],[4,'Hour','This hour in 4 quarters'],[1,'Live','Last minute, live'],[5,'5m','Last 5 minutes'],[15,'15m','Last 15 minutes'],[30,'30m','Last 30 minutes'],[60,'1h','Last hour'],[120,'2h','Last 2 hours'],[180,'3h','Last 3 hours'],[360,'6h','Last 6 hours'],[720,'12h','Last 12 hours'],[1440,'24h','Last 24 hours'],[2880,'2d','Last 2 days'],[4320,'3d','Last 3 days'],[5760,'4d','Last 4 days'],[7200,'5d','Last 5 days'],[43200,'1M','Last month'],[900,'15m bars','15-minute bars']];
+const TF=[[0,'Round','This 15-minute round'],[4,'Hour','This hour in 4 quarters'],[1,'Live','Last minute, live'],[5,'5m','Last 5 minutes'],[15,'15m','Last 15 minutes'],[30,'30m','Last 30 minutes'],[120,'2h','Last 2 hours'],[180,'3h','Last 3 hours'],[360,'6h','Last 6 hours'],[720,'12h','Last 12 hours'],[1440,'24h','Last 24 hours'],[2880,'2d','Last 2 days'],[4320,'3d','Last 3 days'],[5760,'4d','Last 4 days'],[7200,'5d','Last 5 days'],[43200,'1M','Last month'],[900,'15m bars','15-minute bars']];
 /* Longer ranges load real past prices: Coinbase candles for coins, Kraken candles for stocks */
 const LONG={360:[300,5],720:[900,15],1440:[900,15],2880:[3600,60],4320:[3600,60],5760:[3600,60],7200:[3600,60],43200:[21600,240]};
 async function loadLong(c,mins){c.long=c.long||{};const L=c.long[mins];if(L&&(L.busy||Date.now()-L.at<60000))return;c.long[mins]=Object.assign(L||{pts:[]},{busy:1});const [g,ki]=LONG[mins];let pts=[];
@@ -635,7 +635,7 @@ const ic=(c,sz)=>`<span class="ic" style="background:${c.c}${sz?';width:'+sz+'px
 function load(o){try{const s=o||JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.cash==='number')st=Object.assign(st,s)}catch(e){}
   st.bets=st.bets||[];st.betLog=st.betLog||[];st.eb=st.eb||[];st.ebLog=st.ebLog||[];if(!['price','nfl','nba','wx','parlay'].includes(st.pf))st.pf='price';st.slip=Array.isArray(st.slip)?st.slip:[];if(![900000,3600000,86400000].includes(st.rl))st.rl=900000;st.hist=st.hist||[];st.hold=st.hold||{};
   for(const k in st.hold)if(!M[k]){st.cash+=st.hold[k].cost||0;delete st.hold[k]}
-  if(!M[st.sel])st.sel='BTC';if(!CATS.some(c=>c[0]===st.cat))st.cat='all';if(!TF.some(t=>t[0]===st.tf))st.tf=0;
+  if(!M[st.sel])st.sel='BTC';if(!CATS.some(c=>c[0]===st.cat))st.cat='all';if(st.tf===60)st.tf=4;if(!TF.some(t=>t[0]===st.tf))st.tf=0;
   if(st.tab==='live')st.tab='predict';if(!['home','markets','predict','mine','ranks'].includes(st.tab))st.tab='home'}
 function save(){if(online())return;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
