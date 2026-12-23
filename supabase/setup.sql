@@ -120,6 +120,65 @@ create or replace function public._blend_from() returns timestamptz
 language sql stable security definer set search_path = public as $$ select v::timestamptz from public.app_settings where k = 'blend_from' $$;
 create or replace function public._kp(s text) returns text
 language sql immutable as $$ select case s when 'BTC' then 'XBTUSD' when 'DOGE' then 'XDGUSD' else s || 'USD' end $$;
+-- v5.5: coin rounds use the average price of the minute before the start (price to beat) and before the end (result), like Kalshi.
+-- Rounds that start before avg_from keep the old opening/closing price rule.
+insert into public.app_settings values ('avg_from', to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')) on conflict (k) do nothing;
+create or replace function public._avg_from() returns timestamptz
+language sql stable security definer set search_path = public as $$ select v::timestamptz from public.app_settings where k = 'avg_from' $$;
+-- Robust average: drop any value more than 0.3% from the median, then average the rest.
+create or replace function public._robust(vals numeric[]) returns numeric
+language sql immutable as $$
+  with v as (select x from unnest(vals) x where x is not null and x > 0),
+       m as (select percentile_cont(0.5) within group (order by x) med from v)
+  select coalesce((select avg(x) from v, m where abs(x - m.med) <= m.med * 0.003), (select med::numeric from m)) $$;   -- nothing close: use the median
+create table if not exists public.avg60 (sym text not null, t timestamptz not null, v numeric, n int, final boolean not null default false, primary key (sym, t));
+alter table public.avg60 enable row level security;
+-- Average price over the minute [t - 60 s, t), from the 1-minute candles of Coinbase, Kraken and Bitstamp.
+create or replace function public._avg60(s text, t timestamptz) returns numeric
+language plpgsql security definer set search_path = public, extensions as $$
+declare r record; ep bigint := extract(epoch from t)::bigint - 60; j jsonb; e jsonb; a numeric; b numeric; c numeric; v numeric; n int;
+begin
+  select * into r from public.avg60 where sym = s and avg60.t = _avg60.t;
+  if r.final then return r.v; end if;
+  if now() < t then return null; end if;
+  begin
+    j := public._get('https://api.exchange.coinbase.com/products/' || s || '-USD/candles?granularity=60&start='
+         || to_char(to_timestamp(ep) at time zone 'utc','YYYY-MM-DD"T"HH24:MI:SS"Z"') || '&end=' || to_char(t at time zone 'utc','YYYY-MM-DD"T"HH24:MI:SS"Z"'));
+    select x into e from jsonb_array_elements(j) x where (x->>0)::bigint = ep;
+    if e is not null then a := ((e->>1)::numeric + (e->>2)::numeric + (e->>3)::numeric + (e->>4)::numeric) / 4; end if;
+  exception when others then a := null; end;
+  begin
+    j := public._get('https://api.kraken.com/0/public/OHLC?pair=' || public._kp(s) || '&interval=1&since=' || (ep - 1));
+    select x into e from jsonb_array_elements(public._kraken_rows(j)) x where (x->>0)::bigint = ep;
+    if e is not null then b := ((e->>1)::numeric + (e->>2)::numeric + (e->>3)::numeric + (e->>4)::numeric) / 4; end if;
+  exception when others then b := null; end;
+  begin
+    j := public._get('https://www.bitstamp.net/api/v2/ohlc/' || lower(s) || 'usd/?step=60&limit=1&start=' || ep);
+    select x into e from jsonb_array_elements(j->'data'->'ohlc') x where (x->>'timestamp')::bigint = ep;
+    if e is not null then c := ((e->>'open')::numeric + (e->>'high')::numeric + (e->>'low')::numeric + (e->>'close')::numeric) / 4; end if;
+  exception when others then c := null; end;
+  v := public._robust(array[a, b, c]); n := (a is not null)::int + (b is not null)::int + (c is not null)::int;
+  if v is null then return null; end if;
+  insert into public.avg60 values (s, t, v, n, now() >= t + interval '90 seconds' and (n >= 2 or now() >= t + interval '10 minutes'))
+    on conflict on constraint avg60_pkey do update set v = excluded.v, n = excluded.n, final = excluded.final;
+  return v;
+end $$;
+-- Price to beat (o) and result (c) for a coin round under the minute-average rule.
+create or replace function public._avgbar(s text, t timestamptz, secs int, out o numeric, out c numeric, out fin boolean)
+language plpgsql security definer set search_path = public, extensions as $$
+declare e timestamptz := t + make_interval(secs => secs);
+begin
+  o := public._avg60(s, t);
+  if now() >= e then c := public._avg60(s, e); end if;
+  fin := c is not null and coalesce((select final from public.avg60 where sym = s and avg60.t = e), false);
+end $$;
+-- Anyone can ask for a round's price to beat, so every screen shows the same number the server settles on.
+create or replace function public.round_open(s text, secs int default 900) returns numeric
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if secs not in (900, 3600, 86400) then raise exception 'Unknown round length'; end if;
+  return public._targetn(s, public._rstart(now(), secs), secs);
+end $$;
 create table if not exists public.bars_cache  (sym text primary key, data jsonb not null, at timestamptz not null);
 create table if not exists public.bars15 (
   sym text not null, t timestamptz not null, o numeric not null, c numeric not null, final boolean not null,
@@ -186,12 +245,16 @@ begin
   select price into p from public.price_cache where sym = s and at > now() - interval '2 seconds';
   if p is not null then return p; end if;
   if k = 'crypto' then
-    declare cb numeric; kr numeric;
+    -- Midpoint of the best bid and ask on Coinbase, Kraken and Bitstamp, with outliers dropped (v5.5)
+    declare cb numeric; kr numeric; bs numeric;
     begin
-      begin j := public._get('https://api.exchange.coinbase.com/products/' || s || '-USD/ticker'); cb := (j->>'price')::numeric; exception when others then cb := null; end;
-      begin j := public._get('https://api.kraken.com/0/public/Ticker?pair=' || public._kp(s)); kr := (public._kraken_rows(j)->'c'->>0)::numeric; exception when others then kr := null; end;
-      if kr <= 0 then kr := null; end if; if cb <= 0 then cb := null; end if;
-      p := case when cb is not null and kr is not null then (cb + kr) / 2 else coalesce(cb, kr) end;
+      begin j := public._get('https://api.exchange.coinbase.com/products/' || s || '-USD/ticker');
+        cb := coalesce(((j->>'bid')::numeric + (j->>'ask')::numeric) / 2, (j->>'price')::numeric); exception when others then cb := null; end;
+      begin j := public._kraken_rows(public._get('https://api.kraken.com/0/public/Ticker?pair=' || public._kp(s)));
+        kr := coalesce(((j->'a'->>0)::numeric + (j->'b'->>0)::numeric) / 2, (j->'c'->>0)::numeric); exception when others then kr := null; end;
+      begin j := public._get('https://www.bitstamp.net/api/v2/ticker/' || lower(s) || 'usd/');
+        bs := coalesce(((j->>'bid')::numeric + (j->>'ask')::numeric) / 2, (j->>'last')::numeric); exception when others then bs := null; end;
+      p := public._robust(array[cb, kr, bs]);
     end;
   else
     j := public._get('https://api.kraken.com/0/public/Ticker?asset_class=tokenized_asset&pair=' || s || 'xUSD');
@@ -239,6 +302,7 @@ create or replace function public._bar15(s text, t timestamptz, out o numeric, o
 language plpgsql security definer set search_path = public, extensions as $$
 declare j jsonb; e jsonb; k text := public._kind(s); ep bigint := extract(epoch from t)::bigint;
 begin
+  if k = 'crypto' and t >= public._avg_from() then select * into o, c, fin from public._avgbar(s, t, 900); return; end if;
   select b.o, b.c, b.final into o, c, fin from public.bars15 b where b.sym = s and b.t = _bar15.t;
   if fin then return; end if;
   if k = 'crypto' then
@@ -275,6 +339,7 @@ declare j jsonb; e jsonb; k text := public._kind(s); ep bigint := extract(epoch 
 begin
   if secs = 900 then select * into o, c, fin from public._bar15(s, t); return; end if;
   if secs not in (3600, 86400) then raise exception 'Unknown round length'; end if;
+  if k = 'crypto' and t >= public._avg_from() then select * into o, c, fin from public._avgbar(s, t, secs); return; end if;
   select b.o, b.c, b.final into o, c, fin from public.barsn b where b.sym = s and b.t = _barn.t and b.secs = _barn.secs;
   if fin then return; end if;
   if k = 'crypto' then
@@ -700,8 +765,10 @@ revoke all on function public._get(text), public._kind(text), public._price(text
   public._bar15(text, timestamptz), public._target(text, timestamptz), public._vol(text),
   public._chance_up(text, numeric, timestamptz, numeric), public._me(), public._refresh_held_prices(), public._values(),
   public._barn(text, timestamptz, int), public._targetn(text, timestamptz, int),
-  public._kbar(text, timestamptz, int), public._kp(text), public._blend_from()
+  public._kbar(text, timestamptz, int), public._kp(text), public._blend_from(),
+  public._avg_from(), public._avg60(text, timestamptz), public._avgbar(text, timestamptz, int)
   from public, anon, authenticated;
+grant execute on function public.round_open(text, int) to anon, authenticated;
 grant execute on function public.nickname_free(text), public.leaderboard(text, int), public.profile(text) to anon, authenticated;
 grant execute on function public.claim_nickname(text), public.import_wallet(numeric, jsonb), public.buy(text, numeric),
   public.sell(text, numeric), public.place_bet(text, text, numeric, int), public.cash_out(bigint), public.settle_my_bets(),

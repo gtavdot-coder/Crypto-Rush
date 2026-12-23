@@ -385,7 +385,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div id="pRush"></div>
     <div id="pRL"></div>
     <div class="head"><h2 id="pH">15 minute markets</h2><span class="dim num" style="font-size:13px" id="pWin"></span></div>
-    <p class="dim" style="margin:0 0 12px;font-size:14px">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p>
+    <p class="dim" style="margin:0 0 12px;font-size:14px">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. For coins, the price to beat is the average price over the minute before the round starts, and the result is the average over its last minute, like Kalshi. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p>
     <div class="prow" id="pHot"></div>
     <div class="head"><h2>Every coin and stock</h2><span class="dim" style="font-size:13px">Same round, Up or Down</span></div>
     <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="pq" type="search" placeholder="Search any coin or stock…" aria-label="Search coins and stocks" autocomplete="off"></label>
@@ -412,7 +412,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset" hidden>Bankrupt? Reset to $10,000</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
-    <footer>Crypto Rush v5.4 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v5.5 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -805,13 +805,21 @@ function setPrice(s,p,o,hi,lo){const c=M[s];if(!c||!(p>0))return;c.price=p;if(o)
   const tn=Date.now();c.ticks.push([tn,p]);if(c.ticks[0][0]<tn-120000)c.ticks=c.ticks.filter(q=>q[0]>=tn-120000);
   dirty=true;if((detailOpen||sheetMode)&&s===st.sel&&!selT)selT=setTimeout(()=>{selT=0;$('dPrice').textContent=money(M[st.sel].price);rDetail();if(sheetMode)rSheet();draw()},150)}
 function setMode(m){mode=m;$('dot').className='dot '+(m==='live'?'live':m==='sim'?'sim':'');$('dot').title=m==='live'?'Live prices':m==='sim'?'Practice prices':'Connecting…';
-  $('src').textContent=(m==='sim'?'Live crypto prices could not load here, so they are simulated for practice. ':'Coin prices are the average of the Coinbase and Kraken public feeds. ')+'Stock prices are Kraken xStocks, tokenized shares that track the real stock.'}
+  $('src').textContent=(m==='sim'?'Live crypto prices could not load here, so they are simulated for practice. ':'Coin prices are the midpoint of the best bid and ask on Coinbase, Kraken and (for BTC and ETH) Bitstamp, averaged. ')+'Stock prices are Kraken xStocks, tokenized shares that track the real stock.'}
 async function loadHist(s){try{const r=await fetch(`https://api.exchange.coinbase.com/products/${s}-USD/candles?granularity=60`);if(!r.ok)return;const d=await r.json();if(!Array.isArray(d))return;const c=M[s];
   const pts=d.slice(0,190).reverse().map(k=>[k[0]*1000,k[4]]);if(pts.length){c.series=pts.concat(c.series.filter(p=>p[0]>pts[pts.length-1][0]));if(!c.price)c.price=pts[pts.length-1][1];dirty=true}}catch(e){}}
 let ws,tries=0,simT;
 /* Blended coin price: average of the latest Coinbase and Kraken trades (a feed older than 20 s is left out). The server uses the same blend. */
-const CBP={},KRP={};
-function mixP(s){const n=Date.now(),a=CBP[s],b=KRP[s],ok=x=>x&&x[0]>0&&n-x[1]<20000;return ok(a)&&ok(b)?(a[0]+b[0])/2:ok(a)?a[0]:ok(b)?b[0]:0}
+const CBP={},KRP={},BSP={};
+/* v5.5: each feed gives the midpoint of its best bid and ask. Feeds older than 20 s are left out, and any more than 0.3% from the middle value is dropped. The server does the same. */
+function robust(v){v=v.filter(x=>x>0);if(!v.length)return 0;const o=[...v].sort((a,b)=>a-b),m=o.length%2?o[(o.length-1)/2]:(o[o.length/2-1]+o[o.length/2])/2,k=v.filter(x=>Math.abs(x-m)<=m*.003);return k.length?k.reduce((a,b)=>a+b,0)/k.length:m}
+function mixP(s){const n=Date.now(),ok=x=>x&&x[0]>0&&n-x[1]<20000?x[0]:0;return robust([ok(CBP[s]),ok(KRP[s]),ok(BSP[s])])}
+/* Bitstamp's live order book for Bitcoin and Ethereum (WebSocket, no key needed) */
+let bws;function startBitstamp(){try{bws=new WebSocket('wss://ws.bitstamp.net')}catch(e){return}
+  bws.onopen=()=>['btcusd','ethusd'].forEach(p=>bws.send(JSON.stringify({event:'bts:subscribe',data:{channel:'order_book_'+p}})));
+  bws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.event!=='data'||!m.data||!m.data.bids)return;const cs=m.channel.replace('order_book_','').replace(/usd$/,'').toUpperCase(),b=+(m.data.bids[0]||[])[0],a=+(m.data.asks[0]||[])[0];
+    if(M[cs]&&b>0&&a>0){BSP[cs]=[(a+b)/2,Date.now()];if(mode==='live')setPrice(cs,mixP(cs),0,0,0)}};
+  bws.onclose=()=>setTimeout(startBitstamp,15000)}
 const KPAIR=s=>s==='BTC'?'XBTUSD':s==='DOGE'?'XDGUSD':s+'USD';
 // Watchdog: Bitcoin trades many times a second, so 6 quiet seconds means the stream stalled. Reconnect right away.
 function cbCheck(){if(mode==='live'&&ws&&cbLast&&Date.now()-cbLast>6000&&document.visibilityState==='visible'){cbLast=Date.now();tries=0;try{ws.close()}catch(e){}}}
@@ -821,7 +829,7 @@ function connect(){try{ws=new WebSocket('wss://ws-feed.exchange.coinbase.com')}c
   ws.onopen=()=>ws.send(JSON.stringify({type:'subscribe',product_ids:COINS.map(c=>c[0]+'-USD'),channels:['ticker']}));
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.type!=='ticker')return;
     if(mode!=='live'){clearTimeout(giveUp);stopSim();setMode('live');tries=0;COINS.forEach(c=>loadHist(c[0]))}
-    const cs=m.product_id.split('-')[0];CBP[cs]=[+m.price,cbLast=Date.now()];setPrice(cs,mixP(cs),+m.open_24h,+m.high_24h,+m.low_24h)};
+    const cs=m.product_id.split('-')[0],bb=+m.best_bid,ba=+m.best_ask;CBP[cs]=[bb>0&&ba>0?(bb+ba)/2:+m.price,cbLast=Date.now()];setPrice(cs,mixP(cs),+m.open_24h,+m.high_24h,+m.low_24h)};
   ws.onclose=()=>{clearTimeout(giveUp);if(mode==='live')setMode('wait');tries++;if(tries>=2&&mode!=='live')startSim();setTimeout(connect,tries<=1?300:Math.min(30000,2000*tries))}}
 function seedSim(s){const c=M[s];if(simSet.has(s))return;simSet.add(s);let v=c.price||c.ref;const now=Date.now();if(!c.open)c.open=v*(1+(Math.random()-.5)*.06);
   if(c.series.length<2){c.series=[];for(let i=189;i>=0;i--){v*=1+(Math.random()-.5)*.003;c.series.push([now-i*60000,v])}c.price=v}
@@ -842,7 +850,7 @@ async function pollStocks(){let got=0;const S=STOCKS.filter(([s])=>!kBad.has(s))
 function startStocks(){try{kws=new WebSocket('wss://ws.kraken.com/v2')}catch(e){kws=null}
   if(kws){kws.onopen=()=>kws.send(JSON.stringify({method:'subscribe',params:{channel:'ticker',symbol:STOCKS.map(([s])=>s+'x/USD').concat(COINS.map(([s])=>s+'/USD'))}}));
     kws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.channel!=='ticker'||!Array.isArray(m.data))return;
-      for(const d of m.data){const sy=String(d.symbol||''),p=+d.last;if(!/x\/USD$/.test(sy)){const cs=sy.replace(/\/USD$/,'');if(M[cs]&&!M[cs].stock&&p>0){KRP[cs]=[p,Date.now()];if(mode==='live')setPrice(cs,mixP(cs),0,0,0)}continue}const s=sy.replace(/x\/USD$/,''),c=M[s];if(!c||!c.stock||!(p>0))continue;kLast=Date.now();if(simSet.has(s))unSim(s);setPrice(s,p,d.change_pct!=null?p/(1+d.change_pct/100):0,+d.high||0,+d.low||0)}};
+      for(const d of m.data){const sy=String(d.symbol||''),p=+d.last;if(!/x\/USD$/.test(sy)){const cs=sy.replace(/\/USD$/,'');if(M[cs]&&!M[cs].stock&&p>0){KRP[cs]=[+d.bid>0&&+d.ask>0?(+d.bid+ +d.ask)/2:p,Date.now()];if(mode==='live')setPrice(cs,mixP(cs),0,0,0)}continue}const s=sy.replace(/x\/USD$/,''),c=M[s];if(!c||!c.stock||!(p>0))continue;kLast=Date.now();if(simSet.has(s))unSim(s);setPrice(s,p,d.change_pct!=null?p/(1+d.change_pct/100):0,+d.high||0,+d.low||0)}};
     kws.onclose=()=>setTimeout(startStocks,15000)}
   setTimeout(async()=>{if(Date.now()-kLast<15000)return;const n=await pollStocks();if(!n){STOCKS.forEach(([s])=>{if(!M[s].price)seedSim(s)});return}
     clearInterval(kPoll);kPoll=setInterval(()=>{if(Date.now()-kLast>15000)pollStocks()},15000)},8000)}
@@ -881,10 +889,11 @@ const rStart=t=>Math.floor(t/RL())*RL(),rEnd=t=>rStart(t)+RL();
 /* opening price of the current 1 hour or daily bar (days start at midnight UTC, like the exchanges) */
 const OPN={};
 async function loadOpen(c,L,k){const key=c.s+':'+L+':'+k;if(OPN[key]!==undefined)return;OPN[key]=null;
-  try{let o=0,half=false;if(!c.stock){const [a,b]=await Promise.allSettled([fetch(`https://api.exchange.coinbase.com/products/${c.s}-USD/candles?granularity=${L/1000}&start=${new Date(k).toISOString()}&end=${new Date(k+L).toISOString()}`).then(r=>r.json()),fetch(`https://api.kraken.com/0/public/OHLC?pair=${KPAIR(c.s)}&interval=${L/60000}&since=${k/1000-1}`).then(r=>r.json())]);
-      const row=a.status==='fulfilled'&&Array.isArray(a.value)&&a.value.find(x=>x[0]*1000===k),kj=b.status==='fulfilled'&&b.value.result,kk=kj&&Object.keys(kj).find(x=>x!=='last'),kr=kk&&kj[kk].find(v=>v[0]*1000===k);
-      const o1=row?+row[3]:0,o2=kr?+kr[1]:0;o=o1&&o2?(o1+o2)/2:(o1||o2);half=!(o1&&o2)}
-    else{const r=await fetch(`https://api.kraken.com/0/public/OHLC?asset_class=tokenized_asset&interval=${L/60000}&pair=${c.s}xUSD&since=${k/1000-1}`);const j=await r.json();const kk=j.result&&Object.keys(j.result).find(x=>x!=='last'),row=kk&&j.result[kk].find(v=>v[0]*1000===k);if(row)o=+row[1]}
+  try{let o=0,half=false;if(!c.stock&&sb){try{o=+await rpc('round_open',{s:c.s,secs:L/1000})||0;half=Date.now()-k<120000}catch(e){o=0}}
+    if(!c.stock&&!o){const t0=k/1000-60;const [a,b]=await Promise.allSettled([fetch(`https://api.exchange.coinbase.com/products/${c.s}-USD/candles?granularity=60&start=${new Date(k-60000).toISOString()}&end=${new Date(k).toISOString()}`).then(r=>r.json()),fetch(`https://api.kraken.com/0/public/OHLC?pair=${KPAIR(c.s)}&interval=1&since=${t0-1}`).then(r=>r.json())]);
+      const row=a.status==='fulfilled'&&Array.isArray(a.value)&&a.value.find(x=>x[0]===t0),kj=b.status==='fulfilled'&&b.value.result,kk=kj&&Object.keys(kj).find(x=>x!=='last'),kr=kk&&kj[kk].find(v=>v[0]===t0);
+      o=robust([row?(+row[1]+ +row[2]+ +row[3]+ +row[4])/4:0,kr?(+kr[1]+ +kr[2]+ +kr[3]+ +kr[4])/4:0]);half=!(row&&kr)}
+    if(c.stock){const r=await fetch(`https://api.kraken.com/0/public/OHLC?asset_class=tokenized_asset&interval=${L/60000}&pair=${c.s}xUSD&since=${k/1000-1}`);const j=await r.json();const kk=j.result&&Object.keys(j.result).find(x=>x!=='last'),row=kk&&j.result[kk].find(v=>v[0]*1000===k);if(row)o=+row[1]}
     OPN[key]=o||0;if(!o||half)setTimeout(()=>{delete OPN[key];if(c.tg)delete c.tg[L+':'+k]},30000);dirty=true}catch(e){setTimeout(()=>{delete OPN[key]},30000)}}
 function target(c){const now=Date.now(),L=RL(),k=rStart(now),tk=L+':'+k;c.tg=c.tg||{};if(c.tg[tk])return c.tg[tk];
   const mb=st.bets.find(b=>b.s===c.s&&b.end===k+L&&b.p0);if(mb)return c.tg[tk]=mb.p0;   /* your bet's price to beat */
@@ -928,6 +937,8 @@ function ncdf(z){const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),
 function bShares(b){return b.n||b.stake*2}
 function cashValue(b){const c=M[b.s];if(!c||!c.price)return 0;let p=chanceUp(c,b.p0,b.end);if(b.dir!=='hi')p=1-p;
   const bid=Math.max(0,Math.min(99,Math.round(p*100)-1));return Math.floor(bShares(b)*bid)/100}
+/* Average of the live prices seen in the minute before t (coins), used for guest results like the server's minute average */
+function avgTicks(c,t){if(c.stock)return 0;const w=c.ticks.filter(q=>q[0]>=t-60000&&q[0]<t);return w.length>=5?w.reduce((a,q)=>a+q[1],0)/w.length:0}
 function priceAt(c,t){if(Date.now()-t<20000)return c.price;let v=0;for(const q of c.series){if(q[0]<=t)v=q[1];else break}return v&&c.series.length&&c.series[c.series.length-1][0]>=t?v:c.price}
 function placeBet(){if(online())return srvBet();const c=M[st.sel],a=amount('stake'),now=Date.now();if(!c.price||a<=0||a>st.cash+1e-9)return;
   if(rEnd(now)-now<10000){toast('This round is closing. Try again in a few seconds.');return}
@@ -939,7 +950,7 @@ function cashOut(id){if(online())return srvCashOut(id);const i=st.bets.findIndex
   st.betLog.unshift(Object.assign({},b,{p1:M[b.s]?.price||b.p0,res:'cashout',pay:v,end:Date.now()}));st.betLog=st.betLog.slice(0,100);save();toast(`Sold for ${money(v,2)} · ${b.s} ${b.dir==='hi'?'Up':'Down'}`);renderAll(true);draw();if(!flipping)showRC(rcBet(st.betLog[0]))}
 function settleBets(){if(online())return srvSettle();const now=Date.now();let ch=0;
   st.bets=st.bets.filter(b=>{const c=M[b.s];if(!c){st.cash+=b.stake;ch=1;return false}if(now<b.end||!c.price)return true;
-    const p1=priceAt(c,b.end),res=p1===b.p0?'push':(b.dir==='hi')===(p1>b.p0)?'win':'lose',pay=res==='win'?(b.rush?b.stake+(bShares(b)-b.stake)*1.5:bShares(b)):res==='push'?b.stake:0;
+    const p1=avgTicks(c,b.end)||priceAt(c,b.end),res=p1===b.p0?'push':(b.dir==='hi')===(p1>b.p0)?'win':'lose',pay=res==='win'?(b.rush?b.stake+(bShares(b)-b.stake)*1.5:bShares(b)):res==='push'?b.stake:0;
     st.cash+=pay;st.betLog.unshift(Object.assign({},b,{p1,res,pay}));ch=1;showRC(rcBet(st.betLog[0]));
     toast(res==='win'?`${b.s} ${b.dir==='hi'?'Up':'Down'} won! +${money(pay,2)}`:res==='push'?`${b.s} ended exactly even, money returned`:`${b.s} ${b.dir==='hi'?'Up':'Down'} lost ${money(b.stake,2)}`);return false});
   if(ch){st.betLog=st.betLog.slice(0,100);save();dirty=true}}
@@ -1577,7 +1588,7 @@ function actLabel(a){const v=+a.usd,m=v>=1?'$'+Math.round(v).toLocaleString('en-
 setInterval(()=>{if(!detailOpen||!actQ.length)return;const a=actQ.shift(),F=$('actF');if(F.children.length>14)F.firstChild.remove();const [c,t]=actLabel(a),e=document.createElement('span');e.className=c;e.textContent=t;e.title=a.k;F.appendChild(e);setTimeout(()=>e.remove(),7200)},450);
 setInterval(pollAct,3000);
 
-function start(d){load(d&&d.st);setMode('wait');tab(st.tab);connect();startStocks();initAcct()}
+function start(d){load(d&&d.st);setMode('wait');tab(st.tab);connect();startStocks();startBitstamp();initAcct()}
 window.claude?.hot?.snapshot?.(()=>({st}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
