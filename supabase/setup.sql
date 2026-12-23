@@ -687,7 +687,7 @@ begin
     'slot_best', coalesce((select max(pay - bet) from public.spins where user_id = pid), 0),
     'spins', (select count(*) from public.spins where user_id = pid),
     'fav',  (select sym from (select sym from public.trades where user_id = pid union all select sym from public.bets where user_id = pid) s group by sym order by count(*) desc limit 1),
-    'level', public._level(public._xp(pid)), 'badges', public._badges(pid), 'streak', public._streak(pid),
+    'level', public._plevel(pid), 'badges', public._badges(pid), 'streak', public._streak(pid),
     'trophies', coalesce((select jsonb_agg(jsonb_build_object('week', week, 'place', place) order by week desc) from public.trophies where user_id = pid), '[]')
   );
 end $$;
@@ -1677,7 +1677,10 @@ language sql stable security definer set search_path = public, extensions as $$
         + 50 * (select count(*) from public.mission_claims where user_id = u)
         + 30 * (select count(*) from public.duels where (a = u or b = u) and status = 'done')
         + least(500, (select count(*) from public.spins where user_id = u)))::int $$;
-create or replace function public._level(xp int) returns int language sql immutable as $$ select floor(sqrt(xp / 40.0))::int + 1 $$;
+create or replace function public._level(xp int) returns int language sql immutable as $$ select least(50, floor(sqrt(xp / 40.0))::int + 1) $$;   -- top level is 50
+-- The owner always has the top level.
+create or replace function public._plevel(uid uuid) returns int language sql stable security definer set search_path = public, extensions as $$
+  select case when coalesce((select is_admin from public.profiles where id = uid), false) then 50 else public._level(public._xp(uid)) end $$;
 create or replace function public._badges(u uuid) returns jsonb
 language sql stable security definer set search_path = public, extensions as $$
   select coalesce(jsonb_agg(b), '[]') from (
@@ -1723,10 +1726,11 @@ begin
 end $$;
 create or replace function public.my_progress() returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me(); xp int := public._xp(u); lv int := public._level(xp); ws timestamptz := public._week_start();
+declare u uuid := public._me(); xp int := public._xp(u); lv int := public._plevel(u); ws timestamptz := public._week_start();
 begin
   perform public._season_close();
-  return jsonb_build_object('xp', xp, 'level', lv, 'lvl_from', (lv - 1) * (lv - 1) * 40, 'lvl_to', lv * lv * 40,
+  return jsonb_build_object('xp', case when lv >= 50 then greatest(xp, 1) else xp end, 'level', lv, 'max', lv >= 50,
+    'lvl_from', case when lv >= 50 then 0 else (lv - 1) * (lv - 1) * 40 end, 'lvl_to', case when lv >= 50 then greatest(xp, 1) else lv * lv * 40 end,
     'badges', public._badges(u), 'streak', public._streak(u), 'rush', public.rush_now(),
     'week', coalesce((select round(sum(pay - stake), 2) from public.results where user_id = u and at >= ws and kind in ('sell','bet','ebet','parlay','duel')), 0),
     'trophies', coalesce((select jsonb_agg(jsonb_build_object('week', week, 'place', place) order by week desc) from public.trophies where user_id = u), '[]'));
@@ -1745,7 +1749,7 @@ language sql stable security definer set search_path = public, extensions as $$
 revoke all on function public._friend_ids(uuid), public._squad(uuid, text, text, timestamptz),
   public._close(uuid, text, bigint, text, numeric, numeric, text, text, text, timestamptz, boolean), public._eres(text, text, text, text, numeric),
   public._val(uuid), public._duel_settle(bigint), public._leg_res(jsonb), public._streak(uuid, timestamptz), public._mission_prog(uuid, text, timestamptz),
-  public._xp(uuid), public._badges(uuid), public._season_close() from public, anon, authenticated;
+  public._xp(uuid), public._plevel(uuid), public._badges(uuid), public._season_close() from public, anon, authenticated;
 grant execute on function public.rush_now(), public.season_info() to anon, authenticated;
 grant execute on function public.duel_challenge(text, numeric, int), public.duel_respond(bigint, boolean), public.duel_cancel(bigint), public.my_duels(),
   public.place_parlay(jsonb, numeric), public.settle_my_parlays(), public.my_parlays(), public.my_missions(), public.mission_claim(text),
