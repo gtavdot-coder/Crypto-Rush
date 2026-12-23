@@ -821,7 +821,21 @@ create table if not exists public.slot_jackpot (
   last_amount numeric, last_at timestamptz, last_nick text
 );
 alter table public.slot_jackpot enable row level security;
-insert into public.slot_jackpot(id, pool) values (1, 5000) on conflict do nothing;
+insert into public.slot_jackpot(id, pool) values (1, 5000) on conflict do nothing;   -- old single pool, no longer used (v7.3)
+-- v7.3: works like a casino machine. Pick a denomination (1c, 5c, 25c, $1, $5, $25) and a bet of 20, 40, 80, 200 or 400 credits
+-- (bet = credits x denomination, so $0.20 to $10,000). Each denomination has its own GRAND pool: it starts at 200,000 credits,
+-- grows by 0.7% of the paid spins at that denomination, and pays pool x (credits / 400), so a max bet wins all of it.
+create table if not exists public.slot_pools (
+  denom numeric primary key,
+  pool numeric not null,
+  last_amount numeric, last_at timestamptz, last_nick text
+);
+alter table public.slot_pools enable row level security;
+insert into public.slot_pools(denom, pool) select d, d * 200000 from unnest(array[0.01, 0.05, 0.25, 1, 5, 25]::numeric[]) v(d) on conflict do nothing;
+create or replace function public._denom(b numeric) returns numeric language sql immutable as $$
+  select case when b >= 1000 then 25 when b >= 200 then 5 when b >= 20 then 1 when b >= 5 then 0.25 when b >= 1 then 0.05 else 0.01 end::numeric $$;   -- only for a bet sent without a denomination
+create or replace function public._pools() returns jsonb language sql stable security definer set search_path = public, extensions as $$
+  select coalesce(jsonb_object_agg(trim_scale(denom)::text, pool), '{}') from public.slot_pools $$;
 -- Free guess: 3 a day. Guess if BTC's next full minute closes up or down. Nothing at stake; a right guess earns 1 spin.
 create table if not exists public.free_guess (
   id      bigserial primary key,
@@ -911,7 +925,9 @@ begin
 end $$;
 
 create or replace function public.jackpot_pool() returns jsonb language sql stable security definer set search_path = public, extensions as $$
-  select jsonb_build_object('pool', pool, 'last_amount', last_amount, 'last_at', last_at, 'last_nick', last_nick) from public.slot_jackpot where id = 1 $$;
+  select jsonb_build_object('pools', public._pools(), 'pool', (select pool from public.slot_pools where denom = 1),
+    'last_amount', l.last_amount, 'last_at', l.last_at, 'last_nick', l.last_nick, 'last_denom', l.denom)
+  from (select 1) one left join lateral (select * from public.slot_pools where last_at is not null order by last_at desc limit 1) l on true $$;
 
 create or replace function public.my_slot() returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
@@ -925,7 +941,7 @@ begin
     'earn_today', case when s.earn_day = d then s.earn_today else 0 end, 'earn_cap', 20,
     'guesses_left', greatest(0, 3 - (select count(*) from public.free_guess where user_id = u and day = d)),
     'guess', (select jsonb_build_object('dir', dir, 'minute', minute, 'status', status, 'o', o, 'c', c) from public.free_guess where user_id = u order by at desc limit 1),
-    'pool', (select pool from public.slot_jackpot where id = 1));
+    'pool', (select pool from public.slot_pools where denom = 1), 'pools', public._pools());
 end $$;
 
 -- Daily free spins: 3, plus 1 for each day in a row (up to 8). Resets at midnight Central.
@@ -943,10 +959,11 @@ begin
 end $$;
 
 drop function if exists public.spin(numeric);
-create or replace function public.spin(bet numeric, use_earned boolean default false) returns jsonb
+drop function if exists public.spin(numeric, boolean);
+create or replace function public.spin(bet numeric, use_earned boolean default false, den numeric default null) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 declare u uuid := public._play(); s record; g int[] := '{}'; kind text := 'cash'; i int; r int; sy int; c int; ways int; len int; tm numeric := 0;
-        w jsonb := '[]'; k int; fs int := 0; won numeric; left_cash numeric; jpool numeric; jamt numeric := 0; tier text; x float8;
+        w jsonb := '[]'; k int; fs int := 0; won numeric; left_cash numeric; jpool numeric; jamt numeric := 0; tier text; x float8; dn numeric;
         pay numeric[] := '{0,0,1,5,25,0.8,3,10,0.6,2,6,0.5,1.5,5,0.25,0.6,2,0.25,0.6,2,0.2,0.5,1.5,0.2,0.5,1.5,0.2,0.5,1.5}';
 begin
   insert into public.slot_state(user_id) values (u) on conflict do nothing;
@@ -954,9 +971,10 @@ begin
   if s.free_left > 0 then kind := 'free'; bet := s.free_bet;
   elsif use_earned then
     if s.earned < 1 then raise exception 'No earned spins left'; end if;
-    kind := 'earned'; bet := 25;
+    kind := 'earned'; bet := 25; den := 1;
   else
-    if bet is null or bet < 1 then raise exception 'Minimum bet is $1'; end if;
+    if den is not null and (den not in (0.01, 0.05, 0.25, 1, 5, 25) or round(bet / den, 6) not in (20, 40, 80, 200, 400)) then raise exception 'Pick a denomination and a bet of 20, 40, 80, 200 or 400 credits'; end if;
+    if bet is null or bet < 0.2 then raise exception 'Minimum bet is $0.20'; end if;
     if bet > 10000 then raise exception 'Maximum bet is $10,000'; end if;
     bet := round(bet, 2);
     perform 1 from public.profiles where id = u and cash >= bet for update;
@@ -977,19 +995,20 @@ begin
   end loop;
   k := (select count(*) from unnest(g) v(z) where z = 1);
   if k >= 3 then fs := 8; end if;
-  select j.pool into jpool from public.slot_jackpot j where id = 1 for update;
-  if kind = 'cash' then jpool := jpool + bet * 0.01; end if;
+  dn := coalesce(den, public._denom(bet));
+  select j.pool into jpool from public.slot_pools j where j.denom = dn for update;
+  if kind = 'cash' then jpool := jpool + bet * 0.007; end if;
   if kind <> 'free' then
     x := random();
     tier := case when x < 1 / 150000.0 then 'GRAND' when x < 1 / 150000.0 + 1 / 20000.0 then 'MAJOR'
                  when x < 1 / 150000.0 + 1 / 20000.0 + 1 / 1500.0 then 'MINOR' when x < 1 / 150000.0 + 1 / 20000.0 + 1 / 1500.0 + 1 / 150.0 then 'MINI' end;
     if tier = 'GRAND' then
-      jamt := round(jpool * least(1, bet / 100), 2); jpool := jpool - jamt;
-      update public.slot_jackpot set last_amount = jamt, last_at = now(), last_nick = (select nickname from public.profiles where id = u) where id = 1;
+      jamt := round(jpool * least(1, bet / (dn * 400)), 2); jpool := dn * 200000;
+      update public.slot_pools set last_amount = jamt, last_at = now(), last_nick = (select nickname from public.profiles where id = u) where denom = dn;
     elsif tier is not null then jamt := bet * case tier when 'MAJOR' then 100 when 'MINOR' then 20 else 5 end;
     end if;
   end if;
-  update public.slot_jackpot set pool = greatest(5000, round(jpool, 2)) where id = 1;   -- the pool never drops under $5,000
+  update public.slot_pools set pool = greatest(dn * 200000, round(jpool, 2)) where denom = dn;   -- never under 200,000 credits
   won := round(bet * tm, 2) + jamt;
   update public.profiles set cash = cash - (case when kind = 'cash' then bet else 0 end) + won where id = u returning cash into left_cash;
   update public.slot_state set
@@ -999,13 +1018,14 @@ begin
   where user_id = u returning * into s;
   insert into public.spins(user_id, bet, reels, pay, kind) values (u, bet, g, won, kind);
   return jsonb_build_object('grid', to_jsonb(g), 'wins', w, 'coins', k, 'free_add', fs, 'kind', kind, 'bet', bet, 'jackpot', jamt, 'tier', tier,
-    'pool', greatest(5000, round(jpool, 2)), 'pay', won, 'cash', left_cash, 'free_left', s.free_left, 'free_bet', s.free_bet, 'earned', s.earned);
+    'pool', greatest(dn * 200000, round(jpool, 2)), 'denom', dn, 'pools', public._pools(), 'pay', won, 'cash', left_cash, 'free_left', s.free_left, 'free_bet', s.free_bet, 'earned', s.earned);
 end $$;
 
 revoke all on function public._reel(int), public._slot_earn(uuid), public._guess_settle(uuid) from public, anon, authenticated;
-grant execute on function public.spin(numeric, boolean), public.my_slot(), public.claim_spins(), public.free_guess(text) to authenticated;
-revoke execute on function public.spin(numeric, boolean), public.my_slot(), public.claim_spins(), public.free_guess(text) from anon, public;
+grant execute on function public.spin(numeric, boolean, numeric), public.my_slot(), public.claim_spins(), public.free_guess(text) to authenticated;
+revoke execute on function public.spin(numeric, boolean, numeric), public.my_slot(), public.claim_spins(), public.free_guess(text) from anon, public;
 grant execute on function public.jackpot_pool() to anon, authenticated;
+revoke execute on function public._pools() from public, anon, authenticated;
 
 ------------------------------------------------------------------
 -- Owner tools. Only players with is_admin = true can use these.

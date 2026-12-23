@@ -421,6 +421,10 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 .tmeter{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
 .tmeter div{display:grid;justify-items:center;background:#000a;border:1px solid #ffcf5a55;border-radius:12px;padding:4px 2px}
 .tmeter span{font-size:10px;font-weight:900;letter-spacing:.14em;color:#ffcf5a}.tmeter b{font-size:15px;color:#fff}
+.tmeter b small{display:block;text-align:center;font-size:10px;font-weight:600;color:#cfc6ef}
+.sden{grid-template-columns:repeat(6,1fr)!important}.sden button{padding-left:0;padding-right:0}
+.sdl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:2px 2px 6px}.sden{margin-bottom:10px}
+.amt.crd{display:grid;place-items:center;gap:0;padding:4px 0}.amt.crd b{font-size:26px;line-height:1.1}.amt.crd small{font-size:11px;color:var(--dim)}
 .mscene.tg .mres{min-height:46px;margin:6px 0 0}
 @media(min-width:1000px){.mscene.tg .mreels{--h:clamp(70px,calc((100dvh - 600px)/3),128px)}.tface{width:110px}.ttitle{font-size:46px}}
 @media(prefers-reduced-motion:reduce){.mscene.tg::before,.mwinb{animation:none}}
@@ -536,7 +540,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
     <div class="head"><h2>How it works</h2></div>
     <div class="card hiw"><b>15 minute, 1 hour and daily markets</b><p class="dim">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. For coins, the price to beat is the average price over the minute before the round starts, and the result is the average over its last minute, like Kalshi. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p></div>
-    <footer>Crypto Rush v7.2.3 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v7.3 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -614,20 +618,22 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
   <div class="sl-top"><button class="ib" id="slBack" aria-label="Close slots"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><h2>Rush Slots</h2><button class="ib" id="slSnd" aria-label="Sound is off" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w1" d="M17 9a4 4 0 0 1 0 6"/><path class="x1" d="M17 9l4 6M21 9l-4 6"/></svg></button><span class="num slc" id="slCash"></span></div>
   <div class="mscene tg" id="cab">
     <div class="tjp" aria-label="Jackpots">
-      <div class="tj grand"><span>GRAND JACKPOT</span><b class="num" id="mJpV">$5,000.00</b></div>
+      <div class="tj grand"><span>GRAND JACKPOT · <i id="jpDen" style="font-style:normal">DENOM $10</i></span><b class="num" id="mJpV">$5,000.00</b></div>
       <div class="tjr"><div class="tj major"><span>MAJOR</span><b class="num" id="jMaj"></b></div><div class="tj minor"><span>MINOR</span><b class="num" id="jMin"></b></div><div class="tj mini"><span>MINI</span><b class="num" id="jMini"></b></div></div>
     </div>
     <div class="thero" aria-hidden="true"><div class="tface"><svg viewBox="0 0 100 100"><use href="#ms2"/></svg></div><div class="ttitle"><span>MARKET</span><span>RUSH</span></div></div>
     <div class="mfree" id="mFree" hidden></div>
     <div class="mwin-wrap"><div class="mreels" id="reels"><div class="mreel"><div class="mstrip"></div></div><div class="mreel"><div class="mstrip"></div></div><div class="mreel"><div class="mstrip"></div></div><div class="mreel"><div class="mstrip"></div></div><div class="mreel"><div class="mstrip"></div></div></div>
       <div class="mwinb" id="mWinB" hidden><span class="t"></span><b class="num"></b><small></small></div></div>
-    <div class="tmeter"><div><span>BET</span><b class="num" id="mBetV"></b></div><div><span>WIN</span><b class="num" id="mWinV">$0.00</b></div><div><span>CASH</span><b class="num" id="mCashV"></b></div></div>
+    <div class="tmeter"><div><span>BET</span><b class="num" id="mBetV"></b></div><div><span>WIN</span><b class="num" id="mWinV">$0.00</b></div><div><span>CREDITS</span><b class="num" id="mCashV"></b></div></div>
     <div class="mres" id="sRes" role="status"></div>
   </div>
   <div class="mctl">
-    <div class="sbet"><button id="sMinus" aria-label="Lower bet">−</button><div class="amt"><span>$</span><input id="sBet" inputmode="decimal" autocomplete="off" value="10" aria-label="Bet per spin"></div><button id="sPlus" aria-label="Raise bet">+</button></div>
+    <div class="sdl dim">Denomination</div>
+    <div class="schips sden" id="sDen" role="group" aria-label="Denomination"><button data-den=".01">1¢</button><button data-den=".05">5¢</button><button data-den=".25">25¢</button><button data-den="1">$1</button><button data-den="5">$5</button><button data-den="25">$25</button></div>
+    <div class="sbet"><button id="sMinus" aria-label="Fewer credits">−</button><div class="amt crd"><b class="num" id="sCr">20</b><small>credits</small></div><button id="sPlus" aria-label="More credits">+</button></div>
     <div class="mline dim" id="sLine"></div>
-    <div class="schips" id="sChips"><button data-sb="1">$1</button><button data-sb="10">$10</button><button data-sb="100">$100</button><button data-sb="1000">$1K</button><button data-sb="10000">$10K</button></div>
+    <div class="schips" id="sChips" role="group" aria-label="Bet in credits"><button data-sb="20">20</button><button data-sb="40">40</button><button data-sb="80">80</button><button data-sb="200">200</button><button data-sb="400">400 MAX</button></div>
     <button class="spinb" id="spinB">SPIN</button>
     <div class="mopt"><button id="sFast" aria-pressed="false">⚡ Fast spin</button><button id="sAuto">Auto spin</button></div>
     <div class="mauto" id="sAutoM" hidden><span class="dim">Spin</span><button data-auto="10">10</button><button data-auto="25">25</button><button data-auto="50">50</button><button data-auto="100">100</button><span class="dim">times</span></div>
@@ -635,7 +641,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="slast" id="sLast"></div>
   </div>
   <details class="ptab" id="sPt"><summary>Payouts and how it works</summary><div id="sPay"></div></details>
-  <p class="dim mfoot">Play money only. No ads, ever. Bets from $1 to $10,000. Paid spins pay back about 90% over time, jackpots included.</p>
+  <p class="dim mfoot">Play money only. No ads, ever. Pick a denomination from 1¢ to $25 and bet 20 to 400 credits ($0.20 to $10,000). Paid spins pay back about 90% over time, jackpots included.</p>
 </div><div id="slFx" aria-hidden="true"></div></section>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="gGo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset=".5" stop-color="#ffc83a"/><stop offset="1" stop-color="#c98500"/></linearGradient>
@@ -1336,7 +1342,7 @@ setInterval(()=>{if(online()&&!busy&&!touching&&document.visibilityState==='visi
 /* ===== Rush Slots "Market Rush" (play money). Signed in: the server spins and counts free spins. Guest: spins on this device with the same odds. ===== */
 /* One table for the game, the same as the server's spin() in setup.sql. Paid spins pay back 90.01% over time. */
 const SLOT={w:[[0,3,2,3,6,6,8,8,13,13,13],[4,3,2,3,6,6,8,8,13,13,13]],pay:{2:[1,5,25],3:[.8,3,10],4:[.6,2,6],5:[.5,1.5,5],6:[.25,.6,2],7:[.25,.6,2],8:[.2,.5,1.5],9:[.2,.5,1.5],10:[.2,.5,1.5]},
-  jpMin:5000,tiers:[['MAJOR',100,1/20000],['MINOR',20,1/1500],['MINI',5,1/150]],grandP:1/150000,freeSpins:8,earnedBet:25,
+  jpMin:5000,denoms:[.01,.05,.25,1,5,25],credits:[20,40,80,200,400],jpFloor:d=>d*200000,jpIn:.007,tiers:[['MAJOR',100,1/20000],['MINOR',20,1/1500],['MINI',5,1/150]],grandP:1/150000,freeSpins:8,earnedBet:25,
   names:['Wild','Bonus coin','Bitcoin','Ether','Gold bars','Green chart','TSLA','NVDA','AAPL','AMZN','META']};
 const SKEY='cryptoRush.slot',SNDK='cryptoRush.sound';
 let slotOn=false,spinning=false,lastSpins=[],grid=[3,8,6,7,2,9,4,10,3,6,5,8,9,3,7],SL=null,autoLeft=0,fast=false,freeRun=0,snd=localStorage.getItem(SNDK)==='1',lastWin=0,winBT=0;
@@ -1346,11 +1352,16 @@ function evalGrid(g){const wins=[];let tm=0;for(let sy=2;sy<=10;sy++){let ways=1
     if(n>=3){const m=ways*SLOT.pay[sy][n-3];wins.push({s:sy,n,ways,m});tm+=m}}
   const k=g.filter(x=>x===1).length;return {wins,tm,coins:k,free_add:k>=3?SLOT.freeSpins:0}}
 /* guest state on this device */
-function gSlot(){let s={};try{s=JSON.parse(localStorage.getItem(SKEY)||'{}')||{}}catch(e){}return Object.assign({free_left:0,free_bet:0,earned:0,daily_day:'',streak:0,pool:SLOT.jpMin},s)}
+function gSlot(){let s={};try{s=JSON.parse(localStorage.getItem(SKEY)||'{}')||{}}catch(e){}return Object.assign({free_left:0,free_bet:0,earned:0,daily_day:'',streak:0,pool:SLOT.jpMin},s,{pools:Object.assign(Object.fromEntries(SLOT.denoms.map(d=>[dkey(d),SLOT.jpFloor(d)])),Object.fromEntries(Object.entries(s.pools||{}).filter(([k])=>SLOT.denoms.includes(+k))))})}
+const denomOf=b=>b>=1000?25:b>=200?5:b>=20?1:b>=5?.25:b>=1?.05:.01;
+const dkey=d=>String(+d);const denL=d=>d<1?Math.round(d*100)+'¢':'$'+d;
+let slDen=1,slCr=20;try{const j=JSON.parse(localStorage.getItem('cryptoRush.den')||'null');if(j&&SLOT.denoms.includes(j.d)&&SLOT.credits.includes(j.c)){slDen=j.d;slCr=j.c}}catch(e){}
+const curBet=()=>Math.round(slDen*slCr*100)/100;
+function setDen(d,c){if(d!=null)slDen=d;if(c!=null)slCr=c;try{localStorage.setItem('cryptoRush.den',JSON.stringify({d:slDen,c:slCr}))}catch(e){}rSlot()}
 const gSave=s=>{try{localStorage.setItem(SKEY,JSON.stringify(s))}catch(e){}};
 const cDay=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'});
 const prevDay=d=>{const t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()-1);return t.toISOString().slice(0,10)};
-function guestView(){const s=gSlot(),d=cDay(),st0=s.daily_day===prevDay(d)?s.streak:0;return {free_left:s.free_left,free_bet:s.free_bet,earned:s.earned,earned_bet:SLOT.earnedBet,daily_ready:s.daily_day!==d,daily_next:3+Math.min(st0,5),streak:s.daily_day>=prevDay(d)?s.streak:0,pool:s.pool,guest:true}}
+function guestView(){const s=gSlot(),d=cDay(),st0=s.daily_day===prevDay(d)?s.streak:0;return {free_left:s.free_left,free_bet:s.free_bet,earned:s.earned,earned_bet:SLOT.earnedBet,daily_ready:s.daily_day!==d,daily_next:3+Math.min(st0,5),streak:s.daily_day>=prevDay(d)?s.streak:0,pool:s.pools[1],pools:s.pools,guest:true}}
 async function loadSlot(){if(online()){try{SL=await rpc('my_slot')}catch(e){SL=SL||{err:e.message}}}else SL=guestView();rSlot()}
 /* sound: off unless the player turns it on */
 let actx=null;function tone(f,d=.08,v=.05,type='sine',delay=0){if(!snd)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+delay;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
@@ -1360,7 +1371,7 @@ function payTable(){const ic=i=>`<svg viewBox="0 0 100 100"><use href="#ms${i}"/
   `<div class="pr"><span>${ic(0)}</span><b>Wild: on reels 2, 3 and 4, stands in for any symbol except the bonus coin</b></div>`+
   [2,3,4,5,6,7,8,9,10].map(i=>`<div class="pr"><span>${ic(i)}</span><b class="num">3 ${f(SLOT.pay[i][0])} · 4 ${f(SLOT.pay[i][1])} · 5 ${f(SLOT.pay[i][2])}</b></div>`).join('')+
   `<div class="pr"><span>${ic(1)}${ic(1)}${ic(1)}</span><b class="num">3+ anywhere: 8 free spins</b></div>`+
-  `<p><b>Jackpots</b> can land on any paid or earned spin: MINI pays 5× your bet, MINOR 20×, MAJOR 100×. The GRAND grows by 1% of every paid spin and never drops below $5,000. A bet of $100 or more wins all of it, smaller bets win their share (a $10 bet wins 10%).</p><p>Bitcoin is the rarest symbol and pays the most. Paid spins pay back about 90% over time, jackpots and free spins included.</p>`}
+  `<p><b>Jackpots</b> can land on any paid or earned spin: MINI pays 5× your bet, MINOR 20×, MAJOR 100×. Each denomination has its own GRAND, like a casino machine. It starts at 200,000 credits and grows with every paid spin at that denomination. A 400-credit max bet wins all of it, and smaller bets win their share (200 credits wins half).</p><p>Bitcoin is the rarest symbol and pays the most. Paid spins pay back about 90% over time, jackpots and free spins included.</p>`}
 $('sPay').innerHTML=payTable();
 function drawReels(){document.querySelectorAll('#reels .mstrip').forEach((el,i)=>{el.style.transition='none';el.style.transform='translateY(0)';el.innerHTML=[0,1,2].map(r=>symH(grid[i*3+r])).join('')})}
 let gTimer=0;
@@ -1374,22 +1385,20 @@ function rEarn(){const E=$('sEarn');if(!SL){E.innerHTML='<span class="dim">Loadi
   const n=SL.earned||0;E.innerHTML=`<div class="row"><span>🎁 Earned spins <b class="n num">${n}</b> <span class="dim">· each plays a $${SLOT.earnedBet} spin free</span></span></div>
    <div class="btns">${SL.daily_ready?`<button class="go" id="sDaily">Claim today's ${SL.daily_next} free spins</button>`:`<button disabled>Today's spins claimed${SL.streak>1?' · '+SL.streak+' day streak':''}</button>`}${n>0?`<button id="sUseE">Use 1 earned spin</button>`:''}</div>
    ${guessH()}<details><summary class="dim" style="font-size:13px;cursor:pointer;margin-top:8px">How to earn more spins</summary><ul><li>Every day: 3 free spins, plus 1 more for each day in a row (up to 8)</li>${SL.guest?'<li>Sign in to also earn spins by playing</li>':`<li>Level up: +3 · New badge: +2 · Daily mission: +1</li><li>Free guess: 3 a day, +1 spin for each right guess</li><li>Win a duel: +3 · Every 3 Up/Down wins: +1</li><li>Up to ${SL.earn_cap||20} spins a day from playing (${SL.earn_today||0} so far today)</li>`}<li>Winnings from free spins are yours to keep, even with $0 in your wallet</li></ul></details>`}
-function rSlot(){if(!$('slCash'))return;$('slCash').textContent=money(st.cash,2);const v=amount('sBet');document.querySelectorAll('#sChips button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sb===v));
-  $('sLine').textContent='243 ways to win';const fl=SL&&SL.free_left>0,B=$('spinB');B.classList.toggle('free',!!fl);
+function rSlot(){if(!$('slCash'))return;$('slCash').textContent=money(st.cash,2);const v=curBet();document.querySelectorAll('#sChips button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sb===slCr));document.querySelectorAll('#sDen button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.den===slDen));$('sCr').textContent=slCr;
+  $('sLine').textContent=`Bet ${money(v,v%1?2:0)} · ${slCr} credits × ${denL(slDen)} · 243 ways`;const fl=SL&&SL.free_left>0,B=$('spinB');B.classList.toggle('free',!!fl);
   B.innerHTML=spinning?'SPINNING…':fl?`FREE SPIN<small>${SL.free_left} left · ${money(+SL.free_bet,2)} each</small>`:autoLeft>0?`STOP AUTO<small>${autoLeft} spins left</small>`:`SPIN<small>${money(v||0,v%1?2:0)}${matchMedia('(pointer:fine)').matches?' · or press Space':''}</small>`;
   B.disabled=spinning&&!(autoLeft>0);$('sAuto').textContent=autoLeft>0?`Stop auto (${autoLeft})`:'Auto spin';$('sFast').setAttribute('aria-pressed',fast);
-  if(SL&&SL.pool!=null)$('mJpV').textContent=money(+SL.pool,2);{const b=fl?+SL.free_bet:(v||0);$('jMaj').textContent=money(b*100,0);$('jMin').textContent=money(b*20,0);$('jMini').textContent=money(b*5,b*5%1?2:0);$('mBetV').textContent=money(b,b%1?2:0);$('mCashV').textContent=money(st.cash,2)}
+  {const b0=fl?+SL.free_bet:v,dn=fl?denomOf(b0):slDen,pl=SL&&SL.pools&&SL.pools[dkey(dn)]!=null?+SL.pools[dkey(dn)]:SLOT.jpFloor(dn),sh=Math.min(1,b0/(dn*400));$('mJpV').textContent=money(pl*sh,2);$('jpDen').textContent=`${denL(dn)} · ${sh>=1?'MAX BET':Math.round(sh*100)+'% AT THIS BET'}`}{const b=fl?+SL.free_bet:(v||0);$('jMaj').textContent=money(b*100,0);$('jMin').textContent=money(b*20,0);$('jMini').textContent=money(b*5,b*5%1?2:0);$('mBetV').innerHTML=`${fl?money(b,b%1?2:0):slCr+' cr'}<small>${fl?'free':money(b,b%1?2:0)}</small>`;$('mCashV').innerHTML=`${Math.floor(st.cash/slDen+1e-9).toLocaleString('en-US')}<small>${money(st.cash,2)}</small>`}
   const F=$('mFree');F.hidden=!fl&&!freeRun;if(fl||freeRun)F.textContent=fl?`FREE SPINS · ${SL.free_left} left`:'FREE SPINS DONE';
   $('sLast').innerHTML=(lastWin?`<span class="up">Last win ${money(lastWin,2)}</span>`:'')+lastSpins.map(x=>`<span class="num ${x>0?'up':'dim'}">${x>0?'+'+money(x,2):'–'}</span>`).join('');rEarn()}
 function openSlots(){if(slotOn)return;{const pt=$('sPt');if(pt&&matchMedia('(min-width:1000px)').matches)pt.open=true}if(sheetMode)closeSheet();slotOn=true;$('slotv').classList.add('on');$('slotv').setAttribute('aria-hidden','false');pushNav();
   if(!$('sRes').innerHTML)$('sRes').innerHTML='<span class="d">Match 3 or more from the left. 3 bonus coins give free spins.</span>';drawReels();rSlot();loadSlot()}
 function closeSlots(fromPop){if(!slotOn)return;slotOn=false;autoLeft=0;$('slotv').classList.remove('on');$('slotv').setAttribute('aria-hidden','true');if(!fromPop)popNav()}
-function setBet(v){v=Math.max(1,Math.min(10000,v));$('sBet').value=v%1?v.toFixed(2):String(v);rSlot()}
-$('sMinus').onclick=()=>{const v=amount('sBet');setBet([...BETS].reverse().find(b=>b<v)||1)};
-$('sPlus').onclick=()=>{const v=amount('sBet');setBet(BETS.find(b=>b>v)||10000)};
-const BETS=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000];
-$('sChips').onclick=e=>{const b=e.target.closest('[data-sb]');if(b)setBet(+b.dataset.sb)};
-$('sBet').addEventListener('input',rSlot);
+const CR=SLOT.credits;$('sMinus').onclick=()=>{if(!spinning)setDen(null,CR[Math.max(0,CR.indexOf(slCr)-1)])};
+$('sPlus').onclick=()=>{if(!spinning)setDen(null,CR[Math.min(CR.length-1,CR.indexOf(slCr)+1)])};
+$('sChips').onclick=e=>{const b=e.target.closest('[data-sb]');if(b&&!spinning)setDen(null,+b.dataset.sb)};
+$('sDen').onclick=e=>{const b=e.target.closest('[data-den]');if(b&&!spinning)setDen(+b.dataset.den,null)};
 $('actSel').onchange=e=>{st.af=e.target.value;try{localStorage.setItem('cryptoRush.af',st.af)}catch(x){}save();rMine()};
 $('slotBtn').onclick=()=>slotOn?closeSlots():openSlots();$('lowCash').onclick=()=>openSlots();$('slBack').onclick=()=>closeSlots();
 $('slSnd').setAttribute('aria-pressed',snd);$('slSnd').setAttribute('aria-label',snd?'Sound is on':'Sound is off');
@@ -1406,18 +1415,18 @@ const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function coins(n){if(reduce())return;const F=$('slFx'),R=$('cab').getBoundingClientRect();for(let i=0;i<n;i++){const c=document.createElement('i');c.style.left=(R.left+R.width*(.15+Math.random()*.7))+'px';c.style.top=(R.top+R.height*.75)+'px';
   c.style.setProperty('--x',(Math.random()*160-80)+'px');c.style.setProperty('--y',-(160+Math.random()*260)+'px');c.style.setProperty('--d',(2.4+Math.random()*1.6)+'s');c.style.animationDelay=(Math.random()*.9)+'s';F.appendChild(c);setTimeout(()=>c.remove(),5000)}}
 function countUp(el,to,ms){if(reduce()||ms<50){el.textContent='+'+money(to,2);return}const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);el.textContent='+'+money(to*e,2);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
-async function spin(useEarned){if(spinning)return;const fl=SL&&SL.free_left>0;const bet=Math.round(amount('sBet')*100)/100;
-  if(!fl&&!useEarned){if(bet<1)return toast('Minimum bet is $1');if(bet>10000)return toast('Maximum bet is $10,000');if(bet>st.cash+1e-9){autoLeft=0;rSlot();return toast(SL&&SL.earned>0?'Not enough cash. Use an earned free spin below.':'Not enough cash. Claim your daily free spins below.')}}
+async function spin(useEarned){if(spinning)return;const fl=SL&&SL.free_left>0;const bet=curBet();
+  if(!fl&&!useEarned){if(bet<.2)return toast('Minimum bet is $0.20');if(bet>10000)return toast('Maximum bet is $10,000');if(bet>st.cash+1e-9){autoLeft=0;rSlot();return toast(SL&&SL.earned>0?'Not enough cash. Use an earned free spin below.':'Not enough cash. Claim your daily free spins below.')}}
   if(useEarned&&!(SL&&SL.earned>0))return;
   spinning=true;clearTimeout(winBT);$('mWinB').hidden=true;document.querySelectorAll('#reels .mcell.hit').forEach(c=>c.classList.remove('hit'));
   $('sRes').className='mres';$('sRes').innerHTML='<span class="d">Good luck…</span>';
   const kind=fl?'free':useEarned?'earned':'cash',B=kind==='free'?+SL.free_bet:kind==='earned'?SLOT.earnedBet:bet;if(kind==='cash'){st.cash-=bet;rTop()}rSlot();
-  let r;if(online()){try{r=await rpc('spin',{bet:B,use_earned:kind==='earned'});r.grid=r.grid.map(Number)}catch(e){if(kind==='cash')st.cash+=bet;spinning=false;autoLeft=0;rTop();rSlot();$('sRes').innerHTML='';return toast(e.message)}}
+  let r;if(online()){try{r=await rpc('spin',kind==='cash'?{bet:B,use_earned:false,den:slDen}:{bet:B,use_earned:kind==='earned'});r.grid=r.grid.map(Number)}catch(e){if(kind==='cash')st.cash+=bet;spinning=false;autoLeft=0;rTop();rSlot();$('sRes').innerHTML='';return toast(e.message)}}
   else{const g=Array.from({length:15},(_,i)=>rnd(Math.floor(i/3))),ev=evalGrid(g),pay=Math.round(B*ev.tm*100)/100,s=gSlot();
     if(kind==='free')s.free_left--;if(kind==='earned')s.earned--;if(ev.free_add){s.free_left+=ev.free_add;if(kind!=='free')s.free_bet=B}
-    if(kind==='cash')s.pool+=B*.01;let jamt=0,tier=null;
-    if(kind!=='free'){const a=new Uint32Array(1);crypto.getRandomValues(a);let x=a[0]/4294967296;if(x<SLOT.grandP){tier='GRAND';jamt=Math.round(s.pool*Math.min(1,B/100)*100)/100;s.pool-=jamt}else{x-=SLOT.grandP;for(const [t,m,pp] of SLOT.tiers){if(x<pp){tier=t;jamt=B*m;break}x-=pp}}}
-    s.pool=Math.max(SLOT.jpMin,Math.round(s.pool*100)/100);gSave(s);
+    const dn=kind==='cash'?slDen:kind==='earned'?1:denomOf(B),pk=dkey(dn);if(kind==='cash')s.pools[pk]+=B*SLOT.jpIn;let jamt=0,tier=null;
+    if(kind!=='free'){const a=new Uint32Array(1);crypto.getRandomValues(a);let x=a[0]/4294967296;if(x<SLOT.grandP){tier='GRAND';jamt=Math.round(s.pools[pk]*Math.min(1,B/(dn*400))*100)/100;s.pools[pk]=SLOT.jpFloor(dn)}else{x-=SLOT.grandP;for(const [t,m,pp] of SLOT.tiers){if(x<pp){tier=t;jamt=B*m;break}x-=pp}}}
+    s.pools[pk]=Math.max(SLOT.jpFloor(dn),Math.round(s.pools[pk]*100)/100);gSave(s);
     r=Object.assign({grid:g,pay:pay+jamt,jackpot:jamt,tier,kind,bet:B,cash:null},ev)}
   const strips=[...document.querySelectorAll('#reels .mstrip')],H=strips[0].parentElement.clientHeight/3,rm=reduce();let longest=0;
   strips.forEach((el,i)=>{const fin=[r.grid[i*3],r.grid[i*3+1],r.grid[i*3+2]],old=[grid[i*3],grid[i*3+1],grid[i*3+2]];
@@ -1431,11 +1440,11 @@ async function spin(useEarned){if(spinning)return;const fl=SL&&SL.free_left>0;co
   grid=r.grid.slice();await new Promise(z=>setTimeout(z,rm?50:longest*1000+120));
   strips.forEach((el,i)=>{el.style.transition='none';el.innerHTML=[0,1,2].map(k=>symH(grid[i*3+k])).join('');el.style.transform='translateY(0)'});
   if(r.cash!=null)st.cash=+r.cash;else st.cash+=r.pay;if(!online())save();
-  if(online()){SL.free_left=+r.free_left;SL.free_bet=+r.free_bet;SL.earned=+r.earned;if(r.pool!=null)SL.pool=+r.pool}else SL=guestView();
+  if(online()){SL.free_left=+r.free_left;SL.free_bet=+r.free_bet;SL.earned=+r.earned;if(r.pool!=null)SL.pool=+r.pool;if(r.pools)SL.pools=r.pools}else SL=guestView();
   const net=r.pay-(r.kind==='cash'?r.bet:0);lastSpins.unshift(r.pay>0?r.pay:0);lastSpins=lastSpins.slice(0,8);if(r.pay>0)lastWin=r.pay;
   /* show the win */
   const cells=strips.map(el=>[...el.children]);(r.wins||[]).forEach(w=>{for(let ri=0;ri<+w.n;ri++)for(let k=0;k<3;k++){const v=grid[ri*3+k];if(v===+w.s||(v===0&&ri>0))cells[ri][k]&&cells[ri][k].classList.add('hit')}});
-  if(r.coins>=3)grid.forEach((s,ix)=>{if(s===1){const c=cells[Math.floor(ix/3)][ix%3];c&&c.classList.add('hit')}});$('mWinV').textContent=money(r.pay,2);
+  if(r.coins>=3)grid.forEach((s,ix)=>{if(s===1){const c=cells[Math.floor(ix/3)][ix%3];c&&c.classList.add('hit')}});{const dn=r.kind==='cash'?slDen:r.kind==='earned'?1:denomOf(+r.bet);$('mWinV').innerHTML=`${Math.round(r.pay/dn).toLocaleString('en-US')} cr<small>${money(r.pay,2)}</small>`}
   const x=r.pay/(r.bet||1),R=$('sRes');
   if(r.pay>0){const tier=r.tier?r.tier+' JACKPOT!':x>=50?'MEGA WIN':x>=15?'HUGE WIN':x>=5?'BIG WIN':'WIN';
     if(r.tier||x>=10){const W=$('mWinB');W.querySelector('.t').textContent=r.tier?r.tier+' JACKPOT!':'WINNER!';W.querySelector('small').textContent=r.free_add?`+${r.free_add} free spins`:'';W.hidden=false;countUp(W.querySelector('b'),r.pay,fast?300:1800);winBT=setTimeout(()=>{W.hidden=true},fast?1400:3600)}R.className='mres'+(x>=5?' big':'');R.innerHTML=`<span class="t">${tier}</span><b class="num">+$0.00</b>${r.free_add?`<span class="d">+${r.free_add} free spins!</span>`:''}`;
