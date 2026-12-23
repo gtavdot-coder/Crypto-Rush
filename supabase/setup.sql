@@ -1183,7 +1183,39 @@ create or replace function public._cities() returns table(code text, name text, 
 language sql immutable as $$ values
   ('CHI','Chicago',41.88,-87.63,'America/Chicago'), ('NYC','New York',40.71,-74.01,'America/New_York'),
   ('LAX','Los Angeles',34.05,-118.24,'America/Los_Angeles'), ('MIA','Miami',25.76,-80.19,'America/New_York'),
-  ('DAL','Dallas',32.78,-96.80,'America/Chicago'), ('DEN','Denver',39.74,-104.99,'America/Denver') $$;
+  ('DAL','Dallas',32.78,-96.80,'America/Chicago'), ('DEN','Denver',39.74,-104.99,'America/Denver'),
+  ('ATL','Atlanta',33.75,-84.39,'America/New_York'), ('BOS','Boston',42.36,-71.06,'America/New_York'),
+  ('SEA','Seattle',47.61,-122.33,'America/Los_Angeles'), ('PHX','Phoenix',33.45,-112.07,'America/Phoenix'),
+  ('HOU','Houston',29.76,-95.37,'America/Chicago'), ('PHL','Philadelphia',39.95,-75.17,'America/New_York'),
+  ('SFO','San Francisco',37.77,-122.42,'America/Los_Angeles'), ('MSP','Minneapolis',44.98,-93.27,'America/Chicago'),
+  ('DET','Detroit',42.33,-83.05,'America/Detroit'), ('STL','St. Louis',38.63,-90.20,'America/Chicago'),
+  ('MCI','Kansas City',39.10,-94.58,'America/Chicago'), ('MSY','New Orleans',29.95,-90.07,'America/Chicago'),
+  ('LAS','Las Vegas',36.17,-115.14,'America/Los_Angeles'), ('SLC','Salt Lake City',40.76,-111.89,'America/Denver'),
+  ('PDX','Portland',45.52,-122.68,'America/Los_Angeles'), ('DCA','Washington DC',38.91,-77.04,'America/New_York'),
+  ('BNA','Nashville',36.16,-86.78,'America/Chicago'), ('BUF','Buffalo',42.89,-78.88,'America/New_York'),
+  ('ANC','Anchorage',61.22,-149.90,'America/Anchorage'), ('HNL','Honolulu',21.31,-157.86,'Pacific/Honolulu') $$;
+
+-- One Open-Meteo call covers every city (cached 15 minutes; an older copy is used if the service is busy)
+create or replace function public._wxall() returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare d jsonb; old jsonb; url text;
+begin
+  select f.data into d from public.feed_cache f where f.k = 'wxall' and f.at > now() - interval '15 minutes';
+  if d is not null then return d; end if;
+  select f.data into old from public.feed_cache f where f.k = 'wxall' and f.at > now() - interval '6 hours';
+  select 'https://api.open-meteo.com/v1/forecast?latitude=' || string_agg(lat::text, ',' order by n) || '&longitude=' || string_agg(lon::text, ',' order by n) ||
+         '&hourly=temperature_2m&daily=temperature_2m_min,precipitation_probability_max,rain_sum,snowfall_sum,wind_gusts_10m_max' ||
+         '&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&forecast_days=3'
+    into url from public._cities() with ordinality as x(code, name, lat, lon, tz, n);
+  begin
+    d := public._get(url);
+  exception when others then return old;
+  end;
+  if jsonb_typeof(d) = 'object' then d := jsonb_build_array(d); end if;
+  if jsonb_typeof(d) <> 'array' then return old; end if;
+  insert into public.feed_cache as f (k, data, at) values ('wxall', d, now()) on conflict (k) do update set data = excluded.data, at = excluded.at;
+  return d;
+end $$;
 
 drop function if exists public._cached(text, text, int);
 create or replace function public._cached(ck text, url text, secs int) returns jsonb
@@ -1327,13 +1359,16 @@ end $$;
 drop function if exists public._wx(text);
 create or replace function public._wx(city text, wday date) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare c record; d jsonb; loc timestamp; obs numeric; fc numeric; cur numeric; i int; t timestamp; v numeric;
+declare c record; d jsonb; loc timestamp; obs numeric; fc numeric; cur numeric; i int; t timestamp; v numeric; di int;
 begin
-  select * into c from public._cities() x where x.code = city;
+  select x.*, n into c from public._cities() with ordinality as x(code, name, lat, lon, tz, n) where x.code = city;
   if not found then return null; end if;
-  d := public._cached('wx:' || city, 'https://api.open-meteo.com/v1/forecast?latitude=' || c.lat || '&longitude=' || c.lon ||
-        '&hourly=temperature_2m&temperature_unit=fahrenheit&timezone=' || replace(c.tz, '/', '%2F') || '&forecast_days=2', 600);
+  d := public._wxall() -> (c.n::int - 1);
+  if d is null then return null; end if;
   loc := now() at time zone c.tz;
+  for i in 0 .. coalesce(jsonb_array_length(d->'daily'->'time'), 0) - 1 loop
+    if (d->'daily'->'time'->>i)::date = wday then di := i; end if;
+  end loop;
   for i in 0 .. jsonb_array_length(d->'hourly'->'time') - 1 loop
     t := (d->'hourly'->'time'->>i)::timestamp; v := (d->'hourly'->'temperature_2m'->>i)::numeric;
     if v is null then continue; end if;
@@ -1341,8 +1376,10 @@ begin
     if t::date <> wday then continue; end if;
     if t <= loc then obs := greatest(coalesce(obs, v), v); else fc := greatest(coalesce(fc, v), v); end if;
   end loop;
-  return jsonb_build_object('city', c.code, 'name', c.name, 'day', wday, 'obs', obs, 'fc', fc, 'now', cur, 'today', loc::date = wday,
-    'local_hour', extract(hour from loc), 'hours_left', greatest(0, extract(epoch from (wday + 1) - loc) / 3600));
+  return jsonb_build_object('city', c.code, 'name', c.name, 'day', wday, 'obs', obs, 'fc', fc, 'now', cur, 'today', loc::date = wday, 'ahead', wday > loc::date,
+    'local_hour', extract(hour from loc), 'hours_left', greatest(0, extract(epoch from (wday + 1) - loc) / 3600),
+    'lo', d->'daily'->'temperature_2m_min'->di, 'rp', d->'daily'->'precipitation_probability_max'->di, 'rain', d->'daily'->'rain_sum'->di,
+    'snow', d->'daily'->'snowfall_sum'->di, 'gust', d->'daily'->'wind_gusts_10m_max'->di);
 end $$;
 
 create or replace function public._wx_p(w jsonb, line int) returns float8
@@ -1354,6 +1391,21 @@ begin
   return public._ncdf((greatest(coalesce(fc, obs), coalesce(obs, fc)) - line - 0.5) / (1 + 2.5 * sqrt(least(hl, 48) / 24)));
 end $$;
 
+-- Low, rain, snow and wind markets: chance that Yes wins. They are offered 1 and 2 days ahead and close when the day starts there,
+-- so nothing about the day is known yet when bets close. Rain and snow prices lean on the forecast's chance of rain, which is rougher.
+create or replace function public._wx_p2(w jsonb, typ text, line int) returns float8
+language plpgsql immutable as $$
+declare hl float8 := greatest(1, least((w->>'hours_left')::float8, 72)); lo float8 := (w->>'lo')::float8; rp float8 := coalesce((w->>'rp')::float8, 0) / 100;
+        sn float8 := coalesce((w->>'snow')::float8, 0); gu float8 := (w->>'gust')::float8; p float8;
+begin
+  if typ = 'LO' then if lo is null then return null; end if; p := public._ncdf((line - 0.5 - lo) / (1 + 2.5 * sqrt(hl / 24)));
+  elsif typ = 'WIND' then if gu is null then return null; end if; p := public._ncdf((gu - line) / (4 + 3 * sqrt(hl / 24)));
+  elsif typ = 'RAIN' then p := rp * case when sn >= 0.1 then 0.6 else 1 end;
+  elsif typ = 'SNOW' then p := rp * case when sn >= 0.5 then 0.9 when sn >= 0.1 then 0.75 when sn > 0 then 0.4 else 0.1 end;
+  else return null; end if;
+  return least(0.97, greatest(0.03, p));
+end $$;
+
 -- A weather market takes bets until 3 PM local time on its day
 create or replace function public._wx_open(w jsonb) returns boolean
 language sql immutable as $$ select not (w->>'today')::boolean or (w->>'local_hour')::int < 15 $$;
@@ -1362,7 +1414,7 @@ language sql immutable as $$ select not (w->>'today')::boolean or (w->>'local_ho
 -- Today's market is only offered if its line was set before 10 AM local (so the answer is not already known).
 create or replace function public.weather_markets() returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare c record; w jsonb; lnv int; dd date; acc jsonb := '[]';
+declare c record; w jsonb; lnv int; dd date; acc jsonb := '[]'; ty text;
 begin
   for c in select * from public._cities() loop
     for dd in select (now() at time zone c.tz)::date + g from generate_series(0, 1) g loop
@@ -1380,6 +1432,26 @@ begin
       exception when others then null;
       end;
     end loop;
+    for dd in select (now() at time zone c.tz)::date + g from generate_series(1, 2) g loop
+      begin
+        w := public._wx(c.code, dd);
+        if w is null or w->>'lo' is null then continue; end if;
+        foreach ty in array array['LO','RAIN','SNOW','WIND'] loop
+          if ty <> 'SNOW' or (w->>'snow')::numeric > 0 or ((w->>'lo')::numeric <= 34 and (w->>'rp')::numeric >= 20) then
+            insert into public.wx_lines values (c.code || ':' || ty, dd,
+              case ty when 'LO' then round((w->>'lo')::numeric) when 'WIND' then greatest(10, round((w->>'gust')::numeric / 5) * 5) else 0 end)
+              on conflict do nothing;
+          end if;
+          lnv := null;
+          select line into lnv from public.wx_lines where city = c.code || ':' || ty and day = dd;
+          if lnv is null then continue; end if;
+          acc := acc || jsonb_build_object('mkt', c.code || ':' || dd || ':' || ty, 'typ', ty, 'city', c.code, 'name', c.name, 'day', dd, 'today', false, 'line', lnv,
+            'lo', w->'lo', 'rp', w->'rp', 'rain', w->'rain', 'snow', w->'snow', 'gust', w->'gust', 'hours_left', w->'hours_left',
+            'p', public._wx_p2(w, ty, lnv), 'open', (w->>'ahead')::boolean);
+        end loop;
+      exception when others then null;
+      end;
+    end loop;
   end loop;
   return acc;
 end $$;
@@ -1394,6 +1466,22 @@ begin
     begin wd := split_part(mkt, ':', 2)::date; exception when others then raise exception 'Market not found'; end;
     w := public._wx(split_part(mkt, ':', 1), wd);
     if w is null then raise exception 'Market not found'; end if;
+    if split_part(mkt, ':', 3) <> '' then
+      select wl.line into ln from public.wx_lines wl where wl.city = split_part(mkt, ':', 1) || ':' || split_part(mkt, ':', 3) and wl.day = wd;
+      if ln is null then raise exception 'Market not found'; end if;
+      if side not in ('yes','no') then raise exception 'Pick Yes or No'; end if;
+      hp := public._wx_p2(w, split_part(mkt, ':', 3), ln);
+      if hp is null then raise exception 'Market not found'; end if;
+      p := case when side = 'yes' then hp else 1 - hp end;
+      label := (w->>'name') || ' ' || to_char(wd, 'Mon FMDD') || ' ' || case split_part(mkt, ':', 3)
+        when 'LO' then 'low ' || case when side = 'yes' then 'below ' else 'not below ' end || ln || '°F'
+        when 'RAIN' then case when side = 'yes' then 'rain' else 'no rain' end
+        when 'SNOW' then case when side = 'yes' then 'snow (0.1 in+)' else 'no snow' end
+        else 'gusts ' || case when side = 'yes' then 'above ' else 'not above ' end || ln || ' mph' end;
+      live := (w->>'ahead')::boolean;
+      line := ln;
+      return;
+    end if;
     select wl.line into ln from public.wx_lines wl where wl.city = split_part(mkt, ':', 1) and wl.day = wd;
     if ln is null then raise exception 'Market not found'; end if;
     hp := public._wx_p(w, ln);
@@ -1485,7 +1573,7 @@ language sql stable security definer set search_path = public, extensions as $$
     'open', coalesce((select jsonb_agg(to_jsonb(b) order by b.placed_at) from public.ebets b where b.user_id = auth.uid() and b.status = 'open'), '[]'),
     'log',  coalesce((select jsonb_agg(x order by x->>'closed_at' desc) from (select to_jsonb(b) x from public.ebets b where b.user_id = auth.uid() and b.status <> 'open' order by b.closed_at desc limit 50) t), '[]')) $$;
 
-revoke all on function public._cities(), public._cached(text, text, int), public._game(text, text, text), public._wx(text, date),
+revoke all on function public._wxall(), public._cities(), public._cached(text, text, int), public._game(text, text, text), public._wx(text, date),
   public._eprice(text, text, text, text, numeric), public._lines(text, text, jsonb) from public, anon, authenticated;
 grant execute on function public.weather_markets() to anon, authenticated;
 grant execute on function public.place_ebet(text, text, text, text, numeric), public.cash_ebet(bigint), public.settle_my_ebets(), public.my_ebets() to authenticated;
@@ -1604,6 +1692,20 @@ begin
   if p_kind = 'wx' then
     select * into c from public._cities() x where x.code = split_part(p_mkt, ':', 1);
     wday := split_part(p_mkt, ':', 2)::date;
+    if split_part(p_mkt, ':', 3) <> '' then
+      if now() at time zone c.tz <= wday + interval '1 day 2 hours' then return null; end if;
+      select wl.line into lnv from public.wx_lines wl where wl.city = c.code || ':' || split_part(p_mkt, ':', 3) and wl.day = wday;
+      d := public._cached('wxd:' || p_mkt, 'https://api.open-meteo.com/v1/forecast?latitude=' || c.lat || '&longitude=' || c.lon ||
+           '&daily=temperature_2m_min,rain_sum,snowfall_sum,wind_gusts_10m_max&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=' ||
+           replace(c.tz, '/', '%2F') || '&start_date=' || wday || '&end_date=' || wday, 3600);
+      mx := (d->'daily'->case split_part(p_mkt, ':', 3) when 'LO' then 'temperature_2m_min' when 'RAIN' then 'rain_sum' when 'SNOW' then 'snowfall_sum' else 'wind_gusts_10m_max' end->>0)::numeric;
+      if mx is null then
+        if now() > wday + interval '6 days' then return 'push'; end if;
+        return null;
+      end if;
+      return case when (case split_part(p_mkt, ':', 3) when 'LO' then mx < lnv when 'RAIN' then mx >= 0.01 when 'SNOW' then mx >= 0.1 else mx > lnv end) = (p_side = 'yes')
+             then 'win' else 'lose' end;
+    end if;
     select wl.line into lnv from public.wx_lines wl where wl.city = c.code and wl.day = wday;
     if (now() at time zone c.tz)::date <= wday then
       if (public._wx(c.code, wday)->>'obs')::numeric > lnv then return case when p_side = 'yes' then 'win' else 'lose' end; end if;
