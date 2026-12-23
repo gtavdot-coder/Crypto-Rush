@@ -116,6 +116,12 @@ body[data-tab=home] #v-home,body[data-tab=markets] #v-markets,body[data-tab=pred
 .dh{display:flex;align-items:center;gap:12px;margin-top:8px}
 .dprice{font-size:clamp(34px,9vw,48px);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin-top:12px}
 .tf{display:flex;gap:6px;overflow-x:auto;margin:14px 0 4px;scrollbar-width:none}.tf::-webkit-scrollbar{display:none}
+/* Sideways chip rows: with a mouse they wrap so every button shows; on touch they swipe, with a fade on the side that has more */
+@media (hover:hover) and (pointer:fine){.tf,.cats{flex-wrap:wrap;overflow-x:visible}}
+.mouse .tf,.mouse .cats{flex-wrap:wrap;overflow-x:visible}
+.tf.more-r,.cats.more-r{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+.tf.more-l.more-r,.cats.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 82%,transparent)}
+.tf.more-l:not(.more-r),.cats.more-l:not(.more-r){-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%);mask-image:linear-gradient(90deg,transparent,#000 12%)}
 .tf button{flex:none;background:var(--panel);font-size:14px;min-height:38px;padding:0 14px;border-radius:999px}
 .tf button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
 #chart{width:100%;height:280px;display:block;margin-top:8px;touch-action:pan-y;cursor:crosshair}
@@ -414,7 +420,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset" hidden>Bankrupt? Reset to $10,000</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
-    <footer>Crypto Rush v5.7 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v5.7.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -1598,6 +1604,12 @@ async function pollAct(){if(!detailOpen||!sb||actBusy||document.visibilityState!
 function actLabel(a){const v=+a.usd,m=v>=1?'$'+Math.round(v).toLocaleString('en-US'):'<$1';return a.k==='buy'?['g','+ '+m]:a.k==='sell'?['r','− '+m]:a.k==='up'?['g','▲ '+m]:['r','▼ '+m]}
 setInterval(()=>{if(!detailOpen||!actQ.length)return;const a=actQ.shift(),F=$('actF');if(F.children.length>14)F.firstChild.remove();const [c,t]=actLabel(a),e=document.createElement('span');e.className=c;e.textContent=t;e.title=a.k;F.appendChild(e);setTimeout(()=>e.remove(),7200)},450);
 setInterval(pollAct,3000);
+
+/* Fade hints on sideways rows, and mouse-wheel scrolling for the card rows that stay sideways on PC */
+if(matchMedia('(any-pointer:fine)').matches)document.documentElement.classList.add('mouse');addEventListener('mousemove',function mm(e){if(!e.sourceCapabilities||!e.sourceCapabilities.firesTouchEvents){document.documentElement.classList.add('mouse');removeEventListener('mousemove',mm)}});
+function edgeHint(){document.querySelectorAll('.tf,.cats,.hs').forEach(e=>{const more=e.scrollWidth-e.clientWidth>4;e.classList.toggle('more-r',more&&e.scrollLeft<e.scrollWidth-e.clientWidth-4);e.classList.toggle('more-l',more&&e.scrollLeft>4)})}
+document.addEventListener('scroll',e=>{if(e.target.classList&&e.target.matches('.tf,.cats,.hs'))edgeHint()},true);addEventListener('resize',edgeHint);setInterval(edgeHint,1000);
+document.addEventListener('wheel',e=>{const r=e.target.closest&&e.target.closest('.hs,.tf,.cats');if(!r||r.scrollWidth<=r.clientWidth||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;r.scrollLeft+=e.deltaY;e.preventDefault()},{passive:false});
 
 function start(d){load(d&&d.st);setMode('wait');tab(st.tab);connect();startStocks();startBitstamp();initAcct()}
 window.claude?.hot?.snapshot?.(()=>({st}));
