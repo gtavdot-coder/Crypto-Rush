@@ -536,7 +536,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
     <div class="head"><h2>How it works</h2></div>
     <div class="card hiw"><b>15 minute, 1 hour and daily markets</b><p class="dim">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. For coins, the price to beat is the average price over the minute before the round starts, and the result is the average over its last minute, like Kalshi. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p></div>
-    <footer>Crypto Rush v7.2.2 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v7.2.3 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -1748,13 +1748,15 @@ function rcBet(b){const c=M[b.s],ch=b.res==='cashout'&&b.n?Math.max(0,Math.min(1
 function rcEv(b){const K=KN(b.kind).toUpperCase(),g=b.kind!=='wx'&&b.kind!=='race'&&findGame(b.kind,b.mkt),sd0=b.side.includes(':')?b.side.split(':')[1]:b.side,tm=g&&(g.home.abbr===sd0?g.home:g.away.abbr===sd0?g.away:null),ch=b.res==='cashout'&&b.shares?Math.max(0,Math.min(100,b.pay/b.shares*100)):null;
   return {cat:K,title:b.label,side:b.kind==='wx'||/^(yes|no)$/.test(b.side)||b.side.includes(':')?(/(yes|:Y)$/.test(b.side)?'Yes':'No'):b.side,sc:b.kind==='wx'||/^(yes|no)$/.test(b.side)||b.side.includes(':')?(/(yes|:Y)$/.test(b.side)?'var(--up)':'var(--down)'):'var(--ink)',col:tm?tm.color:b.kind==='wx'?'#3aa0ff':'#ffd23f',ic:b.kind==='wx'?'☀':b.side.startsWith('TO:')?'±':sd0,logo:!b.side.startsWith('TO:')&&tm&&tm.logo,
     sub:b.res==='win'?'Won':b.res==='lose'?'Lost':b.res==='push'?'No result, money back':`${ch==null?'':ch.toFixed(1)+'% chance · '}sold early`,cost:b.stake,pay:b.pay,t:b.end,res:b.res}}
+/* readable text on a colored tile: dark on light colors, white on dark ones */
+function inkOn(c){const m=/^#?([0-9a-f]{6})$/i.exec(String(c||'').trim());if(!m)return '#fff';const n=parseInt(m[1],16),L=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)},l=.2126*L(n>>16)+.7152*L(n>>8&255)+.0722*L(n&255);return l>.22?'#1a1200':'#fff'}
 function showRC(o){if(!o)return;rcQ.push(o);if(!rcCur)nextRC()}
 function nextRC(){rcCur=rcQ.shift()||null;const R=$('rc');if(!rcCur){R.classList.remove('on');return}const o=rcCur,pr=o.pay-o.cost,pc=o.cost?pr/o.cost*100:0,up=pr>=0;
   R.style.setProperty('--rcc',o.res==='lose'?'#ff5470':o.col);
   const strip=Array(6).fill(`CRYPTO RUSH · ${o.res==='win'?'WINNER':o.res==='lose'?'BETTER LUCK NEXT TIME':o.res==='push'?'EVEN':'CASHED OUT'}`).join('   ·   ');
-  $('rcCard').innerHTML=`<div class="rh"><span>${esc(o.cat)}</span><span class="br"><img src="logo.png" alt="" width="23" height="20" style="display:block"><svg hidden viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#ffd23f"/><path d="M9 20l5-6 4 3 6-8" stroke="#1a1200" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Crypto Rush</span></div>
+  $('rcCard').innerHTML=`<div class="rh"><span>${esc(o.cat)}</span><span class="br"><img src="logo.png" alt="" width="23" height="20" style="display:block">Crypto Rush</span></div>
   <div class="rt">${esc(o.title)}</div>
-  <div class="rs"><span class="ic" style="background:${o.col}${o.ic.length<2||o.ic==='☀'?';font-size:30px':''}">${o.logo?`<img src="${esc(o.logo)}" alt="" style="width:46px;height:46px;object-fit:contain" onerror="this.replaceWith(document.createTextNode('${esc(o.ic)}'))">`:esc(o.ic)}</span><div><b style="color:${o.sc}">${esc(o.side)}</b><span>${esc(o.sub)}</span></div></div>
+  <div class="rs"><span class="ic" style="background:${o.col};color:${inkOn(o.col)};font-weight:800${o.ic.length<2||o.ic==='☀'?';font-size:30px':''}">${o.logo?`<img src="${esc(o.logo)}" alt="" style="width:46px;height:46px;object-fit:contain" onerror="this.replaceWith(document.createTextNode('${esc(o.ic)}'))">`:esc(o.ic)}</span><div><b style="color:${o.sc}">${esc(o.side)}</b><span>${esc(o.sub)}</span></div></div>
   <div class="rst">${strip}</div>
   <div class="rn"><div><small>COST</small><b class="num">${money(o.cost,2)}</b></div><div><small style="color:${up?'var(--up)':'var(--down)'}">PAID OUT</small><b class="num" style="color:${up?'var(--up)':'var(--down)'}">${money(o.pay,2)}</b></div></div>
   <div class="rp"><span>${up?'Profit':'Loss'}</span><b class="num ${up?'up':'down'}">${sgn(pr)} (${pc>=0?'+':''}${pc.toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:2})}%)</b></div>
