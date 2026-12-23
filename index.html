@@ -178,7 +178,7 @@ body[data-tab=home] #v-home,body[data-tab=markets] #v-markets,body[data-tab=pred
 .adp{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--line)}.adp .top3{display:flex;justify-content:space-between;gap:8px;align-items:center;width:100%;background:none;padding:0;min-height:40px;text-align:start;font-weight:400}
 .adp .acts{display:grid;gap:8px}.adp .acts .btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.adp .acts button{min-height:40px;font-size:13px;padding:0 6px}
 .stag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#ff547033;color:#ff8da0;margin-inline-start:6px}
-#slipm,#duelm{z-index:20}#slipm .ebx,#duelm .ebx{position:relative;width:min(440px,100%);background:var(--panel);border-radius:22px;padding:20px;max-height:88vh;overflow-y:auto}
+#slipm,#duelm,#duelIn{z-index:20}#duelIn .ebx{position:relative;width:min(400px,100%);background:var(--panel);border-radius:22px;padding:22px}#slipm .ebx,#duelm .ebx{position:relative;width:min(440px,100%);background:var(--panel);border-radius:22px;padding:20px;max-height:88vh;overflow-y:auto}
 .plb{width:100%;margin-top:8px;background:transparent;border:1.5px solid var(--line);color:var(--ink);min-height:46px}
 .slippill{position:fixed;right:14px;bottom:calc(max(20px, env(safe-area-inset-bottom)) + 76px);z-index:9;border-radius:999px;background:var(--acc);color:var(--acc-ink);box-shadow:0 8px 24px #0008;min-height:46px;padding:0 18px;font-size:15px}
 .leg{display:grid;grid-template-columns:minmax(0,1fr) auto 36px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.leg:first-child{border-top:0}.leg span b{display:block;font-size:14px}.leg small{font-size:12px}
@@ -407,7 +407,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset" hidden>Bankrupt? Reset to $10,000</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
-    <footer>Crypto Rush v5.3 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v5.3.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -523,6 +523,10 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
   <label class="amt"><span>$</span><input id="duelW" type="text" inputmode="decimal" value="100" aria-label="Wager" autocomplete="off"></label>
   <div class="hint" id="duelH"></div><button class="cta gold" id="duelGo">Send challenge</button></div></div>
 <button class="slippill" id="slipPill" hidden></button>
+<div class="modal" id="duelIn" role="alertdialog" aria-modal="true" aria-labelledby="duelInT"><div class="ebx" style="text-align:center"><div style="font-size:40px">⚔️</div>
+  <h3 id="duelInT" style="margin:6px 0 6px;font-size:20px"></h3><p class="dim" id="duelInP" style="margin:0 0 14px;font-size:14px"></p>
+  <div class="btns" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button id="duelInNo">Deny</button><button id="duelInYes" style="background:var(--acc);color:var(--acc-ink)">Accept</button></div>
+  <button class="link" id="duelInLater" style="margin-top:8px">Decide later</button></div></div>
 <div class="modal" id="rc" role="dialog" aria-modal="true" aria-label="Closed position"><div class="rcw"><div class="rcard" id="rcCard"></div>
   <div class="rcb"><button id="rcShare">Share</button><button id="rcClose" style="background:var(--acc);color:var(--acc-ink)">Close</button></div></div></div>
 <div class="modal" id="ask" role="dialog" aria-modal="true"><div><p id="askT"></p><div class="btns"><button id="askYes" style="background:var(--acc);color:var(--acc-ink)">Sell</button><button id="askNo">Cancel</button></div></div></div>
@@ -1190,7 +1194,7 @@ document.addEventListener('click',e=>{const t=e.target;
   const a=t.closest('[data-fa]');if(a){fAct('friend_respond',{nick:a.dataset.fa,accept:true},'You and '+a.dataset.fa+' are now friends');return}
   const d=t.closest('[data-fd]');if(d){fAct('friend_respond',{nick:d.dataset.fd,accept:false},'Request denied');return}
   const x=t.closest('[data-fx]');if(x){fAct('friend_remove',{nick:x.dataset.fx},'Removed');return}},true);
-function rBadge(){const b=$('rBadge');if(!b)return;const n=online()?(me.requests||0):0;b.hidden=!n;b.textContent=n}
+function rBadge(){const b=$('rBadge');if(!b)return;const n=online()?(me.requests||0)+V5.duels.filter(d=>d.status==='pending'&&!d.mine_sent).length:0;b.hidden=!n;b.textContent=n}
 const D=document,isFs=()=>!!(D.fullscreenElement||D.webkitFullscreenElement),installed=()=>matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches||navigator.standalone;
 function goFs(){const e=D.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f||isFs())return;try{const p=f.call(e,{navigationUI:'hide'});p&&p.catch&&p.catch(()=>{})}catch(x){}}
 function exitFs(){const f=D.exitFullscreen||D.webkitExitFullscreen;try{const p=f&&f.call(D);p&&p.catch&&p.catch(()=>{})}catch(x){}}
@@ -1440,7 +1444,7 @@ async function loadV5(force){if(!online()){V5.prog=V5.miss=null;V5.duels=[];V5.p
   if(R.every(r=>r.status==='rejected'&&v5err(r.reason))){V5.off=true;dirty=true;return}V5.off=false;
   if(R[0].status==='fulfilled'){V5.prog=R[0].value;V5.rush=V5.prog.rush;const t=localStorage.getItem(TKEY);const th=THEMES.find(x=>x[0]===t);if(th&&th[2]>V5.prog.level)applyTheme('default')}
   if(R[1].status==='fulfilled')V5.miss=R[1].value;if(R[2].status==='fulfilled')V5.squad=R[2].value||{};
-  if(R[3].status==='fulfilled')V5.parlays=R[3].value||[];if(R[4].status==='fulfilled')V5.duels=R[4].value||[];dirty=true;renderAll(true);if(st.tab==='ranks'&&lbBoard==='friends')rFriends()}
+  if(R[3].status==='fulfilled')V5.parlays=R[3].value||[];if(R[4].status==='fulfilled'){V5.duels=R[4].value||[];rBadge();const inc=V5.duels.find(d=>d.status==='pending'&&!d.mine_sent&&!duelSeen.has(d.id));if(inc&&!$('duelIn').classList.contains('on'))showDuelIn(inc)}dirty=true;renderAll(true);if(st.tab==='ranks'&&lbBoard==='friends')rFriends()}
 async function loadRush(){if(!sb)return;if(V5.rush&&Date.parse(V5.rush.end)>Date.now()&&(V5.rush.live||Date.parse(V5.rush.start)>Date.now()))return;try{V5.rush=await rpc('rush_now');dirty=true}catch(e){}}
 const rushSym=()=>{const r=V5.rush;if(!r)return null;const n=Date.now();return n>=Date.parse(r.start)&&n<Date.parse(r.end)?r.sym:null};
 function rushBar(){const r=V5.rush;if(!r||!M[r.sym])return '';const n=Date.now(),s=Date.parse(r.start),e=Date.parse(r.end);if(e<=n)return '';
@@ -1547,6 +1551,18 @@ $('ebPl').onclick=()=>{if(!ebSel)return;const e=eP(ebSel);if(!e||!e.live||dec(e.
 $('bPl').onclick=()=>{const c=M[st.sel];if(!c||!c.price)return;const L=RL()/1000,x=udCents(c.s,st.dir,L);if(!x||dec(x.p))return toast('This round can’t go in a parlay right now');addLeg({kind:'ud',sym:c.s,dir:st.dir,secs:L,label:`${c.s} ${rlName(RL())} ${st.dir==='hi'?'Up':'Down'}`});if(!dockMode())closeSheet()};
 setInterval(()=>{if(document.visibilityState!=='visible')return;if(online()){const hot=V5.duels.some(d=>d.status==='active'||d.status==='pending');if(Date.now()-V5.at>(hot?15000:60000))loadV5(true);plSettle()}else loadRush();
   if(st.tab==='home')rV5Home();if($('slipm').classList.contains('on'))rSlip();rSlipPill()},3000);
+
+/* Duel challenges reach the other player fast: check every 10 s (and right away when the game comes back on screen), pop up on any screen, badge on Ranks. */
+const duelSeen=new Set();let duelInId=null,duelPolling=false;
+async function pollDuels(){if(!online()||V5.off||duelPolling||document.visibilityState!=='visible')return;duelPolling=true;
+  try{V5.duels=await rpc('my_duels')||[];rBadge();const inc=V5.duels.find(d=>d.status==='pending'&&!d.mine_sent&&!duelSeen.has(d.id));if(inc&&!$('duelIn').classList.contains('on'))showDuelIn(inc);
+    if(st.tab==='home')rV5Home();if(st.tab==='ranks'&&lbBoard==='friends')rFriends()}catch(e){if(v5err(e))V5.off=true}finally{duelPolling=false}}
+function showDuelIn(d){duelSeen.add(d.id);duelInId=d.id;$('duelInT').textContent=`${d.them} challenged you to a duel`;
+  $('duelInP').textContent=`You each put in ${money(+d.wager,0)}. Whoever gains the bigger % of their total value in ${d.mins===60?'1 hour':'15 minutes'} wins ${money(2*d.wager,0)}.`;$('duelIn').classList.add('on')}
+$('duelInYes').onclick=()=>{$('duelIn').classList.remove('on');duelAct('duel_respond',{duel_id:duelInId,accept:true},'Duel on! Best % gain wins.')};
+$('duelInNo').onclick=()=>{$('duelIn').classList.remove('on');duelAct('duel_respond',{duel_id:duelInId,accept:false},'Duel declined')};
+$('duelInLater').onclick=()=>{$('duelIn').classList.remove('on');toast('You can answer it on Home or the Friends board for the next hour')};
+setInterval(pollDuels,10000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollDuels()});
 
 function start(d){load(d&&d.st);setMode('wait');tab(st.tab);connect();startStocks();initAcct()}
 window.claude?.hot?.snapshot?.(()=>({st}));
