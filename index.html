@@ -362,7 +362,9 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 .actsel{display:flex;align-items:center;gap:10px;margin:0 0 10px}.actsel select{flex:1;min-height:44px;border-radius:14px;background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:0 12px;font:inherit;font-weight:700}
 .hiw p{margin:6px 0 0;font-size:14px;line-height:1.55}
 .lowcash{display:flex;align-items:center;gap:12px;width:100%;text-align:start;margin-top:14px;padding:14px 16px;border-radius:18px;background:var(--panel);border:1.5px solid var(--acc)}.lowcash[hidden]{display:none}.lowcash>span:first-child{font-size:26px}.lowcash b{display:block}.lowcash small{color:var(--dim);font-size:13px}
-.mauto[hidden]{display:none}.mauto{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}.mauto button{min-height:40px;padding:0 14px;border-radius:12px;font-weight:700}
+.mauto[hidden]{display:none}
+.mjp{position:relative;z-index:2;display:flex;align-items:baseline;justify-content:center;gap:8px;margin:2px auto 8px;padding:5px 14px;border-radius:999px;background:#0008;border:1px solid #ffd36a66;width:max-content;max-width:100%;color:#ffd36a;font-weight:800;letter-spacing:.06em;font-size:12px}.mjp b{font-size:18px;letter-spacing:0;color:#fff3cf}
+.mguess{display:grid;gap:6px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--card2,#ffffff0d);font-size:14px}.mguess .btns{display:flex;gap:8px}.mguess .btns button{flex:1;padding:10px;border-radius:10px;font-weight:800}.mguess button.up{background:#16c78433;color:var(--up)}.mguess button.dn{background:#ff4d5e33;color:var(--dn)}.mauto{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}.mauto button{min-height:40px;padding:0 14px;border-radius:12px;font-weight:700}
 .mearn{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 14px;font-size:14px}
 .mearn .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.mearn b.n{font-size:20px}
 .mearn .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.mearn .btns button{min-height:40px;border-radius:12px;padding:0 14px;font-weight:700}
@@ -498,7 +500,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
     <div class="head"><h2>How it works</h2></div>
     <div class="card hiw"><b>15 minute, 1 hour and daily markets</b><p class="dim">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. For coins, the price to beat is the average price over the minute before the round starts, and the result is the average over its last minute, like Kalshi. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p></div>
-    <footer>Crypto Rush v6.1.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v6.2 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -577,7 +579,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
   <div class="mscene" id="cab">
     <div class="mstars" aria-hidden="true"></div><div class="mmoon" aria-hidden="true"></div>
     <div class="mlogo"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#ms0r"/></svg><span>TO THE MOON</span></div>
-    <div class="mfree" id="mFree" hidden></div>
+    <div class="mjp" id="mJp" aria-live="off"><span>JACKPOT</span><b class="num" id="mJpV">$5,000</b></div><div class="mfree" id="mFree" hidden></div>
     <div class="mwin-wrap"><div class="mreels" id="reels"><div class="mreel"><div class="mstrip"></div></div><div class="mreel"><div class="mstrip"></div></div><div class="mreel"><div class="mstrip"></div></div>
       <svg class="mlines" id="mLines" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true"><path d="M8 50H292"/><path d="M8 150H292"/><path d="M8 250H292"/><path d="M20 30L280 270"/><path d="M20 270L280 30"/></svg></div></div>
     <div class="mres" id="sRes" role="status"></div>
@@ -594,7 +596,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="slast" id="sLast"></div>
   </div>
   <details class="ptab" id="sPt"><summary>Payouts and how it works</summary><div id="sPay"></div></details>
-  <p class="dim mfoot">Play money only. No ads, ever. Bets from $1 to $10,000. Paid spins pay back about 90% over time.</p>
+  <p class="dim mfoot">Play money only. No ads, ever. Bets from $1 to $10,000. Paid spins pay back about 90% over time, jackpot included.</p>
 </div><div id="slFx" aria-hidden="true"></div></section>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="gRb" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#b9c4da"/></linearGradient>
@@ -1260,21 +1262,21 @@ setInterval(()=>{if(online()&&!busy&&!touching&&document.visibilityState==='visi
 
 /* ===== Rush Slots "To the Moon" (play money). Signed in: the server spins and counts free spins. Guest: spins on this device with the same odds. ===== */
 /* One table for the game, the same as the server's spin() in setup.sql. Paid spins pay back 90.01% over time. */
-const SLOT={w:[1,3,5,6,9,12,28],line:[500,0,100,50,20,10,5],moon:{2:1,3:2,4:10,5:50},freeSpins:8,earnedBet:25,
+const SLOT={w:[1,3,4,8,9,12,27],line:[0,0,100,50,20,10,5],jpMin:5000,moon:{2:1,3:2,4:10,5:50},freeSpins:8,earnedBet:25,
   names:['Rocket (wild)','Moon','Diamond','Gold bar','Bull','Bear','Coin'],lines:[[0,0,0],[1,1,1],[2,2,2],[0,1,2],[2,1,0]]};
 const SKEY='cryptoRush.slot',SNDK='cryptoRush.sound';
 let slotOn=false,spinning=false,lastSpins=[],grid=[6,4,5,2,6,3,5,6,4],SL=null,autoLeft=0,fast=false,freeRun=0,snd=localStorage.getItem(SNDK)==='1',lastWin=0;
 const symH=i=>`<div class="mcell" data-s="${i}"><svg viewBox="0 0 100 100" aria-label="${SLOT.names[i]}" role="img"><use href="#ms${i}"/></svg></div>`;
 function rnd(){const a=new Uint32Array(1);crypto.getRandomValues(a);let r=a[0]%64;for(let i=0;i<7;i++){if(r<SLOT.w[i])return i;r-=SLOT.w[i]}return 6}
 function lineMult(a,b,c){if(a===1||b===1||c===1)return 0;if(a===0&&b===0&&c===0)return SLOT.line[0];const x=a||b||c;return [a,b,c].every(v=>v===0||v===x)?SLOT.line[x]:0}
-function evalGrid(g){const wins=[];let tm=0;SLOT.lines.forEach((L,i)=>{const m=lineMult(g[L[0]],g[3+L[1]],g[6+L[2]]);if(m){wins.push({l:i,m});tm+=m/5}});
-  const k=g.filter(x=>x===1).length,sp=SLOT.moon[Math.min(k,5)]||0;return {wins,tm,moons:k,scatter:sp,free_add:k>=3?SLOT.freeSpins:0}}
+function evalGrid(g){const wins=[];let tm=0,jp=false;SLOT.lines.forEach((L,i)=>{const a=g[L[0]],b=g[3+L[1]],c=g[6+L[2]];if(a===0&&b===0&&c===0){jp=true;wins.push({l:i,m:0,jp:true});return}const m=lineMult(a,b,c);if(m){wins.push({l:i,m});tm+=m/5}});
+  const k=g.filter(x=>x===1).length,sp=SLOT.moon[Math.min(k,5)]||0;return {wins,tm,jp,moons:k,scatter:sp,free_add:k>=3?SLOT.freeSpins:0}}
 /* guest state on this device */
-function gSlot(){let s={};try{s=JSON.parse(localStorage.getItem(SKEY)||'{}')||{}}catch(e){}return Object.assign({free_left:0,free_bet:0,earned:0,daily_day:'',streak:0},s)}
+function gSlot(){let s={};try{s=JSON.parse(localStorage.getItem(SKEY)||'{}')||{}}catch(e){}return Object.assign({free_left:0,free_bet:0,earned:0,daily_day:'',streak:0,pool:SLOT.jpMin},s)}
 const gSave=s=>{try{localStorage.setItem(SKEY,JSON.stringify(s))}catch(e){}};
 const cDay=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'});
 const prevDay=d=>{const t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()-1);return t.toISOString().slice(0,10)};
-function guestView(){const s=gSlot(),d=cDay(),st0=s.daily_day===prevDay(d)?s.streak:0;return {free_left:s.free_left,free_bet:s.free_bet,earned:s.earned,earned_bet:SLOT.earnedBet,daily_ready:s.daily_day!==d,daily_next:3+Math.min(st0,5),streak:s.daily_day>=prevDay(d)?s.streak:0,guest:true}}
+function guestView(){const s=gSlot(),d=cDay(),st0=s.daily_day===prevDay(d)?s.streak:0;return {free_left:s.free_left,free_bet:s.free_bet,earned:s.earned,earned_bet:SLOT.earnedBet,daily_ready:s.daily_day!==d,daily_next:3+Math.min(st0,5),streak:s.daily_day>=prevDay(d)?s.streak:0,pool:s.pool,guest:true}}
 async function loadSlot(){if(online()){try{SL=await rpc('my_slot')}catch(e){SL=SL||{err:e.message}}}else SL=guestView();rSlot()}
 /* sound: off unless the player turns it on */
 let actx=null;function tone(f,d=.08,v=.05,type='sine',delay=0){if(!snd)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+delay;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
@@ -1282,19 +1284,27 @@ const sWin=big=>{[523,659,784,1047].slice(0,big?4:3).forEach((f,i)=>tone(f,.18,.
 function payTable(){const ic=i=>`<svg viewBox="0 0 100 100"><use href="#ms${i}"/></svg>`;
   const mini=(L)=>`<svg viewBox="0 0 30 30">${[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${c*10+1}" y="${r*10+1}" width="8" height="8" rx="2" fill="${L[c]===r?'#ffd36a':'#ffffff22'}"/>`).join('')).join('')}</svg>`;
   return `<p>5 lines. Your bet is split across them. Three of a kind on a line pays, from any position on the line. The rocket is wild and stands in for any symbol except the moon.</p><div class="mlmap">${SLOT.lines.map(mini).join('')}</div>`+
-  [0,2,3,4,5,6].map(i=>`<div class="pr"><span>${ic(i)}${ic(i)}${ic(i)}</span><b class="num">×${SLOT.line[i]/5} your bet</b></div>`).join('')+
+  `<div class="pr"><span>${ic(0)}${ic(0)}${ic(0)}</span><b class="num">JACKPOT</b></div>`+[2,3,4,5,6].map(i=>`<div class="pr"><span>${ic(i)}${ic(i)}${ic(i)}</span><b class="num">×${SLOT.line[i]/5} your bet</b></div>`).join('')+
   `<div class="pr"><span>${ic(1)}${ic(1)}</span><b class="num">×1 your bet</b></div><div class="pr"><span>${ic(1)}${ic(1)}${ic(1)}</span><b class="num">×2 + 8 free spins</b></div><div class="pr"><span>4 ${ic(1)}</span><b class="num">×10 + 8 free spins</b></div><div class="pr"><span>5+ ${ic(1)}</span><b class="num">×50 + 8 free spins</b></div>`+
-  `<p>Moons pay anywhere on the reels. Free spins replay your bet for free and can win more free spins. Paid spins pay back about 90% over time.</p>`}
+  `<p>Moons pay anywhere on the reels. Free spins replay your bet for free and can win more free spins.</p><p><b>Jackpot:</b> 1% of every paid spin grows the pot, which never drops below $5,000. Three rockets on any line win it: a $100 bet or more wins the whole pot, smaller bets win their share (a $10 bet wins 10%). Paid spins pay back about 90% over time, the jackpot included.</p>`}
 $('sPay').innerHTML=payTable();
 function drawReels(){document.querySelectorAll('#reels .mstrip').forEach((el,i)=>{el.style.transition='none';el.style.transform='translateY(0)';el.innerHTML=[0,1,2].map(r=>symH(grid[i*3+r])).join('')})}
+let gTimer=0;
+function guessH(){if(SL.guest)return `<div class="mguess"><b>Free guess</b><span class="dim">Sign in to guess Bitcoin's next minute 3 times a day. Each right guess wins a free spin.</span></div>`;
+  if(SL.guesses_left==null)return '';const g=SL.guess,open=g&&g.status==='open',m=g&&new Date(g.minute),tm=m?m.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'';
+  let last='';if(g&&!open){const d=g.dir==='hi'?'Up':'Down';last=g.status==='win'?`<span class="up">Last guess right (${d}). +1 free spin</span>`:g.status==='lose'?`<span class="dn">Last guess: ${d}. Not this time</span>`:`<span class="dim">Last guess: price didn't move, no result</span>`}
+  clearTimeout(gTimer);if(open&&slotOn)gTimer=setTimeout(loadSlot,Math.max(5000,m.getTime()+80000-Date.now()));
+  return `<div class="mguess"><b>Free guess <span class="dim">· ${SL.guesses_left} left today</span></b>${open?`<span>You picked <b>${g.dir==='hi'?'Up':'Down'}</b> for Bitcoin's ${tm} minute. Result about a minute after it ends.</span>`:
+    SL.guesses_left>0?`<span class="dim">Will Bitcoin's next full minute close higher or lower than it opens? Nothing to lose. A right guess wins a free spin.</span><div class="btns"><button class="up" data-guess="hi">▲ Up</button><button class="dn" data-guess="lo">▼ Down</button></div>`:`<span class="dim">Back after midnight Central.</span>`}${last}</div>`}
 function rEarn(){const E=$('sEarn');if(!SL){E.innerHTML='<span class="dim">Loading free spins…</span>';return}if(SL.err){E.innerHTML=`<span class="dim">Free spins turn on when the owner runs the latest database update.</span>`;return}
   const n=SL.earned||0;E.innerHTML=`<div class="row"><span>🎁 Earned spins <b class="n num">${n}</b> <span class="dim">· each plays a $${SLOT.earnedBet} spin free</span></span></div>
    <div class="btns">${SL.daily_ready?`<button class="go" id="sDaily">Claim today's ${SL.daily_next} free spins</button>`:`<button disabled>Today's spins claimed${SL.streak>1?' · '+SL.streak+' day streak':''}</button>`}${n>0?`<button id="sUseE">Use 1 earned spin</button>`:''}</div>
-   <details><summary class="dim" style="font-size:13px;cursor:pointer;margin-top:8px">How to earn more spins</summary><ul><li>Every day: 3 free spins, plus 1 more for each day in a row (up to 8)</li>${SL.guest?'<li>Sign in to also earn spins by playing</li>':`<li>Level up: +3 · New badge: +2 · Daily mission: +1</li><li>Win a duel: +3 · Every 3 Up/Down wins: +1</li><li>Up to ${SL.earn_cap||20} spins a day from playing (${SL.earn_today||0} so far today)</li>`}<li>Winnings from free spins are yours to keep, even with $0 in your wallet</li></ul></details>`}
+   ${guessH()}<details><summary class="dim" style="font-size:13px;cursor:pointer;margin-top:8px">How to earn more spins</summary><ul><li>Every day: 3 free spins, plus 1 more for each day in a row (up to 8)</li>${SL.guest?'<li>Sign in to also earn spins by playing</li>':`<li>Level up: +3 · New badge: +2 · Daily mission: +1</li><li>Free guess: 3 a day, +1 spin for each right guess</li><li>Win a duel: +3 · Every 3 Up/Down wins: +1</li><li>Up to ${SL.earn_cap||20} spins a day from playing (${SL.earn_today||0} so far today)</li>`}<li>Winnings from free spins are yours to keep, even with $0 in your wallet</li></ul></details>`}
 function rSlot(){if(!$('slCash'))return;$('slCash').textContent=money(st.cash,2);const v=amount('sBet');document.querySelectorAll('#sChips button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sb===v));
   $('sLine').textContent=`5 lines · ${money((v||0)/5,2)} per line`;const fl=SL&&SL.free_left>0,B=$('spinB');B.classList.toggle('free',!!fl);
   B.innerHTML=spinning?'SPINNING…':fl?`FREE SPIN<small>${SL.free_left} left · ${money(+SL.free_bet,2)} each</small>`:autoLeft>0?`STOP AUTO<small>${autoLeft} spins left</small>`:`SPIN<small>${money(v||0,v%1?2:0)}${matchMedia('(pointer:fine)').matches?' · or press Space':''}</small>`;
   B.disabled=spinning&&!(autoLeft>0);$('sAuto').textContent=autoLeft>0?`Stop auto (${autoLeft})`:'Auto spin';$('sFast').setAttribute('aria-pressed',fast);
+  if(SL&&SL.pool!=null)$('mJpV').textContent=money(+SL.pool,2);
   const F=$('mFree');F.hidden=!fl&&!freeRun;if(fl||freeRun)F.textContent=fl?`FREE SPINS · ${SL.free_left} left`:'FREE SPINS DONE';
   $('sLast').innerHTML=(lastWin?`<span class="up">Last win ${money(lastWin,2)}</span>`:'')+lastSpins.map(x=>`<span class="num ${x>0?'up':'dim'}">${x>0?'+'+money(x,2):'–'}</span>`).join('');rEarn()}
 function openSlots(){if(slotOn)return;{const pt=$('sPt');if(pt&&matchMedia('(min-width:1000px)').matches)pt.open=true}if(sheetMode)closeSheet();slotOn=true;$('slotv').classList.add('on');$('slotv').setAttribute('aria-hidden','false');pushNav();
@@ -1316,7 +1326,8 @@ $('sAutoM').onclick=e=>{const b=e.target.closest('[data-auto]');if(!b)return;aut
 $('sEarn').addEventListener('click',async e=>{const t=e.target;
   if(t.id==='sDaily'){if(online()){try{const r=await rpc('claim_spins');SL=r;toast(`+${r.added} free spins`)}catch(x){toast(x.message)}}
     else{const s=gSlot(),d=cDay();if(s.daily_day===d)return;s.streak=s.daily_day===prevDay(d)?s.streak+1:1;const n=3+Math.min(s.streak-1,5);s.earned+=n;s.daily_day=d;gSave(s);SL=guestView();toast(`+${n} free spins`)}rSlot()}
-  if(t.id==='sUseE'&&!spinning)spin(true)});
+  if(t.id==='sUseE'&&!spinning)spin(true);
+  const gb=t.closest('[data-guess]');if(gb&&online()){gb.disabled=true;try{SL=await rpc('free_guess',{dir:gb.dataset.guess});toast('Guess in. Check back in about 2 minutes.')}catch(x){toast(x.message)}rSlot()}});
 const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function coins(n){if(reduce())return;const F=$('slFx'),R=$('cab').getBoundingClientRect();for(let i=0;i<n;i++){const c=document.createElement('i');c.style.left=(R.left+R.width*(.15+Math.random()*.7))+'px';c.style.top=(R.top+R.height*.75)+'px';
   c.style.setProperty('--x',(Math.random()*160-80)+'px');c.style.setProperty('--y',-(160+Math.random()*260)+'px');c.style.setProperty('--d',(2.4+Math.random()*1.6)+'s');c.style.animationDelay=(Math.random()*.9)+'s';F.appendChild(c);setTimeout(()=>c.remove(),5000)}}
@@ -1329,8 +1340,9 @@ async function spin(useEarned){if(spinning)return;const fl=SL&&SL.free_left>0;co
   const kind=fl?'free':useEarned?'earned':'cash',B=kind==='free'?+SL.free_bet:kind==='earned'?SLOT.earnedBet:bet;if(kind==='cash'){st.cash-=bet;rTop()}rSlot();
   let r;if(online()){try{r=await rpc('spin',{bet:B,use_earned:kind==='earned'});r.grid=r.grid.map(Number)}catch(e){if(kind==='cash')st.cash+=bet;spinning=false;autoLeft=0;rTop();rSlot();$('sRes').innerHTML='';return toast(e.message)}}
   else{const g=Array.from({length:9},rnd),ev=evalGrid(g),pay=Math.round(B*(ev.tm+ev.scatter)*100)/100,s=gSlot();
-    if(kind==='free')s.free_left--;if(kind==='earned')s.earned--;if(ev.free_add){s.free_left+=ev.free_add;if(kind!=='free')s.free_bet=B}gSave(s);
-    r=Object.assign({grid:g,pay,kind,bet:B,cash:null},ev)}
+    if(kind==='free')s.free_left--;if(kind==='earned')s.earned--;if(ev.free_add){s.free_left+=ev.free_add;if(kind!=='free')s.free_bet=B}
+    if(kind==='cash')s.pool+=B*.01;let jamt=0;if(ev.jp){jamt=Math.round(s.pool*Math.min(1,B/100)*100)/100;s.pool-=jamt}s.pool=Math.max(SLOT.jpMin,Math.round(s.pool*100)/100);gSave(s);
+    r=Object.assign({grid:g,pay:pay+jamt,jackpot:jamt,kind,bet:B,cash:null},ev)}
   const strips=[...document.querySelectorAll('#reels .mstrip')],H=strips[0].parentElement.clientHeight/3,rm=reduce();let longest=0;
   strips.forEach((el,i)=>{const fin=[r.grid[i*3],r.grid[i*3+1],r.grid[i*3+2]],old=[grid[i*3],grid[i*3+1],grid[i*3+2]];
     if(rm){el.innerHTML=fin.map(symH).join('');return}
@@ -1343,13 +1355,13 @@ async function spin(useEarned){if(spinning)return;const fl=SL&&SL.free_left>0;co
   grid=r.grid.slice();await new Promise(z=>setTimeout(z,rm?50:longest*1000+120));
   strips.forEach((el,i)=>{el.style.transition='none';el.innerHTML=[0,1,2].map(k=>symH(grid[i*3+k])).join('');el.style.transform='translateY(0)'});
   if(r.cash!=null)st.cash=+r.cash;else st.cash+=r.pay;if(!online())save();
-  if(online()){SL.free_left=+r.free_left;SL.free_bet=+r.free_bet;SL.earned=+r.earned}else SL=guestView();
+  if(online()){SL.free_left=+r.free_left;SL.free_bet=+r.free_bet;SL.earned=+r.earned;if(r.pool!=null)SL.pool=+r.pool}else SL=guestView();
   const net=r.pay-(r.kind==='cash'?r.bet:0);lastSpins.unshift(r.pay>0?r.pay:0);lastSpins=lastSpins.slice(0,8);if(r.pay>0)lastWin=r.pay;
   /* show the win */
   const cells=strips.map(el=>[...el.children]);(r.wins||[]).forEach(w=>{const L=SLOT.lines[w.l];$('mLines').children[w.l].classList.add('on');L.forEach((row,ri)=>cells[ri][row]&&cells[ri][row].classList.add('hit'))});
   if(r.moons>=2)grid.forEach((s,ix)=>{if(s===1){const c=cells[Math.floor(ix/3)][ix%3];c&&c.classList.add('hit')}});
   const x=r.pay/(r.bet||1),R=$('sRes');
-  if(r.pay>0){const tier=x>=50?'TO THE MOON!':x>=15?'HUGE WIN':x>=5?'BIG WIN':'WIN';R.className='mres'+(x>=5?' big':'');R.innerHTML=`<span class="t">${tier}</span><b class="num">+$0.00</b>${r.free_add?`<span class="d">+${r.free_add} free spins!</span>`:''}`;
+  if(r.pay>0){const tier=+r.jackpot>0?'JACKPOT!':x>=50?'TO THE MOON!':x>=15?'HUGE WIN':x>=5?'BIG WIN':'WIN';R.className='mres'+(x>=5?' big':'');R.innerHTML=`<span class="t">${tier}</span><b class="num">+$0.00</b>${r.free_add?`<span class="d">+${r.free_add} free spins!</span>`:''}`;
     countUp(R.querySelector('b'),r.pay,fast?250:x>=15?2200:x>=5?1400:600);sWin(x>=5);if(x>=5)coins(x>=50?40:x>=15?24:12);
     if(x>=50&&!rm){const k=$('mRocket');k.classList.remove('go');k.offsetHeight;k.classList.add('go')}try{navigator.vibrate&&x>=5&&navigator.vibrate(120)}catch(e){}}
   else if(r.free_add){R.innerHTML=`<span class="t">MOONS!</span><span class="d">+${r.free_add} free spins</span>`}
