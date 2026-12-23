@@ -536,7 +536,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
     <div class="head"><h2>How it works</h2></div>
     <div class="card hiw"><b>15 minute, 1 hour and daily markets</b><p class="dim">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. For coins, the price to beat is the average price over the minute before the round starts, and the result is the average over its last minute, like Kalshi. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p></div>
-    <footer>Crypto Rush v7.2.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v7.2.2 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -876,7 +876,8 @@ for(const ev of['pointerup','pointercancel'])addEventListener(ev,()=>setTimeout(
 function renderAll(force){if(touching&&!force)return;rTop();if(slotOn&&!spinning)$('slCash').textContent=money(st.cash,2);
   if(st.tab==='home')rHome();else if(st.tab==='markets')rMarkets();else if(st.tab==='predict')rPredict();else rMine();
   rDetail();if(sheetMode)rSheet()}
-let dirty=true,cbLast=0;setInterval(()=>{settleBets();if(dirty||st.bets.length){dirty=false;renderAll()}},500);
+let dirty=true,cbLast=0;setInterval(()=>{settleBets();if(dirty||st.bets.length||(document.visibilityState==='visible'&&document.querySelector('.endt'))){dirty=false;renderAll()}},500);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){dirty=true;renderAll(true);if(detailOpen)requestAnimationFrame(draw)}});
 
 const cv=$('chart');
 async function loadBars(s){const c=M[s];if(Date.now()-c.barsAt<60000)return;c.barsAt=Date.now();let b=[];
@@ -911,7 +912,7 @@ function draw(){if(!detailOpen)return;
   const drawTags=()=>{tags.sort((a,b)=>a.y-b.y);for(let i=1;i<tags.length;i++)if(tags[i].y-tags[i-1].y<20)tags[i].y=tags[i-1].y+20;
     for(let i=tags.length-1;i>=0;i--){const mx=PT+PH-(tags.length-1-i)*20;if(tags[i].y>mx)tags[i].y=mx}
     x.font=F(11);x.textAlign='right';x.textBaseline='middle';x.fillStyle=C.text;
-    for(const [v,yy] of axl)if(!tags.some(g=>Math.abs(g.y-yy)<16))x.fillText(fa(v),w-6,yy);
+    for(const [v,yy] of axl)if(!tags.some(g=>Math.abs(g.y-yy)<20))x.fillText(fa(v),w-6,yy);
     x.textAlign='left';x.font=F(11,1);
     for(const g of tags){const s=fa(g.v),tw=x.measureText(s).width+12,tx=PW+4,ty=Math.round(g.y)-9;x.fillStyle=g.bg;rr(tx,ty,Math.max(tw,RW-8),18,9);x.fill();x.fillStyle=g.fg;x.fillText(s,tx+6,ty+9.5);
       if(g.lab){x.font=F(11,1);const lw=x.measureText(g.lab).width;x.fillStyle=C.surf+'cc';rr(PW-lw-14,ty,lw+10,18,9);x.fill();x.fillStyle=g.lc||g.bg;x.fillText(g.lab,PW-lw-9,ty+9.5)}}
@@ -1895,7 +1896,7 @@ function parlayCard(p,link){const legs=p.legs||[],won=legs.filter(l=>l.res==='wi
   return `<div class="bet${link?' tapc':''}"${link?' data-pfgo="parlay" role="button" tabindex="0"':''}><b>${legs.length}-pick parlay · ${money(+p.stake,2)}</b><span class="num" style="text-align:end;font-weight:800">${(+p.mult).toFixed(2)}×</span>
     <span class="dim num" style="grid-column:1/-1">${p.status==='open'?`Pays ${money(p.stake*p.mult,2)} if all ${legs.length} win · ${won}/${legs.length} won so far`:p.status==='win'?`<span class="up">Won ${money(+p.pay,2)}</span>`:p.status==='push'?'Money back':'<span class="down">Lost</span>'}</span>
     <div class="legs">${legs.map(l=>`<div>${legIcon(l)} <span>${esc(l.label)}</span><span class="dim num">${l.cents}¢</span></div>`).join('')}</div></div>`}
-function rParlays(){const E=$('pEv');let h=`<p class="dim" style="margin:0 0 12px;font-size:14px">Combine 2 to 6 picks from NFL, NBA, weather and Up/Down rounds into one bet. The prices multiply, so the payout gets big fast, but every pick has to win. Tap “Add to parlay” on any market.</p>`;
+function rParlays(){const E=$('pEv');let h=`<p class="dim" style="margin:0 0 12px;font-size:14px">Combine 2 to 6 picks from any sport, weather, races and Up/Down rounds into one bet. The prices multiply, so the payout gets big fast, but every pick has to win. Tap “Add to parlay” on any market.</p>`;
   if(!online())h+=`<div class="card"><p class="empty" style="margin:0">Sign in to place parlays.</p></div>`;
   else if(V5.off)h+=`<div class="card"><p class="empty" style="margin:0">Parlays turn on as soon as the owner runs the latest database update.</p></div>`;
   const op=V5.parlays.filter(p=>p.status==='open'),done=V5.parlays.filter(p=>p.status!=='open');
@@ -1968,6 +1969,12 @@ function showDuelIn(d){duelSeen.add(d.id);duelInId=d.id;$('duelInT').textContent
 $('duelInYes').onclick=()=>{$('duelIn').classList.remove('on');duelAct('duel_respond',{duel_id:duelInId,accept:true},'Duel on! Best % gain wins.')};
 $('duelInNo').onclick=()=>{$('duelIn').classList.remove('on');duelAct('duel_respond',{duel_id:duelInId,accept:false},'Duel declined')};
 $('duelInLater').onclick=()=>{$('duelIn').classList.remove('on');toast('You can answer it on Home or the Friends board for 10 minutes')};
+/* Reopening the game on a phone after 10 s or more away reloads it, so it shows the newest version with fresh prices. Not inside an embedded frame. */
+(()=>{let away=0;const MOB=matchMedia('(pointer:coarse)').matches,top=(()=>{try{return window.top===window}catch(e){return false}})();
+  if(/[?&]fresh=/.test(location.search))history.replaceState(history.state,'',location.pathname+location.hash);
+  const go=()=>{try{save()}catch(e){}location.replace(location.pathname+'?fresh='+Date.now())};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(MOB&&top&&away&&Date.now()-away>10000)go()});
+  addEventListener('pageshow',e=>{if(e.persisted&&MOB&&top)go()})})();
 setInterval(pollDuels,10000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollDuels()});
 
 /* Live activity: every player's buys, sells and Up/Down bets on this market float up the chart's left edge. Amounts only, no names. */
