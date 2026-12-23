@@ -363,6 +363,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 .hiw p{margin:6px 0 0;font-size:14px;line-height:1.55}
 .lowcash{display:flex;align-items:center;gap:12px;width:100%;text-align:start;margin-top:14px;padding:14px 16px;border-radius:18px;background:var(--panel);border:1.5px solid var(--acc)}.lowcash[hidden]{display:none}.lowcash>span:first-child{font-size:26px}.lowcash b{display:block}.lowcash small{color:var(--dim);font-size:13px}
 .mauto[hidden]{display:none}
+.rr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.rr .rn{display:grid;gap:1px}.rr .rn small{font-size:12px}.rr .rp{font-weight:700;min-width:42px;text-align:end}
 .wxbar{display:grid;gap:8px;margin:0 0 6px}.wxbar input{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:inherit;font:inherit}.wxc,.wxt{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.wxc::-webkit-scrollbar,.wxt::-webkit-scrollbar{display:none}.wxc button,.wxt button{flex:none;min-height:36px;padding:6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:700;font-size:13px;white-space:nowrap}.wxc button[aria-pressed=true],.wxt button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:transparent}@media(min-width:1000px){.wxc{flex-wrap:wrap}}
 .mjp{position:relative;z-index:2;display:flex;align-items:baseline;justify-content:center;gap:8px;margin:2px auto 8px;padding:5px 14px;border-radius:999px;background:#0008;border:1px solid #ffd36a66;width:max-content;max-width:100%;color:#ffd36a;font-weight:800;letter-spacing:.06em;font-size:12px}.mjp b{font-size:18px;letter-spacing:0;color:#fff3cf}
 .mguess{display:grid;gap:6px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--panel2);font-size:14px}.mguess .btns{display:flex;gap:8px}.mguess .btns button{flex:1;padding:10px;border-radius:10px;font-weight:800}.mguess button.up{background:#16c78433;color:var(--up)}.mguess button.dn{background:#ff547033;color:var(--down)}.mauto{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}.mauto button{min-height:40px;padding:0 14px;border-radius:12px;font-weight:700}
@@ -495,13 +496,13 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="head"><h2>Holdings</h2></div>
     <div class="card" style="padding:6px 8px"><div class="rows" id="mHold"></div></div>
     <div class="head"><h2>Activity</h2></div>
-    <label class="actsel"><span class="dim">Show</span><select id="actSel" aria-label="Show recent transactions"><option value="all">All transactions</option><option value="ud">Up / Down</option><option value="trade">Stocks &amp; coins</option><option value="nfl">NFL</option><option value="nba">NBA</option><option value="wx">Weather</option><option value="parlay">Parlays</option><option value="duel">Duels</option><option value="slot">Slots</option></select></label>
+    <label class="actsel"><span class="dim">Show</span><select id="actSel" aria-label="Show recent transactions"><option value="all">All transactions</option><option value="ud">Up / Down</option><option value="trade">Stocks &amp; coins</option><option value="nfl">NFL</option><option value="nba">NBA</option><option value="wx">Weather</option><option value="race">Races</option><option value="parlay">Parlays</option><option value="duel">Duels</option><option value="slot">Slots</option></select></label>
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset" hidden>Bankrupt? Reset to $10,000</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
     <div class="head"><h2>How it works</h2></div>
     <div class="card hiw"><b>15 minute, 1 hour and daily markets</b><p class="dim">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. For coins, the price to beat is the average price over the minute before the round starts, and the result is the average over its last minute, like Kalshi. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p></div>
-    <footer>Crypto Rush v6.3 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v6.4 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -729,7 +730,7 @@ const chg=c=>c.open&&c.price?(c.price/c.open-1)*100:null;
 const ic=(c,sz)=>`<span class="ic" style="background:${c.c}${sz?';width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz/3.3)+'px':''}">${c.s.slice(0,4)}</span>`;
 
 function load(o){try{const s=o||JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.cash==='number')st=Object.assign(st,s)}catch(e){}
-  st.bets=st.bets||[];st.betLog=st.betLog||[];st.eb=st.eb||[];st.ebLog=st.ebLog||[];if(!['price','nfl','nba','wx','parlay'].includes(st.pf))st.pf='price';st.slip=Array.isArray(st.slip)?st.slip:[];if(![900000,3600000,86400000].includes(st.rl))st.rl=900000;st.hist=st.hist||[];st.hold=st.hold||{};
+  st.bets=st.bets||[];st.betLog=st.betLog||[];st.eb=st.eb||[];st.ebLog=st.ebLog||[];if(!['price','nfl','nba','wx','race','parlay'].includes(st.pf))st.pf='price';st.slip=Array.isArray(st.slip)?st.slip:[];if(![900000,3600000,86400000].includes(st.rl))st.rl=900000;st.hist=st.hist||[];st.hold=st.hold||{};
   for(const k in st.hold)if(!M[k]){st.cash+=st.hold[k].cost||0;delete st.hold[k]}
   if(!M[st.sel])st.sel='BTC';if(!CATS.some(c=>c[0]===st.cat))st.cat='all';if(st.tf===60)st.tf=4;if(!TF.some(t=>t[0]===st.tf))st.tf=0;
   if(st.tab==='live')st.tab='predict';if(!['home','markets','predict','mine','ranks'].includes(st.tab))st.tab='home'}
@@ -792,7 +793,7 @@ function rMine(){const w=worth(),pl=w-START;$('reset').hidden=!bankrupt();let hv
   $('alloc').innerHTML=parts.map(([,v,c])=>`<i style="width:${w>0?v/w*100:0}%;background:${c}"></i>`).join('');
   $('legend').innerHTML=parts.map(([l,v,c])=>`<span class="num" style="--c:${c}">${l} ${money(v,2)}</span>`).join('');
   $('mHold').innerHTML=holdRows()||'<p class="empty" style="padding:8px">You don’t own anything yet.</p>';
-  const F0=localStorage.getItem('cryptoRush.af')||st.af,F=['all','ud','trade','nfl','nba','wx','parlay','duel','slot'].includes(F0)?F0:'all',A=k=>F==='all'||F===k;if($('actSel').value!==F)$('actSel').value=F;
+  const F0=localStorage.getItem('cryptoRush.af')||st.af,F=['all','ud','trade','nfl','nba','wx','race','parlay','duel','slot'].includes(F0)?F0:'all',A=k=>F==='all'||F===k;if($('actSel').value!==F)$('actSel').value=F;
   const items=[];if(A('trade'))st.hist.forEach(h=>items.push([h.t,actTrade(h)]));if(A('ud'))st.betLog.forEach(b=>items.push([b.end,actBet(b)]));st.ebLog.forEach(b=>{if(A(b.kind))items.push([b.end,actE(b)])});
   if(A('parlay'))V5.parlays.filter(x=>x.status!=='open').forEach(x=>{const net=(+x.pay||0)-x.stake;items.push([Date.parse(x.closed_at||x.placed_at),`<div class="act"><span><b class="${x.status==='win'?'up':x.status==='lose'?'down':''}">${x.status==='win'?'Won':x.status==='lose'?'Lost':'Even'}</b> ${(x.legs||[]).length}-pick parlay<br><span class="dim num" style="font-size:13px">${money(+x.stake,2)} in · ×${(+x.mult).toFixed(2)} · ${when(Date.parse(x.closed_at||x.placed_at))}</span></span><span class="r num ${net>=0?'up':'down'}">${sgn(net)}</span></div>`])});
   if(A('duel'))V5.duels.filter(d=>d.status==='done').forEach(d=>{const t=Date.parse(d.end||d.created);items.push([t,`<div class="act"><span><b class="${d.won===true?'up':d.won===false?'down':''}">${d.won===true?'Won':d.won===false?'Lost':'Tied'}</b> duel vs ${esc(d.them)}<br><span class="dim num" style="font-size:13px">${money(+d.wager,0)} wager · ${when(t)}</span></span><span class="r num ${d.won===true?'up':d.won===false?'down':''}">${d.won===true?'+'+money(+d.wager,2):d.won===false?'-'+money(+d.wager,2):'$0.00'}</span></div>`])});
@@ -1437,7 +1438,23 @@ if(!(D.fullscreenEnabled||D.webkitFullscreenEnabled))$('fs').hidden=true;
 
 /* ===== V4.1 sports (NFL, NBA) and weather markets. Scores: ESPN. Weather: Open-Meteo. No keys. ===== */
 const EK={nfl:['football/nfl','NFL'],nba:['basketball/nba','NBA']};
-const PF=[['price','Up / Down'],['nfl','NFL'],['nba','NBA'],['wx','Weather'],['parlay','Parlays']];
+const KN=k=>k==='wx'?'Weather':k==='race'?'Races':EK[k]?EK[k][1]:k;
+/* races: biggest mover, head to head, price targets (server-priced, sign in to play) */
+let RC=[],rcAt=0,rcErr='';
+async function loadRace(force){if(!sb||(!force&&Date.now()-rcAt<25000))return;rcAt=Date.now();try{const d=await rpc('race_markets');if(Array.isArray(d)){RC=d;rcErr='';dirty=true}}catch(e){rcErr=/function|schema/i.test(e.message)?'update':'err';dirty=true}}
+const rcFind=mkt=>RC.find(x=>x.mkt===mkt);
+const rcSide=(m,side)=>m&&(m.sides||[]).find(x=>x.side===side);
+const rpct=r=>r==null?'':(r>=0?'+':'')+(r*100).toFixed(2)+'%';
+const endsIn=t=>{const ms=Date.parse(t)-Date.now();if(ms<=0)return 'Ended';const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return h>=48?`Ends ${new Date(t).toLocaleDateString([], {weekday:'short'})} ${new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}`:`Ends in ${h?h+'h ':''}${m}m`};
+function raceRow(m,sd,lbl){const mine=st.eb.filter(b=>b.kind==='race'&&b.mkt===m.mkt&&b.side===sd.side),p=sd.p==null?null:+sd.p,open=m.live&&p!=null&&!dec(p);
+  return `<div class="rr"><span class="rn"><b>${lbl}</b>${sd.r!=null?`<small class="num ${sd.r>=0?'up':'down'}">${rpct(+sd.r)} today</small>`:''}${mine.length?'<small class="you">You’re in</small>':''}</span><span class="num rp">${p==null?'—':Math.round(p*100)+'%'}</span>${open?`<button class="eb num" data-eb="race|${m.mkt}|x|${sd.side}" aria-label="Buy ${esc(sd.label)} at ${buyC(p)} cents">${buyC(p)}¢</button>`:`<span class="eb off">${m.result?(m.result===sd.side?'Won':'—'):'—'}</span>`}</div>`}
+function raceCard(m){const mine=st.eb.filter(b=>b.kind==='race'&&b.mkt===m.mkt);let h='';
+  if(m.typ==='MOV'){const S=[...m.sides].sort((a,b)=>(+b.p||0)-(+a.p||0));h=`<div class="wq"><b>Which ${m.grp==='C'?'coin':'stock'} gains the most today?</b><span class="dim">From 6 PM Central yesterday to 6 PM Central today</span></div>`+S.map(sd=>raceRow(m,sd,esc(sd.side))).join('')}
+  else if(m.typ==='H2H')h=`<div class="wq"><b>${esc(m.sides[0].side)} vs ${esc(m.sides[1].side)}</b><span class="dim">Which one gains more today (by %)?</span></div>`+m.sides.map(sd=>raceRow(m,sd,esc(sd.side))).join('');
+  else{const y=m.sides[0],p=y.p==null?null:+y.p,open=m.live&&p!=null,need=m.cur?(+m.strike/+m.cur-1)*100:null;h=`<div class="wq"><b>${esc(m.sym)} ${m.dir==='U'?'up':'down'} to $${(+m.strike).toLocaleString()} by Friday?</b><span class="dim num">Now $${m.cur==null?'—':(+m.cur).toLocaleString(undefined,{maximumFractionDigits:+m.cur<10?4:2})} · needs ${need==null?'—':(need>0?'+':'')+need.toFixed(1)+'%'} · any time before Fri 6 PM Central</span></div>
+    <div class="chance"><span>Chance it gets there</span><b class="num">${p==null?'—':Math.round(p*100)+'%'}</b></div>${open&&!dec(p)?`<div class="ud"><button data-eb="race|${m.mkt}|x|yes">Yes ${buyC(p)}¢</button><button class="dn" data-eb="race|${m.mkt}|x|no">No ${buyC(1-p)}¢</button></div>`:m.result?`<p class="dim" style="margin:6px 0 0">${m.result==='yes'?'It got there. Yes won.':'It didn’t get there. No won.'}</p>`:''}`}
+  return `<div class="gm rc"><div class="gh"><span>${m.typ==='MOV'?'Biggest mover':m.typ==='H2H'?'Head to head':'Price target'}</span><span>${m.result?'Ended':m.live?endsIn(m.ends):'Closed'}</span></div>${h}${mine.map(b=>ePos(b)).join('')}</div>`}
+const PF=[['price','Up / Down'],['nfl','NFL'],['nba','NBA'],['wx','Weather'],['race','Races'],['parlay','Parlays']];
 const CITIES=[['CHI','Chicago',41.88,-87.63],['NYC','New York',40.71,-74.01],['LAX','Los Angeles',34.05,-118.24],['MIA','Miami',25.76,-80.19],['DAL','Dallas',32.78,-96.8],['DEN','Denver',39.74,-104.99],['ATL','Atlanta',33.75,-84.39],['BOS','Boston',42.36,-71.06],['SEA','Seattle',47.61,-122.33],['PHX','Phoenix',33.45,-112.07],['HOU','Houston',29.76,-95.37],['PHL','Philadelphia',39.95,-75.17],['SFO','San Francisco',37.77,-122.42],['MSP','Minneapolis',44.98,-93.27],['DET','Detroit',42.33,-83.05],['STL','St. Louis',38.63,-90.2],['MCI','Kansas City',39.1,-94.58],['MSY','New Orleans',29.95,-90.07],['LAS','Las Vegas',36.17,-115.14],['SLC','Salt Lake City',40.76,-111.89],['PDX','Portland',45.52,-122.68],['DCA','Washington DC',38.91,-77.04],['BNA','Nashville',36.16,-86.78],['BUF','Buffalo',42.89,-78.88],['ANC','Anchorage',61.22,-149.9],['HNL','Honolulu',21.31,-157.86]];
 let wxQ='';const wxCity=()=>{const c=localStorage.getItem('cryptoRush.wxc');return CITIES.some(x=>x[0]===c)?c:'CHI'},wxTyp=()=>localStorage.getItem('cryptoRush.wxt')||'ALL';
 const WXK='cryptoRush.wx',FEED={},eLoading={};let WX=[],wxAt=0,wxRaw={},eSrv=null,eSetAt=0;
@@ -1505,7 +1522,8 @@ async function loadWx(force){if(!force&&Date.now()-wxAt<(sb?60000:300000))return
     try{localStorage.setItem(WXK,JSON.stringify(L))}catch(e){}WX=out;dirty=true}catch(e){if(!WX.length)WX=null}}
 const wxLine=mkt=>{const w=(WX||[]).find(x=>x.mkt===mkt);if(w)return w.line;try{return JSON.parse(localStorage.getItem(WXK)||'{}')[mkt]}catch(e){}};
 const dayName=d=>new Date(d+'T12:00Z').toLocaleDateString([], {weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
-function eLabel(s){if(s.kind==='wx'){const w=(WX||[]).find(x=>x.mkt===s.mkt),[cc,d,ty]=s.mkt.split(':'),nm=w?w.name:(CITIES.find(c=>c[0]===cc)||[0,cc])[1],y=s.side==='yes';
+function eLabel(s){if(s.kind==='race'){const sd=rcSide(rcFind(s.mkt),s.side);return sd?sd.label:s.label||s.side}
+  if(s.kind==='wx'){const w=(WX||[]).find(x=>x.mkt===s.mkt),[cc,d,ty]=s.mkt.split(':'),nm=w?w.name:(CITIES.find(c=>c[0]===cc)||[0,cc])[1],y=s.side==='yes';
     if(ty){const dd=new Date(d+'T12:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}),ln=wxLine(s.mkt);
       return `${nm} ${dd} `+(ty==='LO'?`low ${y?'below':'not below'} ${ln}°F`:ty==='RAIN'?(y?'rain':'no rain'):ty==='SNOW'?(y?'snow (0.1 in+)':'no snow'):`gusts ${y?'above':'not above'} ${ln} mph`)}
     return `${nm} ${new Date(d+'T12:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})} high ${s.side==='yes'?'above':'not above'} ${wxLine(s.mkt)}°F`}
@@ -1513,7 +1531,8 @@ function eLabel(s){if(s.kind==='wx'){const w=(WX||[]).find(x=>x.mkt===s.mkt),[cc
   if(s.side.includes(':')){const P=s.side.split(':'),e=eP(s),ln=e?e.line:'?';return P[0]==='SP'?`${P[1]} ${P[2]==='Y'?'wins':'doesn’t win'} by over ${ln}`:`${P[1]==='Y'?'Over':'Under'} ${ln} total points (${g.away.abbr}–${g.home.abbr})`}
   return `${s.side} beats ${s.side===g.home.abbr?g.away.abbr:g.home.abbr}`}
 /* chance (0..1) that this side wins, and whether it can still be bought or sold */
-function eP(s){if(s.kind==='wx'){const w=(WX||[]).find(x=>x.mkt===s.mkt);if(!w)return null;return {p:s.side==='yes'?w.p:1-w.p,live:!!w.open&&w.hours_left>0&&w.p>0&&w.p<1,w}}
+function eP(s){if(s.kind==='race'){const m=rcFind(s.mkt),sd=rcSide(m,s.side);if(!sd||sd.p==null)return null;return {p:+sd.p,live:!!m.live,r:m}}
+  if(s.kind==='wx'){const w=(WX||[]).find(x=>x.mkt===s.mkt);if(!w)return null;return {p:s.side==='yes'?w.p:1-w.p,live:!!w.open&&w.hours_left>0&&w.p>0&&w.p<1,w}}
   const g=findGame(s.kind,s.mkt);if(!g)return null;const live=(g.state==='pre'||g.state==='in')&&!/POSTPONED|CANCELED/.test(g.sname);
   if(s.side.includes(':')){const P=s.side.split(':'),L=lineSides(g),line=s.line!=null?+s.line:P[0]==='SP'?(L&&L.fav.abbr===P[1]?L.line:null):L&&L.ou;if(line==null)return null;
     const v=lineP(g,P[0],P[0]==='SP'&&P[1]===g.home.abbr,line);return {p:P[P.length-1]==='Y'?v:1-v,live,g,line}}
@@ -1543,15 +1562,22 @@ function wxCard(w){if(w.typ)return wxCard2(w);const mine=st.eb.filter(b=>b.kind=
   <div class="chance"><span>Chance it goes above</span><b class="num">${Math.round(w.p*100)}%</b></div>
   ${live?`<div class="ud"><button data-eb="wx|${w.mkt}|x|yes">Yes ${y}¢</button><button class="dn" data-eb="wx|${w.mkt}|x|no">No ${n}¢</button></div>`:''}${mine.map(b=>ePos(b)).join('')}</div>`}
 function ePos(b){const v=eWorth(b),e=eP(b),g=v==null?0:v-b.stake;
-  return `<div class="pos"><span>${sqChip('evt:'+b.mkt)}<b class="you">${esc(b.kind==='wx'?'Your '+(b.side==='yes'?'Yes':'No'):b.side.includes(':')?b.label:'Your '+b.side)}</b> · ${money(b.stake,2)} in · pays ${money(b.shares,2)}<br><span class="num">${v==null?'<span class="dim">Waiting for the result</span>':`Worth now <b class="${g>=0?'up':'down'}">${money(v,2)}</b> (${sgn(g)})`}</span></span>${e&&e.live&&v>0?`<span class="pb"><button class="co" data-es="${b.id}">Sell</button></span>`:''}</div>`}
-function eCard(b,link){const v=eWorth(b),g=v==null?0:v-b.stake,e=eP(b),gm=e&&e.g,K=b.kind==='wx'?'Weather':EK[b.kind][1];
-  const sub=gm?(gm.state==='in'?`${gm.away.abbr} ${gm.away.score} – ${gm.home.score} ${gm.home.abbr} · ${gm.detail}`:gm.state==='pre'?`Starts ${when(gm.t)}`:gm.detail):e&&e.w?wxSub(e.w):'';
-  return `<div class="bet${link?' tapc':''}"${link?(b.kind==='wx'?` data-pfgo="wx"`:` data-game="${b.kind}|${b.mkt}"`)+` role="button" tabindex="0" aria-label="Open ${K} market"`:''}><b>${K} · ${esc(b.label)}${sqChip('evt:'+b.mkt)}</b><span class="num" style="text-align:end;font-weight:700">${e?Math.round(e.p*100)+'%':''}</span><span class="num dim">${b.shares.toFixed(1)} shares at ${b.cents}¢ · ${money(b.stake,2)} in · pays ${money(b.shares,2)} if right</span><span class="${v==null?'dim':g>=0?'up':'down'}" style="text-align:end;font-weight:700">${v==null?'':sgn(g)}</span><span class="num dim">${esc(sub)}</span><span></span>${e&&e.live&&v>0?`<button class="co num" data-es="${b.id}">Sell now for ${money(v,2)}</button>`:`<span class="dim" style="grid-column:1/-1;font-size:13px;margin-top:6px">Pays out when it ends</span>`}</div>`}
+  return `<div class="pos"><span>${sqChip('evt:'+b.mkt)}<b class="you">${esc(b.kind==='wx'||(b.kind==='race'&&/^(yes|no)$/.test(b.side))?'Your '+(b.side==='yes'?'Yes':'No'):b.side.includes(':')?b.label:'Your '+b.side)}</b> · ${money(b.stake,2)} in · pays ${money(b.shares,2)}<br><span class="num">${v==null?'<span class="dim">Waiting for the result</span>':`Worth now <b class="${g>=0?'up':'down'}">${money(v,2)}</b> (${sgn(g)})`}</span></span>${e&&e.live&&v>0?`<span class="pb"><button class="co" data-es="${b.id}">Sell</button></span>`:''}</div>`}
+function eCard(b,link){const v=eWorth(b),g=v==null?0:v-b.stake,e=eP(b),gm=e&&e.g,K=KN(b.kind);
+  const sub=gm?(gm.state==='in'?`${gm.away.abbr} ${gm.away.score} – ${gm.home.score} ${gm.home.abbr} · ${gm.detail}`:gm.state==='pre'?`Starts ${when(gm.t)}`:gm.detail):e&&e.w?wxSub(e.w):e&&e.r?(e.r.result?'Ended':endsIn(e.r.ends)):'';
+  return `<div class="bet${link?' tapc':''}"${link?(b.kind==='wx'||b.kind==='race'?` data-pfgo="${b.kind}"`:` data-game="${b.kind}|${b.mkt}"`)+` role="button" tabindex="0" aria-label="Open ${K} market"`:''}><b>${K} · ${esc(b.label)}${sqChip('evt:'+b.mkt)}</b><span class="num" style="text-align:end;font-weight:700">${e?Math.round(e.p*100)+'%':''}</span><span class="num dim">${b.shares.toFixed(1)} shares at ${b.cents}¢ · ${money(b.stake,2)} in · pays ${money(b.shares,2)} if right</span><span class="${v==null?'dim':g>=0?'up':'down'}" style="text-align:end;font-weight:700">${v==null?'':sgn(g)}</span><span class="num dim">${esc(sub)}</span><span></span>${e&&e.live&&v>0?`<button class="co num" data-es="${b.id}">Sell now for ${money(v,2)}</button>`:`<span class="dim" style="grid-column:1/-1;font-size:13px;margin-top:6px">Pays out when it ends</span>`}</div>`}
 function actE(b){const net=b.pay-b.stake,lab=b.res==='win'?'Won':b.res==='lose'?'Lost':b.res==='cashout'?'Sold early':'Even';
-  return `<div class="act" data-rc="e:${b.id}" role="button" tabindex="0"><span><b>${b.kind==='wx'?'Weather':EK[b.kind][1]} · ${esc(b.label)}</b> · ${money(b.stake,2)}<br><span class="dim num" style="font-size:13px">${b.cents}¢ · ${when(b.end)}</span></span><span class="r num ${net>0?'up':net<0?'down':'dim'}">${lab}<br>${b.res==='push'?'':sgn(net)}</span></div>`}
+  return `<div class="act" data-rc="e:${b.id}" role="button" tabindex="0"><span><b>${KN(b.kind)} · ${esc(b.label)}</b> · ${money(b.stake,2)}<br><span class="dim num" style="font-size:13px">${b.cents}¢ · ${when(b.end)}</span></span><span class="r num ${net>0?'up':net<0?'down':'dim'}">${lab}<br>${b.res==='push'?'':sgn(net)}</span></div>`}
 function rEv(){const k=st.pf,E=$('pEv');if(!E)return;let h='';const mine=st.eb.filter(b=>b.kind===k),log=st.ebLog.filter(b=>b.kind===k);
   if(eOff())h+=`<div class="card"><p class="empty" style="margin:0">Sports and weather turn on for accounts as soon as the owner runs the latest database update. Sign out to try them as a guest.</p></div>`;
-  if(k==='wx'){loadWx();const C=wxCity(),T=wxTyp(),qq=(wxQ||'').trim().toLowerCase(),CL=CITIES.filter(c=>!qq||c[1].toLowerCase().includes(qq)||c[0].toLowerCase().includes(qq));
+  if(k==='race'){loadRace();h+=`<p class="dim" style="margin:0 0 12px;font-size:14px">Bet on which coin or stock does best today, who wins a head to head, or whether a price gets hit by Friday. Days end at 6 PM Central. Each share pays $1 if you’re right, and you can sell early.</p>`;
+    if(!sb)h+='<p class="empty">Races need the online game. Open the game from its web link to play.</p>';
+    else if(!online())h+='<div class="card"><p class="empty" style="margin:0">Sign in to play races. They’re priced and settled on the server.</p></div>';
+    else if(rcErr==='update')h+='<div class="card"><p class="empty" style="margin:0">Races turn on as soon as the owner runs the latest database update.</p></div>';
+    else if(!RC.length)h+=rcErr?'<p class="empty">Couldn’t load races right now.</p>':'<p class="empty">Loading races…</p>';
+    else{const g=t=>RC.filter(m=>m.typ===t);
+      h+=`<div class="head"><h2>Biggest mover today</h2></div>`+g('MOV').map(raceCard).join('')+`<div class="head"><h2>Head to head today</h2></div>`+g('H2H').map(raceCard).join('')+`<div class="head"><h2>Price targets by Friday</h2></div>`+g('TGT').map(raceCard).join('')}}
+  else if(k==='wx'){loadWx();const C=wxCity(),T=wxTyp(),qq=(wxQ||'').trim().toLowerCase(),CL=CITIES.filter(c=>!qq||c[1].toLowerCase().includes(qq)||c[0].toLowerCase().includes(qq));
     h+=`<p class="dim" style="margin:0 0 10px;font-size:14px">Pick a city, then bet on its high, low, rain, snow or wind. Each share pays $1 if you’re right. Highs close at 3 PM local time. Low, rain, snow and wind are 1 to 2 days out and close at midnight there. Rain and snow prices are rougher guesses than temperatures.</p>
     <div class="wxbar"><input id="wxQ" type="search" placeholder="Search ${CITIES.length} cities" value="${esc(wxQ||'')}" aria-label="Search cities" autocomplete="off"><div class="wxc" role="group" aria-label="City">${CL.map(c=>`<button data-wxc="${c[0]}" aria-pressed="${c[0]===C}">${esc(c[1])}</button>`).join('')||'<span class="dim">No city by that name</span>'}</div>
     <div class="wxt" role="group" aria-label="Kind">${[['ALL','All'],['HI','High'],['LO','Low'],['RAIN','Rain'],['SNOW','Snow'],['WIND','Wind']].map(([v,l])=>`<button data-wxt="${v}" aria-pressed="${v===T}">${l}</button>`).join('')}</div></div>`;
@@ -1559,7 +1585,7 @@ function rEv(){const k=st.pf,E=$('pEv');if(!E)return;let h='';const mine=st.eb.f
     else{const myM=new Set(st.eb.filter(b=>b.kind==='wx').map(b=>b.mkt)),mineW=WX.filter(w=>myM.has(w.mkt)&&w.city!==C);if(mineW.length)h+=`<div class="head"><h2>Your weather picks</h2></div>`+mineW.map(wxCard).join('');
       const L=WX.filter(w=>w.city===C&&(T==='ALL'||(w.typ||'HI')===T));const days=[...new Set(L.map(w=>w.day))].sort();
       h+=days.length?days.map(d=>`<div class="head"><h2>${L.find(w=>w.day===d).today?'Today':dayName(d)} · ${esc((CITIES.find(c=>c[0]===C)||[0,''])[1])}</h2></div>`+L.filter(w=>w.day===d).map(wxCard).join('')).join(''):`<p class="empty">${T==='SNOW'?'No snow in the forecast there right now.':'Nothing open for this pick right now.'}</p>`}}
-  else{loadFeed(k,'');if(k==='nba')loadFeed('nba',etDay(Date.now()+864e5));
+  else if(EK[k]){loadFeed(k,'');if(k==='nba')loadFeed('nba',etDay(Date.now()+864e5));
     const G=gamesOf(k),f=FEED[k+'|'];h+=`<p class="dim" style="margin:0 0 12px;font-size:14px">Pick who wins. Prices move with the score and the clock. Each share pays $1 if your team wins (a tie gives your money back). Sell early any time before the final whistle.</p>`;
     if(!G.length)h+=f&&f.err?'<p class="empty">Couldn’t load games right now.</p>':f?`<p class="empty">No ${EK[k][1]} games on the schedule right now.</p>`:`<p class="empty">Loading ${EK[k][1]} games…</p>`;
     const live=G.filter(g=>g.state==='in').sort((a,b)=>a.t-b.t),pre=G.filter(g=>g.state==='pre').sort((a,b)=>a.t-b.t),post=G.filter(g=>g.state==='post').sort((a,b)=>b.t-a.t);
@@ -1572,11 +1598,11 @@ let ebSel=null;
 function openEb(kind,mkt,mdate,side){ebSel={kind,mkt,mdate,side};$('ebm').classList.add('on');rEb();setTimeout(()=>{if(matchMedia('(pointer:fine)').matches)$('ebAmt').select()},50)}
 function closeEb(){$('ebm').classList.remove('on');ebSel=null}
 function rEb(){if(!ebSel)return;const e=eP(ebSel),a=amount('ebAmt');$('ebT').textContent=eLabel(ebSel);
-  const g=e&&e.g;$('ebS').textContent=g?(g.state==='in'?`${g.away.abbr} ${g.away.score} – ${g.home.score} ${g.home.abbr} · ${g.detail}`:`${g.away.abbr} at ${g.home.abbr} · ${when(g.t)}`):e&&e.w?`${e.w.today?'Today':'Tomorrow'} · forecast high ${Math.round(Math.max(e.w.fc??-99,e.w.obs??-99))}°F`:'';
+  const g=e&&e.g;$('ebS').textContent=g?(g.state==='in'?`${g.away.abbr} ${g.away.score} – ${g.home.score} ${g.home.abbr} · ${g.detail}`:`${g.away.abbr} at ${g.home.abbr} · ${when(g.t)}`):e&&e.w?`${e.w.today?'Today':dayName(e.w.day)} · ${wxSub(e.w)}`:e&&e.r?endsIn(e.r.ends):'';
   if(e&&e.live&&dec(e.p)){$('ebC').textContent=`${Math.round(e.p*100)}% chance`;$('ebPay').textContent='—';$('ebH').textContent='This one is basically decided. Pick another market.';$('ebGo').disabled=true;return}
   if(!e||!e.live){$('ebC').textContent='Closed';$('ebPay').textContent='—';$('ebH').textContent='This market is closed.';$('ebGo').disabled=true;return}
   const c=buyC(e.p),n=a/(c/100);$('ebC').textContent=`${c}¢ · ${Math.round(e.p*100)}% chance`;$('ebPay').textContent=a>0?money(n,2):'—';
-  $('ebH').textContent=a>st.cash+1e-9?'Not enough cash':a>0?`${n.toFixed(1)} shares. Win ${sgn(n-a)} if right, lose ${money(a,2)} if wrong.`:'Enter an amount';$('ebGo').disabled=a<=0||a>st.cash+1e-9||eOff();$('ebGo').textContent='Buy '+(ebSel.kind==='wx'||ebSel.side.includes(':')?(/(yes|:Y)$/.test(ebSel.side)?'Yes':'No'):ebSel.side)}
+  $('ebH').textContent=a>st.cash+1e-9?'Not enough cash':a>0?`${n.toFixed(1)} shares. Win ${sgn(n-a)} if right, lose ${money(a,2)} if wrong.`:'Enter an amount';$('ebGo').disabled=a<=0||a>st.cash+1e-9||eOff();$('ebGo').textContent='Buy '+(ebSel.kind==='wx'||/^(yes|no)$/.test(ebSel.side)||ebSel.side.includes(':')?(/(yes|:Y)$/.test(ebSel.side)?'Yes':'No'):ebSel.side)}
 function ebBuy(){const s=ebSel,a=amount('ebAmt'),e=s&&eP(s);if(!s)return;if(!e||!e.live)return toast('This market is closed');if(dec(e.p))return toast('This one is basically decided');if(a<=0)return;if(a>st.cash+1e-9)return toast('Not enough cash');
   if(online())return act('place_ebet',{kind:s.kind,mkt:s.mkt,mdate:s.mdate,side:s.side,stake:a},r=>{toast(`Bought ${(+r.shares).toFixed(1)} shares at ${r.cents}¢ · ${r.label}`);closeEb();loadE()});
   const c=buyC(e.p),n=a/(c/100);st.cash-=a;st.eb.push({id:Date.now(),kind:s.kind,mkt:s.mkt,mdate:s.mdate,side:s.side,label:eLabel(s),stake:a,cents:c,shares:n,t:Date.now(),line:e.line??null});save();closeEb();dirty=true;renderAll(true);toast(`Bought ${n.toFixed(1)} shares at ${c}¢`)}
@@ -1592,7 +1618,7 @@ function eDone(b,res){const amt=res==='win'?b.shares:res==='push'?b.stake:0,i=st
 const wxFinal={};
 async function eSettle(){const now=Date.now();if(!st.eb.length)return;
   if(online()){if(busy||eOff()||now<eSetAt)return;eSetAt=now+45000;try{const r=await rpc('settle_my_ebets');if(r&&r.length){r.forEach(x=>{eResToast(x.label,x.res,+x.pay,+x.stake);sqToast(x)});await sync();await loadE();r.forEach(x=>{const l=st.ebLog.find(y=>y.id===x.id);if(l)showRC(rcEv(l))})}}catch(e){}return}
-  for(const b of [...st.eb]){if(b.kind!=='wx'){const g=findGame(b.kind,b.mkt);if(!g)continue;if(/POSTPONED|CANCELED/.test(g.sname))eDone(b,'push');else if(g.state==='post'){if(b.side.includes(':')){const e=eP(b);if(e)eDone(b,e.p>=1?'win':e.p<=0?'lose':'push')}else eDone(b,g.home.win||g.away.win?((b.side===g.home.abbr)===g.home.win?'win':'lose'):'push')}continue}
+  for(const b of [...st.eb]){if(b.kind==='race')continue;if(b.kind!=='wx'){const g=findGame(b.kind,b.mkt);if(!g)continue;if(/POSTPONED|CANCELED/.test(g.sname))eDone(b,'push');else if(g.state==='post'){if(b.side.includes(':')){const e=eP(b);if(e)eDone(b,e.p>=1?'win':e.p<=0?'lose':'push')}else eDone(b,g.home.win||g.away.win?((b.side===g.home.abbr)===g.home.win?'win':'lose'):'push')}continue}
     const w=(WX||[]).find(x=>x.mkt===b.mkt),line=wxLine(b.mkt);if(line==null)continue;if(w&&w.obs!=null&&w.obs>line){eDone(b,b.side==='yes'?'win':'lose');continue}
     const [cc,day,ty]=b.mkt.split(':'),x=wxRaw[cc];if(!x)continue;
     if(ty){const loc=new Date(now+(x.utc_offset_seconds||0)*1000).toISOString().slice(0,13);if(loc<new Date(Date.parse(day)+864e5).toISOString().slice(0,10)+'T02')continue;
@@ -1602,9 +1628,10 @@ async function eSettle(){const now=Date.now();if(!st.eb.length)return;
     if(wxFinal[b.mkt]===undefined){wxFinal[b.mkt]=null;const c=CITIES.find(c=>c[0]===cc);fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c[2]}&longitude=${c[3]}&daily=temperature_2m_max&temperature_unit=fahrenheit&timezone=auto&start_date=${day}&end_date=${day}`).then(r=>r.json()).then(d=>{const v=d?.daily?.temperature_2m_max?.[0];wxFinal[b.mkt]=v==null?undefined:v}).catch(()=>{delete wxFinal[b.mkt]});continue}
     const v=wxFinal[b.mkt];if(v!=null)eDone(b,(v>line)===(b.side==='yes')?'win':'lose')}}
 function eTick(){if(document.visibilityState!=='visible')return;
-  const need=new Set();st.eb.forEach(b=>{if(b.kind!=='wx')need.add(b.kind+'|'+b.mdate)});need.forEach(k=>{const [kd,d]=k.split('|');loadFeed(kd,d)});
+  const need=new Set();st.eb.forEach(b=>{if(EK[b.kind])need.add(b.kind+'|'+b.mdate)});need.forEach(k=>{const [kd,d]=k.split('|');loadFeed(kd,d)});
   if(st.eb.some(b=>b.kind==='wx')||(st.tab==='predict'&&st.pf==='wx'))loadWx();
-  if(st.tab==='predict'&&st.pf!=='price'&&st.pf!=='wx'){loadFeed(st.pf,'')}
+  if(st.eb.some(b=>b.kind==='race')||(st.tab==='predict'&&st.pf==='race'))loadRace();
+  if(st.tab==='predict'&&EK[st.pf]){loadFeed(st.pf,'')}
   eSettle();if(ebSel)rEb()}
 setInterval(eTick,5000);
 document.addEventListener('input',e=>{if(e.target.id==='wxQ'){wxQ=e.target.value;rEv()}});
@@ -1624,8 +1651,8 @@ const rcQ=[];let rcCur=null;
 function rcBet(b){const c=M[b.s],ch=b.res==='cashout'&&b.n?Math.max(0,Math.min(100,b.pay/b.n*100)):null;
   return {cat:c&&c.stock?'STOCK':'CRYPTO',title:`${b.s} ${rlName(b.len)} · ${money(b.p0)} target`,side:b.dir==='hi'?'Up':'Down',sc:b.dir==='hi'?'var(--up)':'var(--down)',col:c?c.c:'#ffd23f',ic:b.s.slice(0,4),
     sub:b.res==='win'?'Won':b.res==='lose'?'Lost':b.res==='push'?'Ended even':`${ch==null?'':ch.toFixed(1)+'% chance · '}sold early`,cost:b.stake,pay:b.pay,t:b.end,res:b.res}}
-function rcEv(b){const K=b.kind==='wx'?'WEATHER':EK[b.kind][1],g=b.kind!=='wx'&&findGame(b.kind,b.mkt),sd0=b.side.includes(':')?b.side.split(':')[1]:b.side,tm=g&&(g.home.abbr===sd0?g.home:g.away.abbr===sd0?g.away:null),ch=b.res==='cashout'&&b.shares?Math.max(0,Math.min(100,b.pay/b.shares*100)):null;
-  return {cat:K,title:b.label,side:b.kind==='wx'||b.side.includes(':')?(/(yes|:Y)$/.test(b.side)?'Yes':'No'):b.side,sc:b.kind==='wx'||b.side.includes(':')?(/(yes|:Y)$/.test(b.side)?'var(--up)':'var(--down)'):'var(--ink)',col:tm?tm.color:b.kind==='wx'?'#3aa0ff':'#ffd23f',ic:b.kind==='wx'?'☀':b.side.startsWith('TO:')?'±':sd0,logo:!b.side.startsWith('TO:')&&tm&&tm.logo,
+function rcEv(b){const K=KN(b.kind).toUpperCase(),g=b.kind!=='wx'&&b.kind!=='race'&&findGame(b.kind,b.mkt),sd0=b.side.includes(':')?b.side.split(':')[1]:b.side,tm=g&&(g.home.abbr===sd0?g.home:g.away.abbr===sd0?g.away:null),ch=b.res==='cashout'&&b.shares?Math.max(0,Math.min(100,b.pay/b.shares*100)):null;
+  return {cat:K,title:b.label,side:b.kind==='wx'||/^(yes|no)$/.test(b.side)||b.side.includes(':')?(/(yes|:Y)$/.test(b.side)?'Yes':'No'):b.side,sc:b.kind==='wx'||/^(yes|no)$/.test(b.side)||b.side.includes(':')?(/(yes|:Y)$/.test(b.side)?'var(--up)':'var(--down)'):'var(--ink)',col:tm?tm.color:b.kind==='wx'?'#3aa0ff':'#ffd23f',ic:b.kind==='wx'?'☀':b.side.startsWith('TO:')?'±':sd0,logo:!b.side.startsWith('TO:')&&tm&&tm.logo,
     sub:b.res==='win'?'Won':b.res==='lose'?'Lost':b.res==='push'?'No result, money back':`${ch==null?'':ch.toFixed(1)+'% chance · '}sold early`,cost:b.stake,pay:b.pay,t:b.end,res:b.res}}
 function showRC(o){if(!o)return;rcQ.push(o);if(!rcCur)nextRC()}
 function nextRC(){rcCur=rcQ.shift()||null;const R=$('rc');if(!rcCur){R.classList.remove('on');return}const o=rcCur,pr=o.pay-o.cost,pc=o.cost?pr/o.cost*100:0,up=pr>=0;
@@ -1760,7 +1787,7 @@ function slipMult(){let m=1;for(const l of st.slip){const c=legPrice(l);if(!c)re
 function rSlipPill(){const P=$('slipPill');if(!P)return;const n=st.slip.length;P.hidden=!n;if(!n)return;const m=slipMult();P.innerHTML=`<b>Parlay</b> · ${n} pick${n>1?'s':''}${m&&n>1?` · <span class="num">${m.toFixed(2)}×</span>`:''}`}
 function openSlip(){$('slipm').classList.add('on');rSlip()}
 function rSlip(){if(!$('slipm').classList.contains('on'))return;const m=slipMult(),a=amount('slipAmt');
-  $('slipL').innerHTML=st.slip.length?st.slip.map((l,i)=>{const c=legPrice(l);return `<div class="leg"><span><b>${esc(l.label)}</b><small class="dim">${l.kind==='ud'?'Up / Down':l.kind==='wx'?'Weather':EK[l.kind][1]}</small></span><span class="num">${c?c+'¢':'closed'}</span><button class="x0b" data-rmleg="${i}" aria-label="Remove">✕</button></div>`}).join(''):'<p class="dim">No picks yet. Tap “Add to parlay” on any game, weather or Up/Down market.</p>';
+  $('slipL').innerHTML=st.slip.length?st.slip.map((l,i)=>{const c=legPrice(l);return `<div class="leg"><span><b>${esc(l.label)}</b><small class="dim">${l.kind==='ud'?'Up / Down':KN(l.kind)}</small></span><span class="num">${c?c+'¢':'closed'}</span><button class="x0b" data-rmleg="${i}" aria-label="Remove">✕</button></div>`}).join(''):'<p class="dim">No picks yet. Tap “Add to parlay” on any game, weather or Up/Down market.</p>';
   const ok=st.slip.length>=2&&m&&a>0&&a<=st.cash+1e-9;
   $('slipM').textContent=m&&st.slip.length>=2?m.toFixed(2)+'×':'—';$('slipPay').textContent=m&&a>0&&st.slip.length>=2?money(a*m,2):'—';
   $('slipH').textContent=st.slip.length<2?'Add at least 2 picks.':!m?'One of your picks is closed. Remove it.':a>st.cash+1e-9?'Not enough cash':'Every pick must win. A tie or postponed pick is dropped and the rest still count.';

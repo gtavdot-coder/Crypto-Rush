@@ -86,7 +86,7 @@ create index if not exists bets_sym_closed on public.bets(sym, closed_at desc);
 create table if not exists public.ebets (
   id         bigserial primary key,
   user_id    uuid not null references public.profiles on delete cascade,
-  kind       text not null check (kind in ('nfl','nba','wx')),
+  kind       text not null,
   mkt        text not null,          -- ESPN game id, or CITY:YYYY-MM-DD for weather
   mdate      text not null,          -- YYYYMMDD of the game (ESPN), or the weather day
   side       text not null,          -- team abbreviation, or yes / no
@@ -1456,12 +1456,225 @@ begin
   return acc;
 end $$;
 
+-- Which kinds of picks ebets can hold (v6.4 adds 'race')
+alter table public.ebets drop constraint if exists ebets_kind_check;
+alter table public.ebets add constraint ebets_kind_check check (kind in ('nfl','nba','wx','race','nhl','mlb','cfb','cbb','soc'));
+
+------------------------------------------------------------------
+-- V6.4 Races: biggest mover today, head to head today, price targets by Friday.
+-- Days run midnight to midnight UTC (6 PM Central), like daily Up/Down rounds. A coin's day result is
+-- its open the next day versus its open that day (1 hour candles: Coinbase for coins, Kraken for stocks).
+------------------------------------------------------------------
+create table if not exists public.race_open (sym text not null, day date not null, o numeric not null, primary key (sym, day));
+create table if not exists public.race_lines (k text primary key, data jsonb not null, at timestamptz not null default now());
+alter table public.race_open enable row level security;
+alter table public.race_lines enable row level security;
+
+-- Price at 00:00 UTC on a day (null until known)
+create or replace function public._ropen(s text, d date) returns numeric
+language plpgsql security definer set search_path = public, extensions as $$
+declare o numeric; ts timestamptz := d::timestamp at time zone 'utc'; ep bigint := extract(epoch from d::timestamp at time zone 'utc')::bigint; j jsonb; e jsonb;
+begin
+  select r.o into o from public.race_open r where r.sym = s and r.day = d;
+  if o is not null then return o; end if;
+  if now() < ts + interval '1 minute' then return null; end if;
+  if public._kind(s) = 'crypto' then
+    j := public._cached('ro:' || s || ':' || d, 'https://api.exchange.coinbase.com/products/' || s || '-USD/candles?granularity=3600&start='
+         || to_char(ts at time zone 'utc','YYYY-MM-DD"T"HH24:MI:SS"Z"') || '&end=' || to_char((ts + interval '1 hour') at time zone 'utc','YYYY-MM-DD"T"HH24:MI:SS"Z"'), 60);
+    select x into e from jsonb_array_elements(j) x where (x->>0)::bigint = ep;
+    o := (e->>3)::numeric;
+  else
+    j := public._kraken_rows(public._cached('ro:' || s || ':' || d, 'https://api.kraken.com/0/public/OHLC?asset_class=tokenized_asset&interval=60&pair=' || s || 'xUSD&since=' || (ep - 1), 60));
+    select x into e from jsonb_array_elements(j) x where (x->>0)::bigint between ep and ep + 10800 order by (x->>0)::bigint limit 1;
+    o := (e->>1)::numeric;
+  end if;
+  if o is null or o <= 0 then return null; end if;
+  insert into public.race_open values (s, d, o) on conflict do nothing;
+  return o;
+end $$;
+
+-- Latest 1 minute close
+create or replace function public._rlast(s text) returns numeric
+language sql security definer set search_path = public, extensions as $$ select (public._bars(s)->-1->>2)::numeric $$;
+
+-- Highest high and lowest low from 1 hour candles between two times
+create or replace function public._rhl(s text, t0 timestamptz, t1 timestamptz, out hi numeric, out lo numeric)
+language plpgsql security definer set search_path = public, extensions as $$
+declare a bigint := floor(extract(epoch from t0) / 3600) * 3600; b bigint := extract(epoch from least(now(), t1))::bigint; j jsonb;
+begin
+  if public._kind(s) = 'crypto' then
+    j := public._cached('hl:' || s || ':' || a, 'https://api.exchange.coinbase.com/products/' || s || '-USD/candles?granularity=3600&start='
+         || to_char(to_timestamp(a) at time zone 'utc','YYYY-MM-DD"T"HH24:MI:SS"Z"') || '&end=' || to_char(now() at time zone 'utc','YYYY-MM-DD"T"HH24:MI:SS"Z"'), 300);
+    select max((x->>2)::numeric), min((x->>1)::numeric) into hi, lo from jsonb_array_elements(j) x where (x->>0)::bigint >= a and (x->>0)::bigint < b;
+  else
+    j := public._kraken_rows(public._cached('hl:' || s || ':' || a, 'https://api.kraken.com/0/public/OHLC?asset_class=tokenized_asset&interval=60&pair=' || s || 'xUSD&since=' || (a - 1), 300));
+    select max((x->>2)::numeric), min((x->>3)::numeric) into hi, lo from jsonb_array_elements(j) x where (x->>0)::bigint >= a and (x->>0)::bigint < b;
+  end if;
+end $$;
+
+create or replace function public._gauss() returns float8 language sql volatile as $$
+  select sqrt(-2 * ln(1 - random())) * cos(2 * pi() * random()) $$;
+
+-- Today's and this week's race markets
+create or replace function public._race_list() returns setof text
+language plpgsql stable as $$
+declare d date := (now() at time zone 'utc')::date; wk boolean := extract(isodow from (now() at time zone 'utc')) <= 5;
+        we date := date_trunc('week', now() at time zone 'utc')::date + 5; s text;
+begin
+  if d >= we then we := we + 7; end if;
+  return next 'MOV:C:' || d;
+  if wk then return next 'MOV:S:' || d; end if;
+  return next 'H2H:BTC:ETH:' || d; return next 'H2H:SOL:ETH:' || d; return next 'H2H:DOGE:XRP:' || d;
+  if wk then return next 'H2H:TSLA:NVDA:' || d; return next 'H2H:AAPL:META:' || d; return next 'H2H:AMZN:AAPL:' || d; end if;
+  foreach s in array array['BTC','ETH','SOL','TSLA','NVDA'] loop return next 'TGT:' || s || ':' || we; end loop;
+end $$;
+
+-- Full state of one race market: chance for each side, whether it takes bets, and the result once known. Cached 15 seconds.
+create or replace function public._race_state(mkt text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare a text[] := string_to_array(mkt, ':'); d date; ends timestamptz; syms text[]; n int; i int; kk int; o numeric; c numeric;
+        r float8[] := '{}'; v float8[] := '{}'; cnt int[]; m float8; best float8; bi int; zc float8; f float8; res text; out jsonb := '[]';
+        lj jsonb; cur numeric; x numeric; hl record; hit boolean; p float8; sv float8; nm text; dd text; done boolean := false; missing boolean := false;
+begin
+  select f2.data into out from public.feed_cache f2 where f2.k = 'rs:' || mkt and f2.at > now() - interval '15 seconds';
+  if out is not null then return out; end if;
+  out := '[]';
+  if a[1] in ('MOV','H2H') then
+    d := a[array_length(a, 1)]::date;
+    if d > (now() at time zone 'utc')::date then return null; end if;
+    ends := (d + 1)::timestamp at time zone 'utc';
+    if a[1] = 'MOV' then syms := case a[2] when 'C' then array['BTC','ETH','SOL','XRP','DOGE'] when 'S' then array['TSLA','NVDA','AAPL','AMZN','META'] end;
+    else syms := array[a[2], a[3]]; end if;
+    if syms is null or (a[1] = 'MOV' and array_length(a, 1) <> 3) then return null; end if;
+    n := array_length(syms, 1); done := now() >= ends; m := greatest(0, extract(epoch from ends - now()) / 60);
+    for i in 1 .. n loop
+      if public._kind(syms[i]) is null then return null; end if;
+      o := public._ropen(syms[i], d);
+      c := case when done then public._ropen(syms[i], d + 1) else public._rlast(syms[i]) end;
+      if o is null or c is null then missing := true; r := r || 0::float8; else r := r || ln(c::float8 / o::float8); end if;
+      v := v || case when done then 0::float8 else public._vol(syms[i])::float8 end;
+    end loop;
+    dd := to_char(d, 'Mon FMDD');
+    if done then
+      if missing then res := case when now() > ends + interval '3 days' then 'push' end;
+      else
+        best := -1e9; bi := 0; kk := 0;
+        for i in 1 .. n loop if r[i] > best + 1e-12 then best := r[i]; bi := i; kk := 1; elsif abs(r[i] - best) <= 1e-12 then kk := kk + 1; end if; end loop;
+        res := case when kk > 1 then 'push' else syms[bi] end;
+      end if;
+    end if;
+    if a[1] = 'MOV' then
+      cnt := array_fill(0, array[n]);
+      if not done and not missing then
+        for kk in 1 .. 1200 loop
+          zc := public._gauss(); best := -1e9; bi := 1;
+          for i in 1 .. n loop
+            f := r[i] + v[i] * sqrt(m) * (0.7071 * zc + 0.7071 * public._gauss());
+            if f > best then best := f; bi := i; end if;
+          end loop;
+          cnt[bi] := cnt[bi] + 1;
+        end loop;
+      end if;
+      for i in 1 .. n loop
+        p := case when res is not null then case when res = syms[i] then 1 else 0 end when missing then null else (cnt[i] + 0.5) / (1200 + 0.5 * n) end;
+        out := out || jsonb_build_object('side', syms[i], 'p', p, 'r', r[i], 'label', syms[i] || ' biggest gainer ' || dd);
+      end loop;
+      out := jsonb_build_object('mkt', mkt, 'typ', 'MOV', 'grp', a[2], 'ends', ends, 'live', not done and not missing and m >= 30, 'result', res, 'sides', out);
+    else
+      sv := sqrt(v[1] ^ 2 + v[2] ^ 2 - v[1] * v[2]);
+      p := case when res is not null then case when res = syms[1] then 1 when res = 'push' then 0.5 else 0 end when missing then null
+                when m <= 0 or sv <= 0 then case when r[1] > r[2] then 1 else 0 end else public._ncdf((r[1] - r[2]) / (sv * sqrt(m))) end;
+      out := jsonb_build_array(
+        jsonb_build_object('side', syms[1], 'p', p, 'r', r[1], 'label', syms[1] || ' beats ' || syms[2] || ' ' || dd),
+        jsonb_build_object('side', syms[2], 'p', case when p is null then null when res = 'push' then 0.5 else 1 - p end, 'r', r[2], 'label', syms[2] || ' beats ' || syms[1] || ' ' || dd));
+      out := jsonb_build_object('mkt', mkt, 'typ', 'H2H', 'ends', ends, 'live', not done and not missing and m >= 30, 'result', res, 'sides', out);
+    end if;
+  elsif a[1] = 'TGT' then
+    -- TGT:SYM:WEEK_END            -> the list of targets (set the first time the week is shown)
+    -- TGT:SYM:WEEK_END:U|D:PRICE  -> one target
+    d := a[3]::date; ends := d::timestamp at time zone 'utc';
+    if public._kind(a[2]) is null or extract(isodow from d) <> 6 then return null; end if;
+    select data into lj from public.race_lines where race_lines.k = 'TGT:' || a[2] || ':' || d;
+    if lj is null then
+      if now() >= ends - interval '1 day' then return null; end if;
+      cur := public._rlast(a[2]);
+      if cur is null then return null; end if;
+      x := power(10, floor(log(cur * 0.01)));
+      lj := jsonb_build_object('set', now(), 'from', cur, 'up', jsonb_build_array(trim_scale(ceil(cur * 1.03 / x) * x), trim_scale(ceil(cur * 1.06 / x) * x)),
+                               'dn', jsonb_build_array(trim_scale(floor(cur * 0.97 / x) * x), trim_scale(floor(cur * 0.94 / x) * x)));
+      insert into public.race_lines values ('TGT:' || a[2] || ':' || d, lj, now()) on conflict do nothing;
+      select data into lj from public.race_lines where race_lines.k = 'TGT:' || a[2] || ':' || d;
+    end if;
+    if array_length(a, 1) = 3 then
+      return jsonb_build_object('mkt', mkt, 'typ', 'TGTS', 'sym', a[2], 'ends', ends,
+        'targets', (select jsonb_agg(z) from (select 'TGT:' || a[2] || ':' || d || ':U:' || (e #>> '{}') z from jsonb_array_elements(lj->'up') e
+                                               union all select 'TGT:' || a[2] || ':' || d || ':D:' || (e #>> '{}') from jsonb_array_elements(lj->'dn') e) q));
+    end if;
+    x := a[5]::numeric;
+    if not ((a[4] = 'U' and lj->'up' @> to_jsonb(x)) or (a[4] = 'D' and lj->'dn' @> to_jsonb(x))) then return null; end if;
+    cur := public._rlast(a[2]);
+    select * into hl from public._rhl(a[2], (lj->>'set')::timestamptz, ends);
+    hit := case when a[4] = 'U' then greatest(hl.hi, case when now() < ends then cur end) >= x else least(hl.lo, case when now() < ends then cur end) <= x end;
+    hit := coalesce(hit, false);
+    done := hit or now() >= ends + interval '70 minutes';
+    res := case when hit then 'yes' when done then 'no' end;
+    m := greatest(0, extract(epoch from ends - now()) / 60);
+    p := case when res = 'yes' then 1 when res = 'no' then 0 when cur is null then null when m <= 0 then 0
+              else least(1, 2 * (1 - public._ncdf(abs(ln(x::float8 / cur::float8)) / (public._vol(a[2]) * sqrt(m))))) end;
+    nm := '$' || to_char(x, 'FM999,999,990.######') || ' by Fri ' || to_char(d - 1, 'Mon FMDD');
+    out := jsonb_build_object('mkt', mkt, 'typ', 'TGT', 'sym', a[2], 'dir', a[4], 'strike', x, 'cur', cur, 'from', lj->'from', 'ends', ends,
+      'live', res is null and m >= 60 and cur is not null, 'result', res,
+      'sides', jsonb_build_array(jsonb_build_object('side', 'yes', 'p', p, 'label', a[2] || ' hits ' || nm), jsonb_build_object('side', 'no', 'p', case when p is null then null else 1 - p end, 'label', a[2] || ' doesn''t hit ' || nm)));
+  else
+    return null;
+  end if;
+  insert into public.feed_cache as f2 (k, data, at) values ('rs:' || mkt, out, now()) on conflict on constraint feed_cache_pkey do update set data = excluded.data, at = excluded.at;
+  return out;
+end $$;
+
+-- Everything on the Races tab (cached 20 seconds for everyone)
+create or replace function public.race_markets() returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare acc jsonb := '[]'; mk text; s jsonb; t text;
+begin
+  select f.data into acc from public.feed_cache f where f.k = 'races' and f.at > now() - interval '20 seconds';
+  if acc is not null then return acc; end if;
+  acc := '[]';
+  for mk in select public._race_list() loop
+    begin
+      s := public._race_state(mk);
+      if s is null then continue; end if;
+      if s->>'typ' = 'TGTS' then
+        for t in select jsonb_array_elements_text(s->'targets') loop
+          begin s := public._race_state(t); if s is not null then acc := acc || s; end if; exception when others then null; end;
+        end loop;
+      else acc := acc || s; end if;
+    exception when others then null;
+    end;
+  end loop;
+  insert into public.feed_cache as f (k, data, at) values ('races', acc, now()) on conflict (k) do update set data = excluded.data, at = excluded.at;
+  return acc;
+end $$;
+revoke all on function public._ropen(text, date), public._rlast(text), public._rhl(text, timestamptz, timestamptz), public._race_state(text) from public, anon, authenticated;
+grant execute on function public.race_markets() to anon, authenticated;
+
 -- Price of one side right now: chance (0..1) that the side wins, plus a label
 drop function if exists public._eprice(text, text, text, text);
 create or replace function public._eprice(kind text, mkt text, mdate text, side text, inout line numeric, out p float8, out label text, out live boolean)
 language plpgsql security definer set search_path = public, extensions as $$
 declare g jsonb; w jsonb; ln int; hp float8; other text; wd date; parts text[] := string_to_array(side, ':'); ls jsonb; fh boolean; v float8;
 begin
+  if kind = 'race' then
+    declare rs jsonb := public._race_state(mkt); sd jsonb;
+    begin
+      if rs is null or rs->>'typ' not in ('MOV','H2H','TGT') then raise exception 'Market not found'; end if;
+      select x into sd from jsonb_array_elements(rs->'sides') x where x->>'side' = side;
+      if sd is null then raise exception 'Pick a side'; end if;
+      p := (sd->>'p')::float8; label := sd->>'label'; live := (rs->>'live')::boolean and p is not null; line := null;
+      if p is null then p := 0.5; end if;
+      return;
+    end;
+  end if;
   if kind = 'wx' then
     begin wd := split_part(mkt, ':', 2)::date; exception when others then raise exception 'Market not found'; end;
     w := public._wx(split_part(mkt, ':', 1), wd);
@@ -1544,7 +1757,7 @@ begin
   n := stake / (cc / 100.0);
   update public.profiles set cash = greatest(cash - stake, 0) where id = u;
   insert into public.ebets(user_id, kind, mkt, mdate, side, label, stake, cents, shares, line)
-    values (u, kind, mkt, mdate, side, pr.label, stake, cc, n, case when kind = 'wx' then null else pr.line end) returning ebets.id into new_id;
+    values (u, kind, mkt, mdate, side, pr.label, stake, cc, n, case when kind in ('wx','race') then null else pr.line end) returning ebets.id into new_id;
   return jsonb_build_object('id', new_id, 'cents', cc, 'shares', n, 'label', pr.label, 'line', pr.line);
 end $$;
 
@@ -1689,6 +1902,13 @@ create or replace function public._eres(p_kind text, p_mkt text, p_mdate text, p
 language plpgsql security definer set search_path = public, extensions as $$
 declare g jsonb; d jsonb; c record; mx numeric; lnv int; wday date; pv float8;
 begin
+  if p_kind = 'race' then
+    declare rs jsonb := public._race_state(p_mkt);
+    begin
+      if rs is null or rs->>'result' is null then return null; end if;
+      return case when rs->>'result' = 'push' then 'push' when rs->>'result' = p_side then 'win' else 'lose' end;
+    end;
+  end if;
   if p_kind = 'wx' then
     select * into c from public._cities() x where x.code = split_part(p_mkt, ':', 1);
     wday := split_part(p_mkt, ':', 2)::date;
