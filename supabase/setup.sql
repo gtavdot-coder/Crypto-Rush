@@ -106,6 +106,15 @@ alter table public.feed_cache enable row level security;
 alter table public.wx_lines enable row level security;
 
 create table if not exists public.price_cache (sym text primary key, price numeric not null, at timestamptz not null);
+-- Blended crypto price (v5.2): average of Coinbase and Kraken. Rounds that start before blend_from keep Coinbase-only prices,
+-- so bets placed before the switch settle on the same source they were placed on.
+create table if not exists public.app_settings (k text primary key, v text not null);
+alter table public.app_settings enable row level security;
+insert into public.app_settings values ('blend_from', to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')) on conflict (k) do nothing;
+create or replace function public._blend_from() returns timestamptz
+language sql stable security definer set search_path = public as $$ select v::timestamptz from public.app_settings where k = 'blend_from' $$;
+create or replace function public._kp(s text) returns text
+language sql immutable as $$ select case s when 'BTC' then 'XBTUSD' when 'DOGE' then 'XDGUSD' else s || 'USD' end $$;
 create table if not exists public.bars_cache  (sym text primary key, data jsonb not null, at timestamptz not null);
 create table if not exists public.bars15 (
   sym text not null, t timestamptz not null, o numeric not null, c numeric not null, final boolean not null,
@@ -172,8 +181,13 @@ begin
   select price into p from public.price_cache where sym = s and at > now() - interval '2 seconds';
   if p is not null then return p; end if;
   if k = 'crypto' then
-    j := public._get('https://api.exchange.coinbase.com/products/' || s || '-USD/ticker');
-    p := (j->>'price')::numeric;
+    declare cb numeric; kr numeric;
+    begin
+      begin j := public._get('https://api.exchange.coinbase.com/products/' || s || '-USD/ticker'); cb := (j->>'price')::numeric; exception when others then cb := null; end;
+      begin j := public._get('https://api.kraken.com/0/public/Ticker?pair=' || public._kp(s)); kr := (public._kraken_rows(j)->'c'->>0)::numeric; exception when others then kr := null; end;
+      if kr <= 0 then kr := null; end if; if cb <= 0 then cb := null; end if;
+      p := case when cb is not null and kr is not null then (cb + kr) / 2 else coalesce(cb, kr) end;
+    end;
   else
     j := public._get('https://api.kraken.com/0/public/Ticker?asset_class=tokenized_asset&pair=' || s || 'xUSD');
     p := (public._kraken_rows(j)->'c'->>0)::numeric;
@@ -206,6 +220,16 @@ begin
 end $$;
 
 -- One 15 minute bar starting at t (rounds line up with these bars)
+create or replace function public._kbar(s text, t timestamptz, secs int, out o numeric, out c numeric)
+language plpgsql security definer set search_path = public, extensions as $$
+declare j jsonb; e jsonb; ep bigint := extract(epoch from t)::bigint;
+begin
+  j := public._get('https://api.kraken.com/0/public/OHLC?pair=' || public._kp(s) || '&interval=' || (secs / 60) || '&since=' || (ep - 1));
+  select x into e from jsonb_array_elements(public._kraken_rows(j)) x where (x->>0)::bigint = ep;
+  if e is not null then o := (e->>1)::numeric; c := (e->>4)::numeric; end if;
+exception when others then o := null; c := null;
+end $$;
+
 create or replace function public._bar15(s text, t timestamptz, out o numeric, out c numeric, out fin boolean)
 language plpgsql security definer set search_path = public, extensions as $$
 declare j jsonb; e jsonb; k text := public._kind(s); ep bigint := extract(epoch from t)::bigint;
@@ -218,6 +242,16 @@ begin
          || to_char((t + interval '15 minutes') at time zone 'utc','YYYY-MM-DD"T"HH24:MI:SS"Z"'));
     select x into e from jsonb_array_elements(j) x where (x->>0)::bigint = ep;
     if e is not null then o := (e->>3)::numeric; c := (e->>4)::numeric; end if;
+    if t >= public._blend_from() then
+      declare kb record;
+      begin
+        select * into kb from public._kbar(s, t, 900);
+        if kb.o is not null and o is not null then o := (o + kb.o) / 2; c := (c + kb.c) / 2;
+        elsif o is not null and now() < t + interval '25 minutes' then
+          fin := false; return;   -- Kraken not answering yet: don't lock in a one-sided price, try again
+        else o := coalesce(o, kb.o); c := coalesce(c, kb.c); end if;
+      end;
+    end if;
   else
     j := public._get('https://api.kraken.com/0/public/OHLC?asset_class=tokenized_asset&interval=15&pair=' || s || 'xUSD&since=' || (ep - 1));
     select x into e from jsonb_array_elements(public._kraken_rows(j)) x where (x->>0)::bigint = ep;
@@ -244,6 +278,16 @@ begin
          || to_char((t + make_interval(secs => secs)) at time zone 'utc','YYYY-MM-DD"T"HH24:MI:SS"Z"'));
     select x into e from jsonb_array_elements(j) x where (x->>0)::bigint = ep;
     if e is not null then o := (e->>3)::numeric; c := (e->>4)::numeric; end if;
+    if t >= public._blend_from() then
+      declare kb record;
+      begin
+        select * into kb from public._kbar(s, t, secs);
+        if kb.o is not null and o is not null then o := (o + kb.o) / 2; c := (c + kb.c) / 2;
+        elsif o is not null and now() < t + make_interval(secs => secs + 600) then
+          fin := false; return;
+        else o := coalesce(o, kb.o); c := coalesce(c, kb.c); end if;
+      end;
+    end if;
   else
     j := public._get('https://api.kraken.com/0/public/OHLC?asset_class=tokenized_asset&interval=' || (secs / 60) || '&pair=' || s || 'xUSD&since=' || (ep - 1));
     select x into e from jsonb_array_elements(public._kraken_rows(j)) x where (x->>0)::bigint = ep;
@@ -638,7 +682,8 @@ end $$;
 revoke all on function public._get(text), public._kind(text), public._price(text), public._bars(text),
   public._bar15(text, timestamptz), public._target(text, timestamptz), public._vol(text),
   public._chance_up(text, numeric, timestamptz, numeric), public._me(), public._refresh_held_prices(), public._values(),
-  public._barn(text, timestamptz, int), public._targetn(text, timestamptz, int)
+  public._barn(text, timestamptz, int), public._targetn(text, timestamptz, int),
+  public._kbar(text, timestamptz, int), public._kp(text), public._blend_from()
   from public, anon, authenticated;
 grant execute on function public.nickname_free(text), public.leaderboard(text, int), public.profile(text) to anon, authenticated;
 grant execute on function public.claim_nickname(text), public.import_wallet(numeric, jsonb), public.buy(text, numeric),
