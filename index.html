@@ -296,6 +296,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
   #chart{height:340px}
   .sheet.dock{inset:auto;top:84px;right:max(40px,calc((100vw - 1880px)/2 + 16px));width:410px;z-index:9}
   .sheet.dock .bg,.sheet.dock .grab{display:none}
+  .sheet.dock #bGo,.sheet.dock #tGo{position:sticky;bottom:0;z-index:2;box-shadow:0 10px 0 var(--panel),0 -14px 18px var(--panel)}
   .sheet.dock .pan{position:static;border-radius:22px;max-height:calc(100dvh - 84px - 130px);animation:none;border:1px solid var(--line);padding-bottom:16px}
   .dact.dock{display:none}
   nav{z-index:10;grid-template-columns:repeat(var(--nt,5),120px);justify-content:center}
@@ -455,7 +456,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset" hidden>Bankrupt? Reset to $10,000</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
-    <footer>Crypto Rush v5.10.2 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v5.10.3 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -673,7 +674,7 @@ function spark(c,cls){const now=Date.now();let p=c.series.filter(q=>q[0]>now-360
 function row(c,sub){const ch=chg(c);return `<button class="row" data-s="${c.s}">${ic(c)}<span class="n"><b>${c.n}</b><span>${sub}</span></span>${spark(c,'sp')}<span class="p num"><b>${c.price?money(c.price):'—'}</b><span class="${ch==null?'dim':ch>=0?'up':'down'}">${ch==null?'':pct(ch)}</span></span></button>`}
 
 function invested(){let v=0;for(const s in st.hold)if(st.hold[s].q>0)v+=st.hold[s].cost||0;for(const b of st.bets)v+=b.stake;for(const b of st.eb)v+=b.stake;if(online()){for(const p of V5.parlays)if(p.status==='open')v+=+p.stake;for(const d of V5.duels)if(d.status==='active'||(d.status==='pending'&&d.mine_sent))v+=+d.wager}return v}
-function liveWorth(){let w=worth();for(const b of st.bets){const v=cashValue(b);if(v>0)w+=v-b.stake}for(const b of st.eb){const v=eWorth(b);if(v!=null)w+=v-b.stake}return w}
+function liveWorth(){let w=worth();for(const b of st.bets){if(M[b.s]?.price)w+=cashValue(b)-b.stake}for(const b of st.eb){const v=eWorth(b);if(v!=null)w+=v-b.stake}return w}
 function rTop(){const w=liveWorth(),pl=w-START,iv=invested();$('wTot').textContent=money(st.cash,2);$('wIn').hidden=!(iv>=.005);$('wIn').textContent='('+money(iv,iv>=1000?0:2)+')';$('wal').title=`Cash ${money(st.cash,2)} · put in ${money(iv,2)} · total value ${money(w,2)}`;$('wPl').textContent=sgn(pl);$('wPl').className='num '+(pl>=0?'up':'down');
   const n=st.bets.length+st.eb.length;$('bBadge').hidden=!n;$('bBadge').textContent=n}
 function rHome(){const w=worth(),pl=w-START,ri=rankOf(w),nx=RANKS[ri+1];rV5Home();
@@ -813,7 +814,8 @@ function draw(){if(!detailOpen)return;
   /* line views */
   let mins=st.tf,now=Date.now(),round=mins===0,hour=mins===4,hs=Math.floor(now/3600000)*3600000,from=round?rStart(now):hour?hs:now-mins*60000,tEnd=round?rEnd(now):hour?hs+3600000:now,tg=round||mins<=15?target(c):0,
     pts=(LONG[mins]?(loadLong(c,mins),(c.long&&c.long[mins]?c.long[mins].pts:[]).slice()):mins<=1&&!hour?c.ticks.concat(round?c.series.filter(q=>q[0]<(c.ticks[0]||[now])[0]):[]).sort((a,b)=>a[0]-b[0]):c.series).filter(p=>p[0]>=from);
-  if(mins<=1&&!hour&&!round&&pts.length>2){const bk=new Map();for(const q of pts){const k=Math.floor(q[0]/1000)*1000,v=bk.get(k);if(v){v[1]+=q[1];v[2]++}else bk.set(k,[k+500,q[1],1])}pts=[...bk.values()].map(v=>[v[0],v[1]/v[2]])}  /* Live: one point per second, so the line is smooth */
+  if(mins<=1&&!hour&&!round&&pts.length>2){const bk=new Map();for(const q of pts){const k=Math.floor(q[0]/1000)*1000,v=bk.get(k);if(v){v[1]+=q[1];v[2]++}else bk.set(k,[k+500,q[1],1])}pts=[...bk.values()].map(v=>[v[0],v[1]/v[2]])}
+  if((round||hour)&&pts.length>2){const bk=new Map();for(const q of pts){const k=Math.floor(q[0]/10000)*10000,v=bk.get(k);if(v){v[1]+=q[1];v[2]++;v[0]=q[0]}else bk.set(k,[q[0],q[1],1])}pts=[...bk.values()].map(v=>[v[0],v[1]/v[2]])}  /* round/hour: 10-second averages so the live end is as smooth as the rest */  /* Live: one point per second, so the line is smooth */
   if(c.price){if(!pts.length)pts.push([from,c.price]);else if(pts[0][0]>from+5000)pts.unshift([from,pts[0][1]]);pts.push([now,c.price])}
   let lab=TF.find(t=>t[0]===mins)[2];if(LONG[mins]&&pts.length>1&&pts[0][0]>from+mins*60000*.15&&!simSet.has(c.s)){const d=(now-pts[0][0])/864e5;lab+=` (only ${d>=1?Math.round(d)+' days':Math.round(d*24)+' hours'} of history available)`}
   if(LONG[mins]&&simSet.has(c.s)){note.textContent=lab;return empty('Long-range charts need live prices')}
@@ -955,8 +957,9 @@ async function loadOpen(c,L,k){const key=c.s+':'+L+':'+k;if(OPN[key]!==undefined
       o=robust([row?(+row[1]+ +row[2]+ +row[3]+ +row[4])/4:0,kr?(+kr[1]+ +kr[2]+ +kr[3]+ +kr[4])/4:0]);half=!(row&&kr)}
     if(c.stock){const r=await fetch(`https://api.kraken.com/0/public/OHLC?asset_class=tokenized_asset&interval=${L/60000}&pair=${c.s}xUSD&since=${k/1000-1}`);const j=await r.json();const kk=j.result&&Object.keys(j.result).find(x=>x!=='last'),row=kk&&j.result[kk].find(v=>v[0]*1000===k);if(row)o=+row[1]}
     OPN[key]=o||0;if(!o||half)setTimeout(()=>{delete OPN[key];if(c.tg)delete c.tg[L+':'+k]},30000);dirty=true}catch(e){setTimeout(()=>{delete OPN[key]},30000)}}
-function target(c){const now=Date.now(),L=RL(),k=rStart(now),tk=L+':'+k;c.tg=c.tg||{};if(c.tg[tk])return c.tg[tk];
-  const mb=st.bets.find(b=>b.s===c.s&&b.end===k+L&&b.p0);if(mb)return c.tg[tk]=mb.p0;   /* your bet's price to beat */
+function target(c){const now=Date.now(),L=RL(),k=rStart(now),tk=L+':'+k;c.tg=c.tg||{};
+  const mb=st.bets.find(b=>b.s===c.s&&b.end===k+L&&b.p0);if(mb)return c.tg[tk]=mb.p0;   /* the number your bet settles on */
+  if(c.tg[tk])return c.tg[tk];   /* your bet's price to beat */
   if(L!==BET_MS||!c.stock){if(simSet.has(c.s)){if(!c.price)return 0;c.tg[tk]=priceNear(c,k)||c.price;return c.tg[tk]}const o=OPN[c.s+':'+L+':'+k];if(o)return c.tg[tk]=o;loadOpen(c,L,k);return o===0?(priceNear(c,k)||0):0}
   const bar=c.bars.find(b=>b[0]===k);if(bar&&bar[1]>0&&!simSet.has(c.s))return c.tg[tk]=bar[1];  /* the round's real opening price */
   if(!c.price)return 0;

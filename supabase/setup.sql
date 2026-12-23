@@ -159,7 +159,7 @@ begin
   exception when others then c := null; end;
   v := public._robust(array[a, b, c]); n := (a is not null)::int + (b is not null)::int + (c is not null)::int;
   if v is null then return null; end if;
-  insert into public.avg60 values (s, t, v, n, now() >= t + interval '90 seconds' and (n >= 2 or now() >= t + interval '10 minutes'))
+  insert into public.avg60 values (s, t, v, n, now() >= t + interval '20 seconds' and (n >= 2 or now() >= t + interval '10 minutes'))
     on conflict on constraint avg60_pkey do update set v = excluded.v, n = excluded.n, final = excluded.final;
   return v;
 end $$;
@@ -554,6 +554,8 @@ begin
   perform 1 from public.profiles where id = u and cash >= stake - 0.000001 for update;
   if not found then raise exception 'Not enough cash'; end if;
   tgt := public._targetn(s, rs, secs); cur := public._price(s);
+  -- Once anyone bets on a round, its price to beat is locked, so every bet and every screen uses the same number.
+  update public.avg60 set final = true where sym = s and avg60.t = rs and not final;
   p := public._chance_up(s, tgt, re, cur);
   up := greatest(1, least(99, round(p * 100)::int));
   cc := case when dir = 'hi' then up else greatest(1, least(99, 100 - up + 1)) end;
