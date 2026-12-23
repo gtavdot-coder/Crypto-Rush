@@ -31,7 +31,7 @@ h2{font-size:18px}
 .wrap{max-width:760px;margin:0 auto;padding-left:calc(16px + var(--sl));padding-right:calc(16px + var(--sr))}
 .bar{position:sticky;top:0;z-index:13;background:#140d2bee;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding-top:env(safe-area-inset-top);border-bottom:1px solid #ffffff0d}
 .bar .wrap{display:flex;align-items:center;gap:10px;height:60px}
-.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;flex:none}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;flex:none}.logo img{display:block;width:auto}.logo .lgb{height:36px}@media(min-width:1000px){.logo .lgb{height:44px}}.logo .lgc{height:32px;display:none}@media(max-width:560px){.logo .lgb{display:none}.logo .lgc{display:block}}
 .logo svg{width:28px;height:28px}
 .wal{margin-inline-start:auto;background:#ffffff10;border-radius:999px;padding:4px 14px;min-height:40px;display:grid;justify-items:end;line-height:1.2}
 .wal b{font-size:15px}.wal small{font-size:12px;grid-column:1/-1}.wal{grid-template-columns:auto auto;align-items:baseline}@media(max-width:430px){.wal{padding:4px 10px}.wal b{font-size:14px}#wIn{font-size:11px;margin-left:3px}}
@@ -428,7 +428,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 <body data-tab="home" class="noacct">
 
 <header class="bar"><div class="wrap">
-  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#ffd23f"/><path d="M9 20l5-6 4 3 6-8" stroke="#1a1200" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Crypto Rush</span></div>
+  <div class="logo"><img class="lgb" src="banner.png" alt="Crypto Rush" width="111" height="36"><img class="lgc" src="logo.png" alt="Crypto Rush" width="37" height="32"></div>
   <button class="wal" id="wal" data-go="mine" aria-label="Your wallet"><b class="num" id="wTot">$10,000.00</b><i class="num" id="wIn" hidden></i><small class="num" id="wPl">+$0.00</small></button>
   <span class="dot" id="dot" title="Price feed"></span>
   <button class="ib" id="slotBtn" aria-label="Slots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="15" height="15" rx="3"/><path d="M6 9.5v6M10 9.5v6M14 9.5v6M20.5 6v7M20.5 13h-3"/><circle cx="20.5" cy="4.5" r="1.6" fill="currentColor"/></svg></button>
@@ -502,7 +502,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
     <div class="head"><h2>How it works</h2></div>
     <div class="card hiw"><b>15 minute, 1 hour and daily markets</b><p class="dim">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. For coins, the price to beat is the average price over the minute before the round starts, and the result is the average over its last minute, like Kalshi. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p></div>
-    <footer>Crypto Rush v6.4 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v6.4.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -1658,7 +1658,7 @@ function showRC(o){if(!o)return;rcQ.push(o);if(!rcCur)nextRC()}
 function nextRC(){rcCur=rcQ.shift()||null;const R=$('rc');if(!rcCur){R.classList.remove('on');return}const o=rcCur,pr=o.pay-o.cost,pc=o.cost?pr/o.cost*100:0,up=pr>=0;
   R.style.setProperty('--rcc',o.res==='lose'?'#ff5470':o.col);
   const strip=Array(6).fill(`CRYPTO RUSH · ${o.res==='win'?'WINNER':o.res==='lose'?'BETTER LUCK NEXT TIME':o.res==='push'?'EVEN':'CASHED OUT'}`).join('   ·   ');
-  $('rcCard').innerHTML=`<div class="rh"><span>${esc(o.cat)}</span><span class="br"><svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#ffd23f"/><path d="M9 20l5-6 4 3 6-8" stroke="#1a1200" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Crypto Rush</span></div>
+  $('rcCard').innerHTML=`<div class="rh"><span>${esc(o.cat)}</span><span class="br"><img src="logo.png" alt="" width="23" height="20" style="display:block"><svg hidden viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#ffd23f"/><path d="M9 20l5-6 4 3 6-8" stroke="#1a1200" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Crypto Rush</span></div>
   <div class="rt">${esc(o.title)}</div>
   <div class="rs"><span class="ic" style="background:${o.col}${o.ic.length<2||o.ic==='☀'?';font-size:30px':''}">${o.logo?`<img src="${esc(o.logo)}" alt="" style="width:46px;height:46px;object-fit:contain" onerror="this.replaceWith(document.createTextNode('${esc(o.ic)}'))">`:esc(o.ic)}</span><div><b style="color:${o.sc}">${esc(o.side)}</b><span>${esc(o.sub)}</span></div></div>
   <div class="rst">${strip}</div>
