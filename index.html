@@ -378,6 +378,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <p class="dim" style="margin:0 0 12px;font-size:14px">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p>
     <div class="prow" id="pHot"></div>
     <div class="head"><h2>Every coin and stock</h2><span class="dim" style="font-size:13px">Same round, Up or Down</span></div>
+    <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="pq" type="search" placeholder="Search any coin or stock…" aria-label="Search coins and stocks" autocomplete="off"></label>
     <div class="card" style="padding:4px 12px" id="pAll"></div>
     <div class="head"><h2>Your open positions</h2></div>
     <div id="pBets"></div>
@@ -401,7 +402,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset" hidden>Bankrupt? Reset to $10,000</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
-    <footer>Crypto Rush v5.0 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v5.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -533,15 +534,43 @@ const COINS=[
 ];
 const STOCKS=[
  ['XOM','ExxonMobil','#e3242b',155,'energy'],['CVX','Chevron','#0054a4',198,'energy'],['GLD','Gold fund','#c9a227',334,'energy'],
- ['NVDA','Nvidia','#76b900',203,'gaming'],['AMD','AMD','#ed1c24',513,'gaming'],['MSFT','Microsoft (Xbox)','#107c10',458,'gaming'],['GME','GameStop','#d0021b',21,'gaming'],['INTC','Intel','#0071c5',58,'gaming'],
- ['AAPL','Apple','#555555',345,'big'],['TSLA','Tesla','#cc0000',398,'big'],['AMZN','Amazon','#ff9900',268,'big'],['GOOGL','Alphabet','#4285f4',292,'big'],
- ['META','Meta','#0866ff',727,'big'],['NFLX','Netflix','#e50914',62,'big'],['KO','Coca-Cola','#f40009',95,'big'],['MCD','McDonald\'s','#ffbc0d',282,'big'],
- ['PEP','PepsiCo','#004b93',146,'big'],['JPM','JPMorgan','#5f4b3c',300,'big'],['ORCL','Oracle','#c74634',123,'big'],['LLY','Eli Lilly','#d52b1e',1346,'big'],['PLTR','Palantir','#101010',206,'big'],
- ['COIN','Coinbase','#0052ff',94,'cstock'],['MSTR','Strategy','#f7931a',60,'cstock'],['HOOD','Robinhood','#00c805',74,'cstock'],
- ['SPY','S&P 500 fund','#8b1e3f',729,'funds'],['QQQ','Nasdaq 100 fund','#2d6cdf',679,'funds']
+ ['NVDA','Nvidia','#76b900',203,'gaming'],['AMD','AMD','#ed1c24',513,'gaming'],['MSFT','Microsoft (Xbox)','#107c10',458,'gaming','xbox windows'],['GME','GameStop','#d0021b',21,'gaming'],['INTC','Intel','#0071c5',58,'gaming'],
+ ['AAPL','Apple','#555555',345,'big'],['TSLA','Tesla','#cc0000',398,'big'],['AMZN','Amazon','#ff9900',268,'big'],['GOOGL','Alphabet','#4285f4',292,'big','google youtube'],
+ ['META','Meta','#0866ff',727,'big','facebook instagram'],['NFLX','Netflix','#e50914',62,'big'],['KO','Coca-Cola','#f40009',95,'big'],['MCD','McDonald\'s','#ffbc0d',282,'big'],
+ ['PEP','PepsiCo','#004b93',146,'big'],['JPM','JPMorgan','#5f4b3c',300,'money','chase bank'],['ORCL','Oracle','#c74634',123,'big'],['LLY','Eli Lilly','#d52b1e',1346,'big'],['PLTR','Palantir','#101010',206,'big'],
+ ['COIN','Coinbase','#0052ff',94,'cstock','crypto exchange'],['MSTR','Strategy','#f7931a',60,'cstock'],['HOOD','Robinhood','#00c805',74,'cstock','trading app'],
+ ,
+ ['SPY','S&P 500 fund','#8b1e3f',729,'funds'],['QQQ','Nasdaq 100 fund','#2d6cdf',679,'funds'],
+ ['V','Visa','#1a1f71',440,'money','credit card'],['BAC','Bank of America','#e31837',47,'money','bofa'],['GS','Goldman Sachs','#7399c6',810,'money'],
+ ['UBER','Uber','#000000',61,'big','rides'],['PG','Procter & Gamble','#003da5',174,'big','tide'],['IBM','IBM','#1f70c1',280,'big'],['CSCO','Cisco','#049fd9',130,'big'],
+ ['CRM','Salesforce','#00a1e0',155,'big'],['DELL','Dell','#007db8',346,'big','computer'],['HON','Honeywell','#dc1e35',222,'big'],['ACN','Accenture','#a100ff',220,'big'],
+ ['CMCSA','Comcast','#6138f5',26,'big','xfinity nbc peacock'],['PM','Philip Morris','#1b3f8b',182,'big'],['WEN','Wendy\'s','#e2203d',9.7,'big','fast food burger'],
+ ['JNJ','Johnson & Johnson','#d51900',254,'health','tylenol'],['PFE','Pfizer','#0093d0',26,'health'],['MRK','Merck','#00857c',139,'health'],['ABBV','AbbVie','#071d49',287,'health'],
+ ['UNH','UnitedHealth','#002677',348,'health'],['TMO','Thermo Fisher','#e71316',703,'health'],['ABT','Abbott','#008fc5',105,'health'],['MRNA','Moderna','#c8102e',248,'health'],
+ ['NVO','Novo Nordisk','#001965',38,'health','ozempic'],['MDT','Medtronic','#004b87',94,'health'],
+ ['AVGO','Broadcom','#cc092f',389,'gaming','chips'],['TSM','TSMC','#c4161c',336,'gaming','taiwan semiconductor chips'],['MU','Micron','#0075c9',780,'gaming','memory chips'],
+ ['ASML','ASML','#10069f',1341,'gaming','chips'],['ARM','Arm','#0091bd',188,'gaming','chips'],['AMAT','Applied Materials','#00a3e0',300,'gaming','chips'],
+ ['LRCX','Lam Research','#0c4da2',180,'gaming','chips'],['MRVL','Marvell','#c8102e',158,'gaming','chips'],['SMCI','Super Micro','#1c9c3c',25,'gaming','supermicro servers'],
+ ['SNDK','SanDisk','#e4002b',85,'gaming','memory'],['TER','Teradyne','#0092d0',236,'gaming','chips'],
+ ['APP','AppLovin','#1a73e8',489,'tech','apps ads'],['CRWD','CrowdStrike','#e01f26',250,'tech','cyber security'],['CRWV','CoreWeave','#4a2cd6',53,'tech','ai cloud'],
+ ['NBIS','Nebius','#2b3cff',94,'tech','ai cloud'],['ASTS','AST SpaceMobile','#6a1b9a',30,'tech','space satellite'],['IREN','IREN','#00c2a8',12,'tech','bitcoin mining ai'],
+ ['OPEN','Opendoor','#1c64f2',1.1,'tech','homes'],['VRT','Vertiv','#ff6a13',184,'tech','ai data center'],['CEG','Constellation Energy','#00a3ad',280,'tech','nuclear power'],
+ ['SMR','NuScale','#78be20',2.9,'tech','nuclear'],['BE','Bloom Energy','#56a845',202,'tech','fuel cells'],['LITE','Lumentum','#5f259f',632,'tech','lasers'],
+ ['CRCL','Circle','#3d6bf6',47,'cstock','usdc stablecoin'],['MARA','MARA Holdings','#ff5a1f',4.5,'cstock','bitcoin mining marathon'],['BMNR','BitMine','#6b4cff',13,'cstock','ethereum'],
+ ['SLV','Silver fund','#a8a9ad',38,'energy','silver'],['GDX','Gold miners fund','#b8860b',76,'energy','gold'],['XLE','Energy fund','#ff8c00',62,'energy','oil'],['URA','Uranium fund','#9acd32',30,'energy','nuclear'],
+ ['IWM','Russell 2000 fund','#e2231a',266,'funds','small caps'],['VOO','Vanguard S&P 500','#96151d',672,'funds'],['VTI','Vanguard total market','#96151d',352,'funds']
 ];
-const CATS=[['all','All'],['held','Owned'],['crypto','Crypto'],['energy','Oil, gas & gold'],['gaming','Gaming & chips'],['big','Big names'],['cstock','Crypto companies'],['funds','Market funds']];
-const ALL=COINS.map(c=>[c[0],c[1],c[2],c[3],'crypto']).concat(STOCKS);
+// Names people search for that the free price feed doesn't carry (shown as a hint, never with a made-up price)
+const NOT_LISTED=[['cash app','Block (Cash App)'],['block','Block (Cash App)'],['xyz','Block (Cash App)'],['square','Block (Cash App)'],['walmart','Walmart'],['wmt','Walmart'],['disney','Disney'],['dis','Disney'],['nike','Nike'],['nke','Nike'],['starbucks','Starbucks'],['sbux','Starbucks'],
+ ['ford','Ford'],['general motors','GM'],['gm','GM'],['boeing','Boeing'],['roblox','Roblox'],['rblx','Roblox'],['take-two','Take-Two (GTA)'],['take two','Take-Two (GTA)'],['gta','Take-Two (GTA)'],['ttwo','Take-Two (GTA)'],['mastercard','Mastercard'],
+ ['cvs','CVS'],['chipotle','Chipotle'],['cmg','Chipotle'],['domino','Domino\'s'],['dpz','Domino\'s'],['yum','Yum (Taco Bell, KFC, Pizza Hut)'],['taco bell','Yum (Taco Bell, KFC, Pizza Hut)'],['kfc','Yum (Taco Bell, KFC, Pizza Hut)'],['pizza hut','Yum (Taco Bell, KFC, Pizza Hut)'],
+ ['subway','Subway (private company, no stock)'],['walgreens','Walgreens (private company, no stock)'],['sony','Sony'],['ea','Electronic Arts'],['electronic arts','Electronic Arts'],['nintendo','Nintendo'],['ihop','IHOP (Dine Brands)'],['dine brands','IHOP (Dine Brands)'],['din','IHOP (Dine Brands)'],['kohl','Kohl\'s'],['kss','Kohl\'s'],['gander','Gander Mountain (no stock)'],['dick','Dick\'s Sporting Goods'],['dks','Dick\'s Sporting Goods'],['tractor supply','Tractor Supply'],['tsco','Tractor Supply'],['home depot','Home Depot'],['hd','Home Depot'],['lowe','Lowe\'s'],['low','Lowe\'s'],['best buy','Best Buy'],['bby','Best Buy'],['macy','Macy\'s'],['tj maxx','TJX (TJ Maxx)'],['tjx','TJX (TJ Maxx)'],['ross','Ross'],['rost','Ross'],['burlington','Burlington'],['burl','Burlington'],['gap','Gap'],['old navy','Gap'],['dollar general','Dollar General'],['dg','Dollar General'],['dollar tree','Dollar Tree'],['dltr','Dollar Tree'],['kroger','Kroger'],['kr','Kroger'],['texas roadhouse','Texas Roadhouse'],['txrh','Texas Roadhouse'],['darden','Darden (Olive Garden)'],['olive garden','Darden (Olive Garden)'],['dri','Darden (Olive Garden)'],['mastercard','Mastercard'],['ma','Mastercard']];
+const notListed=q=>{q=q.toLowerCase();const f=NOT_LISTED.filter(([k])=>q.length>=2&&(k===q||(q.length>=3&&k.startsWith(q))));return [...new Set(f.map(x=>x[1]))]};
+const matchQ=(a,q)=>!q||a[0].toLowerCase().includes(q)||a[1].toLowerCase().includes(q)||(a[5]||'').includes(q);
+const BOOT=Date.now();
+const shown=a=>a[4]==='crypto'||M[a[0]].price>0||st.hold[a[0]]||simSet.has(a[0])||Date.now()-BOOT<25000;
+const CATS=[['all','All'],['held','Owned'],['crypto','Crypto'],['big','Big names'],['money','Banks & cards'],['health','Health'],['tech','Tech & AI'],['gaming','Gaming & chips'],['energy','Energy & metals'],['cstock','Crypto companies'],['funds','Market funds']];
+const ALL=COINS.map(c=>[c[0],c[1],c[2],c[3],'crypto',(c[1]||'').toLowerCase()]).concat(STOCKS);
 const HOT=['BTC','ETH','SOL','DOGE','NVDA','TSLA','AAPL','SPY'];
 const M={};ALL.forEach(([s,n,c,ref,cat])=>M[s]={s,n,c,price:0,open:0,hi:0,lo:0,series:[],ticks:[],bars:[],barsAt:0,ref,cat,stock:cat!=='crypto'});
 const simSet=new Set();
@@ -593,16 +622,18 @@ function holdRows(max){const r=Object.entries(st.hold).filter(([s,h])=>h.q>0&&M[
   return r.slice(0,max||99).map(([s,h])=>{const c=M[s],v=h.q*c.price,g=v-h.cost;return `<button class="row" data-s="${s}">${ic(c)}<span class="n"><b>${c.n}</b><span class="num">${qty(h.q)} ${s}</span></span>${spark(c,'sp')}<span class="p num"><b>${money(v,2)}</b><span class="${g>=0?'up':'down'}">${sgn(g)}</span></span></button>`}).join('')}
 function rMarkets(){const q=$('q').value.trim().toLowerCase();
   $('cats').innerHTML=CATS.map(([k,l])=>`<button data-cat="${k}" aria-pressed="${st.cat===k}">${l}</button>`).join('');
-  const list=ALL.filter(a=>(st.cat==='all'||(st.cat==='held'?st.hold[a[0]]:a[4]===st.cat))&&(!q||a[0].toLowerCase().includes(q)||a[1].toLowerCase().includes(q))).map(a=>M[a[0]]);
+  const list=ALL.filter(a=>(st.cat==='all'||q||(st.cat==='held'?st.hold[a[0]]:a[4]===st.cat))&&matchQ(a,q)&&shown(a)).map(a=>M[a[0]]);const nl=q?notListed(q):[];
   $('mCount').textContent=list.length+(list.length===1?' market':' markets');
-  $('list').innerHTML=list.length?list.map(c=>row(c,c.s+(c.stock?' · stock':'')+(st.hold[c.s]?' · owned':'')+(simSet.has(c.s)?' · practice':''))).join(''):`<p class="empty">${st.cat==='held'?'You don’t own anything yet.':'No markets match.'}</p>`}
+  $('list').innerHTML=list.length?list.map(c=>row(c,c.s+(c.stock?' · stock':'')+(st.hold[c.s]?' · owned':'')+(simSet.has(c.s)?' · practice':''))).join(''):`<p class="empty">${st.cat==='held'&&!q?'You don’t own anything yet.':'No markets match.'}</p>`;
+  if(nl.length)$('list').insertAdjacentHTML(q&&list.length?'beforeend':'beforeend',`<p class="dim" style="font-size:13px;padding:8px 4px">${nl.map(esc).join(', ')} ${nl.length>1?'aren’t':'isn’t'} in the game because the free live price feed doesn’t carry ${nl.length>1?'them':'it'}.</p>`)}
 function betCard(b,link){const c=M[b.s],l=Math.max(0,b.end-Date.now()),BL=b.len||BET_MS,cur=c?.price||b.p0,w=cur===b.p0?null:(b.dir==='hi')===(cur>b.p0);
   const n=bShares(b);
   return `<div class="bet${link?' tapc':''}"${link?` data-s="${b.s}" data-tf0="1" role="button" tabindex="0" aria-label="Open ${b.s} ${rlName(BL)} market"`:''}${link?` data-rl="${BL}"`:''}><b>${b.s} ${rlName(BL)}${b.rush?'<span class="rushchip">⚡</span>':''}${sqChip('sym:'+b.s)} · <span class="${b.dir==='hi'?'up':'down'}">${b.dir==='hi'?'Up':'Down'}</span> · ${money(b.stake,2)}</b><span class="tm num">${dur(l)}</span><span class="num dim">${n.toFixed(1)} shares${b.cents?' at '+b.cents+'¢':''} · pays ${money(n,2)} if right</span><span class="${w===null?'dim':w?'up':'down'}" style="text-align:end;font-weight:700">${w===null?'Even':w?'Winning':'Losing'}</span><span class="num dim">To beat ${money(b.p0)} · now ${money(cur)}</span><span></span><span class="bar2"><i style="width:${(1-l/BL)*100}%"></i></span><button class="co num" data-co="${b.id}">Sell now for ${money(cashValue(b),2)}</button></div>`}
 function rlChips(id){return `<div class="cats rl" id="${id}" role="group" aria-label="Round length">${RLS.map(([ms,l])=>`<button data-rlset="${ms}" aria-pressed="${RL()===ms}">${l}</button>`).join('')}</div>`}
 function rPredict(){rPF();if(st.pf==='parlay'){rParlays();return}if(st.pf!=='price'){rEv();return}setHTML($('pRush'),rushBar());setHTML($('pRL'),rlChips('pRLc'));$('pH').textContent=RL()===BET_MS?'15 minute markets':RL()===3600000?'1 hour markets':'Daily markets';$('pWin').textContent=(RL()>=86400000?'':'Round ')+win(Date.now());
   $('pHot').innerHTML=HOT.map(s=>`<div class="mk" style="margin:0">${mkCard(M[s],1)}</div>`).join('');
-  setHTML($('pAll'),ALL.filter(a=>!HOT.includes(a[0])).map(a=>{const c=M[a[0]];if(!c.price)return `<div class="pa"><button class="pn" data-s="${c.s}" data-tf0="1">${ic(c,30)}<b>${c.s}</b></button><span class="dim" style="grid-column:2/4;text-align:end;font-size:13px">Waiting for price…</span></div>`;const k=cents(c);
+  const pq=($('pq').value||'').trim().toLowerCase(),pl=ALL.filter(a=>(pq||!HOT.includes(a[0]))&&matchQ(a,pq)&&shown(a)),pnl=pq?notListed(pq):[];
+  setHTML($('pAll'),(pl.length?'':'<p class="empty">No coins or stocks match.</p>')+(pnl.length?`<p class="dim" style="font-size:13px;padding:8px 0">${pnl.map(esc).join(', ')} ${pnl.length>1?'aren’t':'isn’t'} in the game because the free live price feed doesn’t carry ${pnl.length>1?'them':'it'}.</p>`:'')+pl.map(a=>{const c=M[a[0]];if(!c.price)return `<div class="pa"><button class="pn" data-s="${c.s}" data-tf0="1">${ic(c,30)}<b>${c.s}</b></button><span class="dim" style="grid-column:2/4;text-align:end;font-size:13px">Waiting for price…</span></div>`;const k=cents(c);
     return `<div class="pa"><button class="pn" data-s="${c.s}" data-tf0="1">${ic(c,30)}<span><b>${c.s}</b><small class="dim num">${Math.round(k.p*100)}% up</small></span></button><button class="u" data-bet="${c.s}" data-d="hi">Up ${k.up}¢</button><button class="d" data-bet="${c.s}" data-d="lo">Down ${k.dn}¢</button></div>`}).join(''));
   $('pBets').innerHTML=st.bets.length?st.bets.map(b=>betCard(b,1)).join(''):'<div class="card"><p class="empty" style="margin:0">No open positions right now.</p></div>';
   $('pRes').innerHTML=st.betLog.length?st.betLog.slice(0,5).map(actBet).join(''):'<p class="empty">Results show up here when a round ends.</p>'}
@@ -783,8 +814,10 @@ function stopSim(){COINS.forEach(([s])=>unSim(s))}
 let kws,kLast=0,kPoll;
 function usOpen(){const f=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date());
   const g=t=>f.find(x=>x.type===t)?.value,m=(+g('hour')%24)*60+ +g('minute');return !/Sat|Sun/.test(g('weekday'))&&m>=570&&m<960}
-async function pollStocks(){let got=0;for(let i=0;i<STOCKS.length;i+=8){const part=STOCKS.slice(i,i+8).map(([s])=>s+'xUSD').join(',');
+const kBad=new Set();
+async function pollStocks(){let got=0;const S=STOCKS.filter(([s])=>!kBad.has(s));for(let i=0;i<S.length;i+=8){const grp=S.slice(i,i+8),part=grp.map(([s])=>s+'xUSD').join(',');
   try{const r=await fetch('https://api.kraken.com/0/public/Ticker?asset_class=tokenized_asset&pair='+part);const j=await r.json();
+    if(j.error&&j.error.length&&!Object.keys(j.result||{}).length){if(grp.length>1)for(const [x] of grp){try{const q=await (await fetch('https://api.kraken.com/0/public/Ticker?asset_class=tokenized_asset&pair='+x+'xUSD')).json();if(q.error&&q.error.length)kBad.add(x);else Object.assign(j.result=j.result||{},q.result)}catch(e){}}else kBad.add(grp[0][0])}
     for(const k in (j.result||{})){const s=k.replace(/xUSD$/,''),t=j.result[k],c=M[s],p=+t.c[0];if(!c||!(p>0))continue;if(simSet.has(s))unSim(s);setPrice(s,p,+t.o||0,+t.h[1]||0,+t.l[1]||0);got++}}catch(e){}}return got}
 function startStocks(){try{kws=new WebSocket('wss://ws.kraken.com/v2')}catch(e){kws=null}
   if(kws){kws.onopen=()=>kws.send(JSON.stringify({method:'subscribe',params:{channel:'ticker',symbol:STOCKS.map(([s])=>s+'x/USD')}}));
@@ -910,7 +943,7 @@ document.addEventListener('click',e=>{const t=e.target;
   const cat=t.closest('[data-cat]');if(cat){st.cat=cat.dataset.cat;save();rMarkets();return}
   const f=t.closest('[data-f]');if(f){st.af=f.dataset.f;rMine();return}
   const m=t.closest('#tf [data-m]');if(m){st.tf=+m.dataset.m;save();rTF();draw()}});
-$('q').addEventListener('input',()=>rMarkets());
+$('q').addEventListener('input',()=>rMarkets());$('pq').addEventListener('input',()=>rPredict());
 $('back').onclick=()=>closeDetail();
 $('dTrade').onclick=()=>{st.lastMode='trade';openSheet('trade')};
 $('dPredict').onclick=()=>{st.lastMode='bet';openSheet('bet')};
