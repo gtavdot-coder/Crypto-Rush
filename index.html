@@ -433,7 +433,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset" hidden>Bankrupt? Reset to $10,000</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
-    <footer>Crypto Rush v5.7.2 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v5.7.3 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -725,7 +725,7 @@ let hov=null;
 function draw(){if(!detailOpen)return;
   const c=M[st.sel],w=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;if(!w)return;
   cv.width=w*r;cv.height=H*r;const x=cv.getContext('2d');x.scale(r,r);x.clearRect(0,0,w,H);
-  const cssv=(k,d)=>getComputedStyle(document.documentElement).getPropertyValue(k).trim()||d;const thm=(document.documentElement.dataset.theme||'default')!=='default';const C={grid:'#ffffff10',text:thm?cssv('--dim','#8f86b5'):'#8f86b5',ink:cssv('--ink','#f3efff'),surf:cssv('--bg','#140d2b'),up:'#21d07a',dn:'#ff5470',beat:'#d9d1ff',buy:'#5ab0ff',sell:'#ff9f43',hi:cssv('--acc','#ffd23f'),lo:'#ff9f43'};
+  const cssv=(k,d)=>getComputedStyle(document.documentElement).getPropertyValue(k).trim()||d;const thm=(document.documentElement.dataset.theme||'default')!=='default';const C={grid:'#ffffff10',text:thm?cssv('--dim','#8f86b5'):'#8f86b5',ink:cssv('--ink','#f3efff'),surf:cssv('--bg','#140d2b'),up:'#21d07a',dn:'#ff5470',beat:thm?cssv('--ink','#d9d1ff'):'#d9d1ff',buy:'#5ab0ff',sell:'#ff9f43',hi:cssv('--acc','#ffd23f'),lo:'#ff9f43'};
   const F=(s,b)=>`${b?'700 ':''}${s}px Sora,system-ui,sans-serif`;
   const RW=w<500?66:76,PT=16,PB=24,PW=w-RW,PH=H-PT-PB,note=$('cNote'),dot=$('cDot'),tip=$('cTip');
   const myB=st.bets.filter(b=>b.s===c.s),hd=st.hold[c.s],avg=hd&&hd.q>0?hd.cost/hd.q:0,trs=st.hist.filter(h=>h.s===c.s);
@@ -799,7 +799,7 @@ function draw(){if(!detailOpen)return;
   grid(Y,lo,hi);
   if(hour)for(let q=1;q<4;q++){const xx=Math.round(Xt(hs+q*BET_MS))+.5;x.strokeStyle=C.grid;x.lineWidth=1;x.beginPath();x.moveTo(xx,PT);x.lineTo(xx,PT+PH);x.stroke()}
   /* area + line */
-  const path=()=>{x.beginPath();x.moveTo(X(0),Y(pts[0][1]));if(mins<=15&&!round&&!hour&&pts.length>2){for(let i=1;i<pts.length-1;i++){const mx=(X(i)+X(i+1))/2,my=(Y(pts[i][1])+Y(pts[i+1][1]))/2;x.quadraticCurveTo(X(i),Y(pts[i][1]),mx,my)}x.lineTo(X(pts.length-1),Y(pts[pts.length-1][1]))}else pts.forEach((p,i)=>i&&x.lineTo(X(i),Y(p[1])))};
+  const path=()=>{x.beginPath();x.moveTo(X(0),Y(pts[0][1]));if((mins<=15||round||hour)&&pts.length>2){for(let i=1;i<pts.length-1;i++){const mx=(X(i)+X(i+1))/2,my=(Y(pts[i][1])+Y(pts[i+1][1]))/2;x.quadraticCurveTo(X(i),Y(pts[i][1]),mx,my)}x.lineTo(X(pts.length-1),Y(pts[pts.length-1][1]))}else pts.forEach((p,i)=>i&&x.lineTo(X(i),Y(p[1])))};
   const top=Math.min(...pts.map(p=>Y(p[1]))),g=x.createLinearGradient(0,top,0,PT+PH);g.addColorStop(0,col+'33');g.addColorStop(1,col+'00');
   path();x.lineTo(X(pts.length-1),PT+PH);x.lineTo(X(0),PT+PH);x.closePath();x.fillStyle=g;x.fill();
   path();x.strokeStyle=col;x.lineWidth=2;x.lineJoin='round';x.lineCap='round';x.stroke();
@@ -810,7 +810,7 @@ function draw(){if(!detailOpen)return;
   if(hour){x.font=F(11,1);for(let q=0;q<4;q++){const qs=hs+q*BET_MS,qe=qs+BET_MS;if(qs>now)break;const cur=qe>now,o=priceNear(c,qs)||(q===0?pts[0][1]:0),cl=cur?c.price:priceNear(c,qe);
     if(o&&cl){const d=(cl/o-1)*100,up=cl>=o;x.fillStyle=up?C.up:C.dn;x.fillText((up?'▲ ':'▼ ')+Math.abs(d).toFixed(2)+'%',Xt(qs)+6,PT+12)}}}
   /* reference lines */
-  if(tg){ref(Y(tg),C.beat+'aa',[6,4]);tag(tg,Y(tg),C.beat,'#1b1338','To beat',C.beat)}
+  if(tg){ref(Y(tg),C.beat+'aa',[6,4]);tag(tg,Y(tg),C.beat,thm?cssv('--panel2','#1b1338'):'#1b1338','To beat',C.beat)}
   refs(Y,Xt);tradeMarks(Xt,Y,t0,now);
   /* current price */
   const ly=Y(lastP),lx=X(pts.length-1);
@@ -1620,7 +1620,9 @@ setInterval(pollAct,3000);
 
 /* Fade hints on sideways rows, and mouse-wheel scrolling for the card rows that stay sideways on PC */
 if(matchMedia('(any-pointer:fine)').matches)document.documentElement.classList.add('mouse');addEventListener('mousemove',function mm(e){if(!e.sourceCapabilities||!e.sourceCapabilities.firesTouchEvents){document.documentElement.classList.add('mouse');removeEventListener('mousemove',mm)}});
-setInterval(()=>{document.documentElement.classList.toggle('lockscroll',detailOpen||!!document.querySelector('.modal.on'))},250);
+setInterval(()=>{document.documentElement.classList.toggle('lockscroll',detailOpen||!!document.querySelector('.modal.on'));
+  /* On a wide screen the trade panel is part of the coin page: keep it docked and open, also after a resize */
+  if(detailOpen){const dm=dockMode();$('dact').classList.toggle('dock',dm);if(dm&&(!sheetMode||!$('sheet').classList.contains('dock')))openSheet(sheetMode||st.lastMode||'bet')}},250);
 function edgeHint(){document.querySelectorAll('.tf,.cats,.hs').forEach(e=>{const more=e.scrollWidth-e.clientWidth>4;e.classList.toggle('more-r',more&&e.scrollLeft<e.scrollWidth-e.clientWidth-4);e.classList.toggle('more-l',more&&e.scrollLeft>4)})}
 document.addEventListener('scroll',e=>{if(e.target.classList&&e.target.matches('.tf,.cats,.hs'))edgeHint()},true);addEventListener('resize',edgeHint);setInterval(edgeHint,1000);
 document.addEventListener('wheel',e=>{const r=e.target.closest&&e.target.closest('.hs,.tf,.cats');if(!r||r.scrollWidth<=r.clientWidth||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;r.scrollLeft+=e.deltaY;e.preventDefault()},{passive:false});
