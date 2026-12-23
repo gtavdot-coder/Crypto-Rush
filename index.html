@@ -290,7 +290,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
   #act,#pRes{column-count:2;column-gap:28px}
   .view p.dim{max-width:90ch}
   #v-home .qa{grid-template-columns:repeat(3,minmax(0,1fr))}
-  #v-ranks #lb{max-width:900px}
+  #v-ranks #lb{column-count:2;column-gap:12px}#v-ranks #lb .lbr{break-inside:avoid}
   .page .wrap{padding-right:calc(440px + 16px)}
   .page .top .wrap{padding-right:16px}
   #chart{height:340px}
@@ -498,7 +498,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
     <div class="head"><h2>How it works</h2></div>
     <div class="card hiw"><b>15 minute, 1 hour and daily markets</b><p class="dim">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. For coins, the price to beat is the average price over the minute before the round starts, and the result is the average over its last minute, like Kalshi. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p></div>
-    <footer>Crypto Rush v6.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v6.1.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -780,7 +780,7 @@ function rPredict(){rPF();rPMine();if(st.pf==='parlay'){rParlays();return}if(st.
   $('pRes').innerHTML=st.betLog.length?st.betLog.slice(0,5).map(actBet).join(''):'<p class="empty">Results show up here when a round ends.</p>'}
 function actBet(b){const net=b.pay-b.stake,lab=b.res==='win'?'Won':b.res==='lose'?'Lost':b.res==='cashout'?'Sold early':'Even';
   return `<div class="act" data-rc="b:${b.id}" role="button" tabindex="0"><span><b>${b.s} ${rlName(b.len)} ${b.dir==='hi'?'Up':'Down'}</b> · ${money(b.stake,2)}<br><span class="dim num" style="font-size:13px">${money(b.p0)} → ${money(b.p1)} · ${when(b.end)}</span></span><span class="r num ${net>0?'up':net<0?'down':'dim'}">${lab}<br>${b.res==='push'?'':sgn(net)}</span></div>`}
-let SPH=null,SPHat=0;function slotHist(){if(online()&&sb&&Date.now()-SPHat>30000){SPHat=Date.now();sb.from('spins').select('bet,pay,kind,at').order('at',{ascending:false}).limit(40).then(({data})=>{if(data){SPH=data;rMine()}})}
+let SPH=null,SPHat=0;function slotHist(){if(online()&&sb&&sb.from&&Date.now()-SPHat>30000){SPHat=Date.now();sb.from('spins').select('bet,pay,kind,at').order('at',{ascending:false}).limit(40).then(({data})=>{if(data){SPH=data;rMine()}})}
   return (SPH||[]).map(x=>{const t=Date.parse(x.at),net=+x.pay-(x.kind==='cash'?+x.bet:0);return [t,`<div class="act"><span><b class="${net>0?'up':net<0?'down':''}">${+x.pay>0?'Won':'Spin'}</b> slots${x.kind!=='cash'?' · free spin':''}<br><span class="dim num" style="font-size:13px">${money(+x.bet,2)} spin · ${when(t)}</span></span><span class="r num ${net>0?'up':net<0?'down':''}">${sgn(net)}</span></div>`]})}
 function actTrade(h){return `<div class="act"><span><b class="${h.side==='buy'?'up':'down'}">${h.side==='buy'?'Bought':'Sold'}</b> ${qty(h.q)} ${h.s}<br><span class="dim num" style="font-size:13px">at ${money(h.p)} · ${when(h.t)}</span></span><span class="r num">${money(h.usd,2)}</span></div>`}
 function rMine(){const w=worth(),pl=w-START;$('reset').hidden=!bankrupt();let hv=0;for(const s in st.hold)hv+=st.hold[s].q*(M[s]?.price||0);const bv=st.bets.reduce((a,b)=>a+b.stake,0)+st.eb.reduce((a,b)=>a+b.stake,0);
