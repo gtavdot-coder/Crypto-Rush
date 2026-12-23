@@ -754,7 +754,7 @@ begin
     'lost', (select count(*) from public.bets where user_id = pid and status = 'lose'),
     'sold', (select count(*) from public.bets where user_id = pid and status = 'cashout'),
     'best', coalesce((select max(pay - stake) from public.bets where user_id = pid and status <> 'open'), 0),
-    'slot_best', coalesce((select max(pay - bet) from public.spins where user_id = pid), 0),
+    'slot_best', coalesce((select max(pay - case when kind = 'cash' then bet else 0 end) from public.spins where user_id = pid), 0),
     'spins', (select count(*) from public.spins where user_id = pid),
     'fav',  (select sym from (select sym from public.trades where user_id = pid union all select sym from public.bets where user_id = pid) s group by sym order by count(*) desc limit 1),
     'level', public._plevel(pid), 'badges', public._badges(pid), 'streak', public._streak(pid),
@@ -780,8 +780,12 @@ revoke execute on function public.claim_nickname(text), public.import_wallet(num
   public.claim_bonus(), public.start_over(), public.my_state() from anon, public;
 
 ------------------------------------------------------------------
--- Rush Slots: play money slot machine. The server spins, so nobody can pick results.
--- Symbols: 0=7  1=diamond  2=BTC  3=ETH  4=SOL  5=DOGE  6=$   (about 95% paid back over time)
+-- Rush Slots "To the Moon": play money, 3 reels x 3 rows, 5 lines. The server spins, so nobody can pick results.
+-- Symbols (weight of 64): 0 rocket = wild (1), 1 moon = scatter (3), 2 diamond (5), 3 gold bar (6), 4 bull (9), 5 bear (12), 6 coin (28)
+-- 3 on a line pays (x line bet, line bet = bet / 5): rocket 500, diamond 100, gold 50, bull 20, bear 10, coin 5. Rockets stand in for any symbol but the moon.
+-- Moons anywhere pay x total bet: 2 = 1, 3 = 2, 4 = 10, 5+ = 50, and 3 or more also give 8 free spins at the same bet.
+-- Paid spins pay back 90.01% over time (worked out exactly, free spins included). Earned spins are extra on top.
+-- The client (index.html, SLOT) uses the same table. Change both together.
 ------------------------------------------------------------------
 create table if not exists public.spins (
   id      bigserial primary key,
@@ -791,44 +795,135 @@ create table if not exists public.spins (
   pay     numeric not null,
   at      timestamptz not null default now()
 );
+alter table public.spins add column if not exists kind text not null default 'cash';   -- cash, free (moon) or earned
 create index if not exists spins_user on public.spins(user_id, at desc);
 alter table public.spins enable row level security;
 drop policy if exists "read own spins" on public.spins;
 create policy "read own spins" on public.spins for select using (auth.uid() = user_id);
 
+create table if not exists public.slot_state (
+  user_id      uuid primary key references public.profiles on delete cascade,
+  free_left    int not null default 0,       -- moon free spins left
+  free_bet     numeric not null default 0,   -- at the bet that won them
+  earned       int not null default 0,       -- earned spins, each plays a $25 spin for free
+  daily_day    date, daily_streak int not null default 0,
+  earn_day     date, earn_today int not null default 0,
+  lvl_paid int, badges_paid int, missions_paid int, duels_paid int, udwins_paid int
+);
+alter table public.slot_state enable row level security;
+
 create or replace function public._reel() returns int
 language plpgsql volatile as $$
-declare r int := floor(random() * 32)::int;  -- weights 1,2,3,4,5,7,10
+declare r int := floor(random() * 64)::int;   -- weights 1,3,5,6,9,12,28
 begin
-  return case when r < 1 then 0 when r < 3 then 1 when r < 6 then 2 when r < 10 then 3
-              when r < 15 then 4 when r < 22 then 5 else 6 end;
+  return case when r < 1 then 0 when r < 4 then 1 when r < 9 then 2 when r < 15 then 3
+              when r < 24 then 4 when r < 36 then 5 else 6 end;
 end $$;
 
-create or replace function public.spin(bet numeric) returns jsonb
+create or replace function public._slot_line(a int, b int, c int) returns int
+language plpgsql immutable as $$
+declare x int;
+begin
+  if a = 1 or b = 1 or c = 1 then return 0; end if;
+  if a = 0 and b = 0 and c = 0 then return 500; end if;
+  x := case when a <> 0 then a when b <> 0 then b else c end;
+  if a in (0, x) and b in (0, x) and c in (0, x) then return (array[0, 0, 100, 50, 20, 10, 5])[x + 1]; end if;
+  return 0;
+end $$;
+
+-- Hand out spins earned by playing: 3 per level, 2 per new badge, 1 per daily mission, 3 per duel won, 1 per 3 Up/Down wins. At most 20 a day.
+create or replace function public._slot_earn(u uuid) returns void
 language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._play(); a int := public._reel(); b int := public._reel(); c int := public._reel();
-        d int; mult numeric := 0; won numeric; left_cash numeric;
+declare s record; lv int; bd int; mi int; du int; uw int; ad int; d date := (now() at time zone 'America/Chicago')::date;
 begin
-  if bet is null or bet < 1 then raise exception 'Minimum bet is $1'; end if;
-  if bet > 10000 then raise exception 'Maximum bet is $10,000'; end if;
-  bet := round(bet, 2);
-  perform 1 from public.profiles where id = u and cash >= bet for update;
-  if not found then raise exception 'Not enough cash'; end if;
-  if a = b and b = c then
-    mult := (array[777, 250, 100, 50, 25, 10, 5])[a + 1];
-  else
-    d := (a = 1)::int + (b = 1)::int + (c = 1)::int;
-    mult := case d when 2 then 8 when 1 then 1.5 else 0 end;
+  insert into public.slot_state(user_id) values (u) on conflict do nothing;
+  select * into s from public.slot_state where user_id = u for update;
+  lv := public._plevel(u); bd := jsonb_array_length(public._badges(u));
+  mi := (select count(*) from public.mission_claims where user_id = u);
+  du := (select count(*) from public.duels where status = 'done' and winner = u);
+  uw := (select count(*) from public.bets where user_id = u and status = 'win');
+  if s.lvl_paid is null then   -- first visit: start counting from now
+    update public.slot_state set lvl_paid = lv, badges_paid = bd, missions_paid = mi, duels_paid = du, udwins_paid = uw where user_id = u; return;
   end if;
-  won := round(bet * mult, 2);
-  update public.profiles set cash = cash - bet + won where id = u returning cash into left_cash;
-  insert into public.spins(user_id, bet, reels, pay) values (u, bet, array[a, b, c], won);
-  return jsonb_build_object('reels', jsonb_build_array(a, b, c), 'pay', won, 'mult', mult, 'cash', left_cash);
+  if s.earn_day is distinct from d then s.earn_today := 0; end if;
+  ad := greatest(0, lv - s.lvl_paid) * 3 + greatest(0, bd - s.badges_paid) * 2 + greatest(0, mi - s.missions_paid)
+      + greatest(0, du - s.duels_paid) * 3 + greatest(0, uw - s.udwins_paid) / 3;
+  ad := greatest(0, least(ad, 20 - s.earn_today));
+  update public.slot_state set earned = earned + ad, earn_today = s.earn_today + ad, earn_day = d,
+    lvl_paid = greatest(lv, s.lvl_paid), badges_paid = greatest(bd, s.badges_paid), missions_paid = greatest(mi, s.missions_paid),
+    duels_paid = greatest(du, s.duels_paid), udwins_paid = s.udwins_paid + (greatest(0, uw - s.udwins_paid) / 3) * 3
+  where user_id = u;
 end $$;
 
-revoke all on function public._reel() from public, anon, authenticated;
-grant execute on function public.spin(numeric) to authenticated;
-revoke execute on function public.spin(numeric) from anon, public;
+create or replace function public.my_slot() returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._play(); s record; d date := (now() at time zone 'America/Chicago')::date; nx int;
+begin
+  perform public._slot_earn(u);
+  select * into s from public.slot_state where user_id = u;
+  nx := 3 + least(case when s.daily_day = d - 1 then s.daily_streak else 0 end, 5);
+  return jsonb_build_object('free_left', s.free_left, 'free_bet', s.free_bet, 'earned', s.earned, 'earned_bet', 25,
+    'daily_ready', s.daily_day is distinct from d, 'daily_next', nx, 'streak', case when s.daily_day >= d - 1 then s.daily_streak else 0 end,
+    'earn_today', case when s.earn_day = d then s.earn_today else 0 end, 'earn_cap', 20);
+end $$;
+
+-- Daily free spins: 3, plus 1 for each day in a row (up to 8). Resets at midnight Central.
+create or replace function public.claim_spins() returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._play(); s record; d date := (now() at time zone 'America/Chicago')::date; st int; n int;
+begin
+  insert into public.slot_state(user_id) values (u) on conflict do nothing;
+  select * into s from public.slot_state where user_id = u for update;
+  if s.daily_day = d then raise exception 'Already claimed today. Come back after midnight Central.'; end if;
+  st := case when s.daily_day = d - 1 then s.daily_streak + 1 else 1 end;
+  n := 3 + least(st - 1, 5);
+  update public.slot_state set earned = earned + n, daily_day = d, daily_streak = st where user_id = u;
+  return jsonb_build_object('added', n, 'streak', st) || public.my_slot();
+end $$;
+
+drop function if exists public.spin(numeric);
+create or replace function public.spin(bet numeric, use_earned boolean default false) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._play(); s record; g int[] := '{}'; kind text := 'cash'; i int; m int; tm numeric := 0;
+        w jsonb := '[]'; k int; sp numeric; fs int := 0; won numeric; left_cash numeric;
+        l0 int[] := '{0,1,2,0,2}'; l1 int[] := '{0,1,2,1,1}'; l2 int[] := '{0,1,2,2,0}';
+begin
+  insert into public.slot_state(user_id) values (u) on conflict do nothing;
+  select * into s from public.slot_state where user_id = u for update;
+  if s.free_left > 0 then kind := 'free'; bet := s.free_bet;
+  elsif use_earned then
+    if s.earned < 1 then raise exception 'No earned spins left'; end if;
+    kind := 'earned'; bet := 25;
+  else
+    if bet is null or bet < 1 then raise exception 'Minimum bet is $1'; end if;
+    if bet > 10000 then raise exception 'Maximum bet is $10,000'; end if;
+    bet := round(bet, 2);
+    perform 1 from public.profiles where id = u and cash >= bet for update;
+    if not found then raise exception 'Not enough cash'; end if;
+  end if;
+  for i in 1..9 loop g := g || public._reel(); end loop;           -- g[reel*3 + row + 1]
+  for i in 1..5 loop
+    m := public._slot_line(g[l0[i] + 1], g[3 + l1[i] + 1], g[6 + l2[i] + 1]);
+    if m > 0 then w := w || jsonb_build_object('l', i - 1, 'm', m); tm := tm + m / 5.0; end if;
+  end loop;
+  k := (select count(*) from unnest(g) x where x = 1);
+  sp := case when k >= 5 then 50 when k = 4 then 10 when k = 3 then 2 when k = 2 then 1 else 0 end;
+  if k >= 3 then fs := 8; end if;
+  won := round(bet * (tm + sp), 2);
+  update public.profiles set cash = cash - (case when kind = 'cash' then bet else 0 end) + won where id = u returning cash into left_cash;
+  update public.slot_state set
+    free_left = case when kind = 'free' then free_left - 1 else free_left end + fs,
+    free_bet = case when fs > 0 and kind <> 'free' then bet else free_bet end,
+    earned = earned - (kind = 'earned')::int
+  where user_id = u returning * into s;
+  insert into public.spins(user_id, bet, reels, pay, kind) values (u, bet, g, won, kind);
+  return jsonb_build_object('grid', to_jsonb(g), 'wins', w, 'moons', k, 'scatter', sp, 'free_add', fs, 'kind', kind, 'bet', bet,
+    'pay', won, 'cash', left_cash, 'free_left', s.free_left, 'free_bet', s.free_bet, 'earned', s.earned);
+end $$;
+
+revoke all on function public._reel(), public._slot_earn(uuid) from public, anon, authenticated;
+grant execute on function public.spin(numeric, boolean), public.my_slot(), public.claim_spins() to authenticated;
+revoke execute on function public.spin(numeric, boolean), public.my_slot(), public.claim_spins() from anon, public;
 
 ------------------------------------------------------------------
 -- Owner tools. Only players with is_admin = true can use these.
