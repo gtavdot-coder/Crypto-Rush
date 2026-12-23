@@ -169,7 +169,7 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare p numeric; k text := public._kind(s); j jsonb;
 begin
   if k is null then raise exception 'Unknown market %', s; end if;
-  select price into p from public.price_cache where sym = s and at > now() - interval '5 seconds';
+  select price into p from public.price_cache where sym = s and at > now() - interval '2 seconds';
   if p is not null then return p; end if;
   if k = 'crypto' then
     j := public._get('https://api.exchange.coinbase.com/products/' || s || '-USD/ticker');

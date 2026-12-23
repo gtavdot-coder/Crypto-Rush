@@ -402,7 +402,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset" hidden>Bankrupt? Reset to $10,000</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
-    <footer>Crypto Rush v5.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v5.1.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -667,7 +667,7 @@ for(const ev of['pointerup','pointercancel'])addEventListener(ev,()=>setTimeout(
 function renderAll(force){if(touching&&!force)return;rTop();if(slotOn&&!spinning)$('slCash').textContent=money(st.cash,2);
   if(st.tab==='home')rHome();else if(st.tab==='markets')rMarkets();else if(st.tab==='predict')rPredict();else rMine();
   rDetail();if(sheetMode)rSheet()}
-let dirty=true;setInterval(()=>{settleBets();if(dirty||st.bets.length){dirty=false;renderAll()}},1000);
+let dirty=true,cbLast=0;setInterval(()=>{settleBets();if(dirty||st.bets.length){dirty=false;renderAll()}},500);
 
 const cv=$('chart');
 async function loadBars(s){const c=M[s];if(Date.now()-c.barsAt<60000)return;c.barsAt=Date.now();let b=[];
@@ -786,22 +786,25 @@ let dk=0;setInterval(()=>{if(detailOpen&&(st.tf<=1||++dk%10===0))draw()},500);
 
 let selT;
 function setPrice(s,p,o,hi,lo){const c=M[s];if(!c||!(p>0))return;c.price=p;if(o)c.open=o;if(hi)c.hi=hi;if(lo)c.lo=lo;
-  const b=Math.floor(Date.now()/5000)*5000,last=c.series[c.series.length-1];if(last&&last[0]>=b)last[1]=p;else c.series.push([b,p]);
+  const tn0=Date.now(),b=Math.floor(tn0/5000)*5000,last=c.series[c.series.length-1];if(last&&last[0]>=b){last[0]=tn0;last[1]=p}else c.series.push([tn0,p]);
   const cut=Date.now()-190*60000;if(c.series.length&&c.series[0][0]<cut)c.series=c.series.filter(q=>q[0]>=cut);
   const tn=Date.now();c.ticks.push([tn,p]);if(c.ticks[0][0]<tn-120000)c.ticks=c.ticks.filter(q=>q[0]>=tn-120000);
-  dirty=true;if(detailOpen&&s===st.sel&&!selT)selT=setTimeout(()=>{selT=0;$('dPrice').textContent=money(M[st.sel].price);draw()},300)}
+  if(!c.stock&&!simSet.has(s))cbLast=tn;dirty=true;if((detailOpen||sheetMode)&&s===st.sel&&!selT)selT=setTimeout(()=>{selT=0;$('dPrice').textContent=money(M[st.sel].price);rDetail();if(sheetMode)rSheet();draw()},150)}
 function setMode(m){mode=m;$('dot').className='dot '+(m==='live'?'live':m==='sim'?'sim':'');$('dot').title=m==='live'?'Live prices':m==='sim'?'Practice prices':'Connecting…';
   $('src').textContent=(m==='sim'?'Live crypto prices could not load here, so they are simulated for practice. ':'Crypto prices from the Coinbase public feed. ')+'Stock prices are Kraken xStocks, tokenized shares that track the real stock.'}
 async function loadHist(s){try{const r=await fetch(`https://api.exchange.coinbase.com/products/${s}-USD/candles?granularity=60`);if(!r.ok)return;const d=await r.json();if(!Array.isArray(d))return;const c=M[s];
   const pts=d.slice(0,190).reverse().map(k=>[k[0]*1000,k[4]]);if(pts.length){c.series=pts.concat(c.series.filter(p=>p[0]>pts[pts.length-1][0]));if(!c.price)c.price=pts[pts.length-1][1];dirty=true}}catch(e){}}
 let ws,tries=0,simT;
+// Watchdog: Bitcoin trades many times a second, so 6 quiet seconds means the stream stalled. Reconnect right away.
+function cbCheck(){if(mode==='live'&&ws&&cbLast&&Date.now()-cbLast>6000&&document.visibilityState==='visible'){cbLast=Date.now();tries=0;try{ws.close()}catch(e){}}}
+setInterval(cbCheck,2000);document.addEventListener('visibilitychange',cbCheck);
 function connect(){try{ws=new WebSocket('wss://ws-feed.exchange.coinbase.com')}catch(e){return startSim()}
   const giveUp=setTimeout(()=>{if(mode!=='live')startSim()},8000);
   ws.onopen=()=>ws.send(JSON.stringify({type:'subscribe',product_ids:COINS.map(c=>c[0]+'-USD'),channels:['ticker']}));
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.type!=='ticker')return;
     if(mode!=='live'){clearTimeout(giveUp);stopSim();setMode('live');tries=0;COINS.forEach(c=>loadHist(c[0]))}
     setPrice(m.product_id.split('-')[0],+m.price,+m.open_24h,+m.high_24h,+m.low_24h)};
-  ws.onclose=()=>{clearTimeout(giveUp);if(mode==='live')setMode('wait');tries++;if(tries>=2&&mode!=='live')startSim();setTimeout(connect,Math.min(30000,2000*tries))}}
+  ws.onclose=()=>{clearTimeout(giveUp);if(mode==='live')setMode('wait');tries++;if(tries>=2&&mode!=='live')startSim();setTimeout(connect,tries<=1?300:Math.min(30000,2000*tries))}}
 function seedSim(s){const c=M[s];if(simSet.has(s))return;simSet.add(s);let v=c.price||c.ref;const now=Date.now();if(!c.open)c.open=v*(1+(Math.random()-.5)*.06);
   if(c.series.length<2){c.series=[];for(let i=189;i>=0;i--){v*=1+(Math.random()-.5)*.003;c.series.push([now-i*60000,v])}c.price=v}
   c.hi=Math.max(c.hi||0,...c.series.map(p=>p[1]));c.lo=Math.min(c.lo||Infinity,...c.series.map(p=>p[1]));
