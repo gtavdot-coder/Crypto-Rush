@@ -295,7 +295,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
   #chart{height:340px}
   .sheet.dock{inset:auto;top:84px;right:max(40px,calc((100vw - 1880px)/2 + 16px));width:410px;z-index:9}
   .sheet.dock .bg,.sheet.dock .grab{display:none}
-  .sheet.dock .pan{position:static;border-radius:22px;max-height:calc(100vh - 110px);animation:none;border:1px solid var(--line);padding-bottom:16px}
+  .sheet.dock .pan{position:static;border-radius:22px;max-height:calc(100dvh - 84px - 130px);animation:none;border:1px solid var(--line);padding-bottom:16px}
   .dact.dock{display:none}
   nav{z-index:10;grid-template-columns:repeat(var(--nt,5),120px);justify-content:center}
   .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -454,7 +454,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset" hidden>Bankrupt? Reset to $10,000</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
-    <footer>Crypto Rush v5.10 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v5.10.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -672,7 +672,8 @@ function spark(c,cls){const now=Date.now();let p=c.series.filter(q=>q[0]>now-360
 function row(c,sub){const ch=chg(c);return `<button class="row" data-s="${c.s}">${ic(c)}<span class="n"><b>${c.n}</b><span>${sub}</span></span>${spark(c,'sp')}<span class="p num"><b>${c.price?money(c.price):'—'}</b><span class="${ch==null?'dim':ch>=0?'up':'down'}">${ch==null?'':pct(ch)}</span></span></button>`}
 
 function invested(){let v=0;for(const s in st.hold)if(st.hold[s].q>0)v+=st.hold[s].cost||0;for(const b of st.bets)v+=b.stake;for(const b of st.eb)v+=b.stake;if(online()){for(const p of V5.parlays)if(p.status==='open')v+=+p.stake;for(const d of V5.duels)if(d.status==='active'||(d.status==='pending'&&d.mine_sent))v+=+d.wager}return v}
-function rTop(){const w=worth(),pl=w-START,iv=invested();$('wTot').textContent=money(st.cash,2);$('wIn').hidden=!(iv>=.005);$('wIn').textContent='('+money(iv,iv>=1000?0:2)+')';$('wal').title=`Cash ${money(st.cash,2)} · put in ${money(iv,2)} · total value ${money(w,2)}`;$('wPl').textContent=sgn(pl);$('wPl').className='num '+(pl>=0?'up':'down');
+function liveWorth(){let w=worth();for(const b of st.bets){const v=cashValue(b);if(v>0)w+=v-b.stake}for(const b of st.eb){const v=eWorth(b);if(v!=null)w+=v-b.stake}return w}
+function rTop(){const w=liveWorth(),pl=w-START,iv=invested();$('wTot').textContent=money(st.cash,2);$('wIn').hidden=!(iv>=.005);$('wIn').textContent='('+money(iv,iv>=1000?0:2)+')';$('wal').title=`Cash ${money(st.cash,2)} · put in ${money(iv,2)} · total value ${money(w,2)}`;$('wPl').textContent=sgn(pl);$('wPl').className='num '+(pl>=0?'up':'down');
   const n=st.bets.length+st.eb.length;$('bBadge').hidden=!n;$('bBadge').textContent=n}
 function rHome(){const w=worth(),pl=w-START,ri=rankOf(w),nx=RANKS[ri+1];rV5Home();
   $('hTot').textContent=money(w,2);$('hRank').textContent=RANKS[ri][1];$('hPl').textContent=sgn(pl)+' all time';$('hCash').textContent='Cash '+money(st.cash,2);
@@ -781,7 +782,7 @@ function draw(){if(!detailOpen)return;
     myB.forEach(b=>{const v=b.px||b.p0,yy=Y(v),xs=Xt?Math.max(0,Math.min(PW,Xt(b.t0))):0,col=b.dir==='hi'?C.hi:C.lo;ref(yy,col,[4,4],xs);
       if(Xt){x.beginPath();x.arc(xs,yy,4,0,7);x.fillStyle=col;x.fill();x.lineWidth=2;x.strokeStyle=C.surf;x.stroke()}
       const cv2=c.price?cashValue(b):0,win=c.price&&b.p0?(b.dir==='hi')===(c.price>b.p0):null;
-      tag(v,yy,col,'#2a1700',`${b.dir==='hi'?'▲ Up':'▼ Down'} ${money(b.stake,0)} · ${win===null?'even':win?'winning':'losing'}${cv2?' · worth '+money(cv2,2):''}`,win===null?col:win?C.up:C.dn)})};
+      tag(v,yy,col,'#2a1700',`${b.dir==='hi'?'▲ Up':'▼ Down'} ${money(b.stake,0)} · ${win===null?'even':win?'winning':cv2>b.stake?'behind':'losing'}${cv2?' · worth '+money(cv2,2)+' ('+sgn(cv2-b.stake)+')':''}`,win===null?col:win?C.up:C.dn)})};
   const tradeMarks=(Xt,Y,t0,t1)=>trs.forEach(h=>{if(h.t<t0||h.t>t1)return;const xx=Xt(h.t),yy=Y(h.p),buy=h.side==='buy';
     x.beginPath();x.arc(xx,yy,8,0,7);x.fillStyle=buy?C.buy:C.sell;x.fill();x.lineWidth=2;x.strokeStyle=C.surf;x.stroke();
     x.fillStyle='#08122a';x.font=F(9,1);x.textAlign='center';x.textBaseline='middle';x.fillText(buy?'B':'S',xx,yy+.5);x.textAlign='left';x.textBaseline='alphabetic'});
@@ -986,7 +987,7 @@ function mkCard(c,compact){const t=target(c),k=cents(c),d=c.price-t,pc=t?d/t*100
   ${myPos(c)}
   <div class="chance"><span>Chance it finishes up</span><b class="num">${Math.round(k.p*100)}%</b></div>
   <div class="ud"><button data-bet="${c.s}" data-d="hi">Up ${k.up}¢</button><button class="dn" data-bet="${c.s}" data-d="lo">Down ${k.dn}¢</button></div>`}
-function vol(c){const now=Date.now(),pts=c.series.filter(q=>q[0]>now-1800000);let sum=0,n=0;
+function vol(c){const now=Date.now(),mb=new Map();for(const q of c.series)if(q[0]>now-1800000)mb.set(Math.floor(q[0]/6e4),q);const pts=[...mb.values()];let sum=0,n=0;  /* 1-minute closes, same as the server */
   for(let i=1;i<pts.length;i++){const dt=(pts[i][0]-pts[i-1][0])/60000;if(dt<=0||!pts[i-1][1])continue;const r=Math.log(pts[i][1]/pts[i-1][1]);sum+=r*r/dt;n++}
   return n>4?Math.max(1e-5,Math.sqrt(sum/n)):.0008}
 function ncdf(z){const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),q=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-q:q}
