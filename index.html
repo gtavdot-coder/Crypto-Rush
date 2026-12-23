@@ -363,6 +363,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 .hiw p{margin:6px 0 0;font-size:14px;line-height:1.55}
 .lowcash{display:flex;align-items:center;gap:12px;width:100%;text-align:start;margin-top:14px;padding:14px 16px;border-radius:18px;background:var(--panel);border:1.5px solid var(--acc)}.lowcash[hidden]{display:none}.lowcash>span:first-child{font-size:26px}.lowcash b{display:block}.lowcash small{color:var(--dim);font-size:13px}
 .mauto[hidden]{display:none}
+.lgs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding-bottom:2px}.lgs[hidden]{display:none}.lgs::-webkit-scrollbar{display:none}.lgs button{flex:none;min-height:34px;padding:4px 12px;border-radius:999px;font-size:13px;background:var(--panel);border:1px solid var(--line)}.lgs button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:transparent}
 .rr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.rr .rn{display:grid;gap:1px}.rr .rn small{font-size:12px}.rr .rp{font-weight:700;min-width:42px;text-align:end}
 .wxbar{display:grid;gap:8px;margin:0 0 6px}.wxbar input{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:inherit;font:inherit}.wxc,.wxt{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.wxc::-webkit-scrollbar,.wxt::-webkit-scrollbar{display:none}.wxc button,.wxt button{flex:none;min-height:36px;padding:6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:700;font-size:13px;white-space:nowrap}.wxc button[aria-pressed=true],.wxt button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:transparent}@media(min-width:1000px){.wxc{flex-wrap:wrap}}
 .mjp{position:relative;z-index:2;display:flex;align-items:baseline;justify-content:center;gap:8px;margin:2px auto 8px;padding:5px 14px;border-radius:999px;background:#0008;border:1px solid #ffd36a66;width:max-content;max-width:100%;color:#ffd36a;font-weight:800;letter-spacing:.06em;font-size:12px}.mjp b{font-size:18px;letter-spacing:0;color:#fff3cf}
@@ -391,7 +392,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
   .ptab{margin-top:14px}
 }
 @media(prefers-reduced-motion:reduce){.mstars{animation:none}.mreel.spin .mstrip{filter:none}#slFx{display:none}.mrocket{display:none}}
-/* v7 Tiger Rush cabinet: slow glows only, nothing flashes */
+/* v7 Market Rush cabinet: slow glows only, nothing flashes */
 .mscene.tg{border-radius:34px 34px 26px 26px;padding:12px 12px 10px;background:radial-gradient(120% 60% at 50% 30%,#3a1d6e 0%,#1c0f3e 45%,#0b0620 100%);box-shadow:0 0 0 2px #ffcf5a88 inset,0 0 0 6px #120826,0 0 0 9px #b04cff66,0 0 34px 6px #b04cff44,0 24px 60px #000a}
 .mscene.tg::before{content:"";position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;box-shadow:0 0 26px 4px #ff7ad966;animation:cabGlow 6s ease-in-out infinite alternate;opacity:.5}
 @keyframes cabGlow{to{opacity:1}}
@@ -403,7 +404,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 .tj.major{background:linear-gradient(180deg,#ff8a8a,#c8102e)}.tj.minor{background:linear-gradient(180deg,#8ac8ff,#1d5fd0)}.tj.mini{background:linear-gradient(180deg,#9dffb8,#119a4e)}
 .tj.major span,.tj.minor span,.tj.mini span{color:#fff}
 .thero{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 8px}
-.tface{width:clamp(84px,24vw,128px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ffb34055,#ffb34000 70%)}
+.tface{width:clamp(78px,22vw,118px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#f7931a55,#f7931a00 70%)}
 .tface svg{width:100%;height:100%;filter:drop-shadow(0 6px 10px #000a)}
 .ttitle{display:grid;line-height:.95;font-weight:900;font-size:clamp(30px,9vw,54px);letter-spacing:.04em;font-style:italic}
 .ttitle span{background:linear-gradient(180deg,#fff7d6,#ffcf3a 55%,#ff8a1f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #6a1a8a) drop-shadow(0 0 10px #ff7ad955)}
@@ -501,6 +502,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 
   <section class="view" id="v-predict">
     <div class="cats" id="pF" role="group" aria-label="Market type" style="margin-bottom:6px"></div>
+    <div class="lgs" id="pLg" role="group" aria-label="League" hidden></div>
     <div id="pMine"></div>
     <div id="pEv" hidden></div>
     <div id="pPrice">
@@ -527,13 +529,13 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="head"><h2>Holdings</h2></div>
     <div class="card" style="padding:6px 8px"><div class="rows" id="mHold"></div></div>
     <div class="head"><h2>Activity</h2></div>
-    <label class="actsel"><span class="dim">Show</span><select id="actSel" aria-label="Show recent transactions"><option value="all">All transactions</option><option value="ud">Up / Down</option><option value="trade">Stocks &amp; coins</option><option value="nfl">NFL</option><option value="nba">NBA</option><option value="wx">Weather</option><option value="race">Races</option><option value="parlay">Parlays</option><option value="duel">Duels</option><option value="slot">Slots</option></select></label>
+    <label class="actsel"><span class="dim">Show</span><select id="actSel" aria-label="Show recent transactions"><option value="all">All transactions</option><option value="ud">Up / Down</option><option value="trade">Stocks &amp; coins</option><option value="nfl">NFL</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cfb">College football</option><option value="cbb">College basketball</option><option value="mlb">MLB</option><option value="soc">Soccer</option><option value="wx">Weather</option><option value="race">Races</option><option value="parlay">Parlays</option><option value="duel">Duels</option><option value="slot">Slots</option></select></label>
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset" hidden>Bankrupt? Reset to $10,000</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
     <div class="head"><h2>How it works</h2></div>
     <div class="card hiw"><b>15 minute, 1 hour and daily markets</b><p class="dim">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. For coins, the price to beat is the average price over the minute before the round starts, and the result is the average over its last minute, like Kalshi. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p></div>
-    <footer>Crypto Rush v7.0 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v7.2 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -607,14 +609,14 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
   </div></div>
 </div>
 
-<section class="slotv" id="slotv" aria-hidden="true" aria-label="Tiger Rush slots"><div class="in">
+<section class="slotv" id="slotv" aria-hidden="true" aria-label="Market Rush slots"><div class="in">
   <div class="sl-top"><button class="ib" id="slBack" aria-label="Close slots"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><h2>Rush Slots</h2><button class="ib" id="slSnd" aria-label="Sound is off" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w1" d="M17 9a4 4 0 0 1 0 6"/><path class="x1" d="M17 9l4 6M21 9l-4 6"/></svg></button><span class="num slc" id="slCash"></span></div>
   <div class="mscene tg" id="cab">
     <div class="tjp" aria-label="Jackpots">
       <div class="tj grand"><span>GRAND JACKPOT</span><b class="num" id="mJpV">$5,000.00</b></div>
       <div class="tjr"><div class="tj major"><span>MAJOR</span><b class="num" id="jMaj"></b></div><div class="tj minor"><span>MINOR</span><b class="num" id="jMin"></b></div><div class="tj mini"><span>MINI</span><b class="num" id="jMini"></b></div></div>
     </div>
-    <div class="thero" aria-hidden="true"><div class="tface"><svg viewBox="0 0 100 100"><use href="#ms3"/></svg></div><div class="ttitle"><span>TIGER</span><span>RUSH</span></div></div>
+    <div class="thero" aria-hidden="true"><div class="tface"><svg viewBox="0 0 100 100"><use href="#ms2"/></svg></div><div class="ttitle"><span>MARKET</span><span>RUSH</span></div></div>
     <div class="mfree" id="mFree" hidden></div>
     <div class="mwin-wrap"><div class="mreels" id="reels"><div class="mreel"><div class="mstrip"></div></div><div class="mreel"><div class="mstrip"></div></div><div class="mreel"><div class="mstrip"></div></div><div class="mreel"><div class="mstrip"></div></div><div class="mreel"><div class="mstrip"></div></div></div>
       <div class="mwinb" id="mWinB" hidden><span class="t"></span><b class="num"></b><small></small></div></div>
@@ -637,52 +639,41 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="gGo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset=".5" stop-color="#ffc83a"/><stop offset="1" stop-color="#c98500"/></linearGradient>
   <radialGradient id="gCo" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff7cf"/><stop offset=".55" stop-color="#ffcc33"/><stop offset="1" stop-color="#d48a00"/></radialGradient>
+  <radialGradient id="gBt" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ffd59a"/><stop offset=".55" stop-color="#f7931a"/><stop offset="1" stop-color="#b35c00"/></radialGradient>
   <radialGradient id="gWd" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#7dffb5"/><stop offset=".6" stop-color="#11a85c"/><stop offset="1" stop-color="#05502b"/></radialGradient>
-  <linearGradient id="gRA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3a8"/><stop offset="1" stop-color="#e0213d"/></linearGradient>
-  <linearGradient id="gRK" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8dcff"/><stop offset="1" stop-color="#1f6fe0"/></linearGradient>
-  <linearGradient id="gRQ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1c2ff"/><stop offset="1" stop-color="#9433d6"/></linearGradient>
-  <linearGradient id="gRJ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8ffcf"/><stop offset="1" stop-color="#16a457"/></linearGradient>
-  <linearGradient id="gRT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe0a3"/><stop offset="1" stop-color="#f07a12"/></linearGradient>
-  <!-- one cat face; fur and eye colors come from CSS variables on the <use> -->
-  <g id="tgBase">
-    <circle cx="23" cy="22" r="13" fill="var(--fur)" stroke="var(--ln)" stroke-width="2"/><circle cx="77" cy="22" r="13" fill="var(--fur)" stroke="var(--ln)" stroke-width="2"/>
-    <circle cx="23" cy="23" r="7" fill="var(--ear)"/><circle cx="77" cy="23" r="7" fill="var(--ear)"/>
-    <path d="M50 13C79 13 93 33 91 56C89 79 71 93 50 93C29 93 11 79 9 56C7 33 21 13 50 13Z" fill="var(--fur)" stroke="var(--ln)" stroke-width="2"/>
-    <path d="M50 50C66 50 84 58 82 73C79 86 62 91 50 91C38 91 21 86 18 73C16 58 34 50 50 50Z" fill="var(--mz)"/>
-    <path d="M30 40C34 36 40 36 43 40" fill="none" stroke="var(--ln)" stroke-width="2.5" stroke-linecap="round"/><path d="M57 40C60 36 66 36 70 40" fill="none" stroke="var(--ln)" stroke-width="2.5" stroke-linecap="round"/>
-    <ellipse cx="36" cy="47" rx="7.5" ry="5.5" fill="var(--eye)" stroke="#111" stroke-width="1.5"/><ellipse cx="64" cy="47" rx="7.5" ry="5.5" fill="var(--eye)" stroke="#111" stroke-width="1.5"/>
-    <ellipse cx="36" cy="47" rx="2" ry="4.5" fill="#111"/><ellipse cx="64" cy="47" rx="2" ry="4.5" fill="#111"/>
-    <circle cx="38.5" cy="45" r="1.4" fill="#fff"/><circle cx="66.5" cy="45" r="1.4" fill="#fff"/>
-    <path d="M42 59H58L50 67Z" fill="var(--nose)" stroke="#3a1a1a" stroke-width="1.5" stroke-linejoin="round"/>
-    <path d="M50 67V72M50 72Q44 78 38 74M50 72Q56 78 62 74" fill="none" stroke="#3a1a1a" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="35" cy="66" r="1.3" fill="#3a1a1a"/><circle cx="31" cy="70" r="1.3" fill="#3a1a1a"/><circle cx="65" cy="66" r="1.3" fill="#3a1a1a"/><circle cx="69" cy="70" r="1.3" fill="#3a1a1a"/>
-  </g>
-  <g id="tgStr" fill="var(--str)">
-    <path d="M50 14L45 28L50 33L55 28Z"/><path d="M38 17Q42 24 40 31Q35 25 33 19Z"/><path d="M62 17Q58 24 60 31Q65 25 67 19Z"/>
-    <path d="M10 46Q20 46 27 53Q17 54 11 51Z"/><path d="M90 46Q80 46 73 53Q83 54 89 51Z"/>
-    <path d="M12 60Q21 60 26 65Q17 67 13 64Z"/><path d="M88 60Q79 60 74 65Q83 67 87 64Z"/>
-    <path d="M16 73Q24 72 28 77Q21 79 18 77Z"/><path d="M84 73Q76 72 72 77Q79 79 82 77Z"/>
-  </g>
-  <g id="ms2"><use href="#tgBase" style="--fur:#f6f4fb;--mz:#ffffff;--ear:#c9c4d9;--ln:#3a3550;--eye:#5ec3ff;--nose:#f2a0b0"/><use href="#tgStr" style="--str:#2b2738"/></g>
-  <g id="ms3"><use href="#tgBase" style="--fur:#f28a1c;--mz:#fff4e2;--ear:#ffd6a8;--ln:#5a2a00;--eye:#ffd23f;--nose:#e8838e"/><use href="#tgStr" style="--str:#2a1200"/></g>
-  <g id="ms4"><use href="#tgBase" style="--fur:#f1c24b;--mz:#fff6dc;--ear:#ffe7a8;--ln:#6a4a00;--eye:#9fe36b;--nose:#d97f72"/>
-    <g fill="#3a2600"><circle cx="30" cy="27" r="3"/><circle cx="40" cy="22" r="2.6"/><circle cx="60" cy="22" r="2.6"/><circle cx="70" cy="27" r="3"/><circle cx="50" cy="24" r="2.4"/><circle cx="17" cy="50" r="3"/><circle cx="83" cy="50" r="3"/><circle cx="20" cy="62" r="2.6"/><circle cx="80" cy="62" r="2.6"/><circle cx="24" cy="40" r="2.2"/><circle cx="76" cy="40" r="2.2"/></g></g>
-  <g id="ms5"><path d="M20 92Q16 60 34 44L70 40Q84 60 80 92Z" fill="#7a4a22" stroke="#3a2010" stroke-width="2"/>
-    <path d="M30 50Q28 22 54 16Q78 14 84 34Q86 48 76 54L40 58Q32 57 30 50Z" fill="#fbfbf6" stroke="#5a5a52" stroke-width="2"/>
-    <path d="M70 34Q92 32 94 46Q94 56 86 60Q86 50 76 48Z" fill="#ffc21f" stroke="#8a5a00" stroke-width="2" stroke-linejoin="round"/>
-    <circle cx="62" cy="32" r="4.5" fill="#ffd23f" stroke="#111" stroke-width="1.5"/><circle cx="62" cy="32" r="2" fill="#111"/>
-    <path d="M54 26Q62 22 72 27" fill="none" stroke="#5a5a52" stroke-width="2.5" stroke-linecap="round"/></g>
+  <linearGradient id="gEt1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9d2ff"/><stop offset="1" stop-color="#7b68ee"/></linearGradient>
+  <linearGradient id="gEt2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f7dff"/><stop offset="1" stop-color="#3b2aa8"/></linearGradient>
+  <linearGradient id="gPl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff33"/><stop offset=".5" stop-color="#ffffff00"/></linearGradient>
+  <!-- 0 wild: green shield with a rising arrow -->
   <g id="ms0"><path d="M50 6L88 22V52C88 74 70 88 50 95C30 88 12 74 12 52V22Z" fill="url(#gWd)" stroke="#ffd36a" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M34 22Q40 40 36 58M50 18Q55 38 50 60M66 22Q60 40 64 58" fill="none" stroke="#063d20" stroke-width="4" stroke-linecap="round" opacity=".55"/>
-    <text x="50" y="78" text-anchor="middle" font-size="24" font-weight="900" font-family="Sora,system-ui,sans-serif" fill="#fff6c4" stroke="#063d20" stroke-width="5" paint-order="stroke" letter-spacing="1">WILD</text></g>
+    <path d="M24 56L40 42L52 50L74 26" fill="none" stroke="#eafff2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 24H76V38" fill="none" stroke="#eafff2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="50" y="81" text-anchor="middle" font-size="22" font-weight="900" font-family="Sora,system-ui,sans-serif" fill="#fff6c4" stroke="#063d20" stroke-width="5" paint-order="stroke" letter-spacing="1">WILD</text></g>
+  <!-- 1 bonus: gold dollar coin -->
   <g id="ms1"><circle cx="50" cy="50" r="40" fill="url(#gCo)" stroke="#a86a00" stroke-width="4"/><circle cx="50" cy="50" r="31" fill="none" stroke="#fff3b8" stroke-width="2" opacity=".75"/>
-    <g fill="#9a5a00"><ellipse cx="50" cy="58" rx="13" ry="10"/><ellipse cx="33" cy="44" rx="5.5" ry="7"/><ellipse cx="43" cy="35" rx="5.5" ry="7"/><ellipse cx="57" cy="35" rx="5.5" ry="7"/><ellipse cx="67" cy="44" rx="5.5" ry="7"/></g>
-    <text x="50" y="86" text-anchor="middle" font-size="12" font-weight="900" font-family="Sora,system-ui,sans-serif" fill="#fff" stroke="#7a4000" stroke-width="3" paint-order="stroke">BONUS</text></g>
-  <g id="ms6"><text x="50" y="74" text-anchor="middle" font-size="66" font-weight="900" font-family="Sora,system-ui,sans-serif" fill="url(#gRA)" stroke="#3a0610" stroke-width="5" paint-order="stroke">A</text></g>
-  <g id="ms7"><text x="50" y="74" text-anchor="middle" font-size="66" font-weight="900" font-family="Sora,system-ui,sans-serif" fill="url(#gRK)" stroke="#061a3a" stroke-width="5" paint-order="stroke">K</text></g>
-  <g id="ms8"><text x="50" y="74" text-anchor="middle" font-size="66" font-weight="900" font-family="Sora,system-ui,sans-serif" fill="url(#gRQ)" stroke="#2a0640" stroke-width="5" paint-order="stroke">Q</text></g>
-  <g id="ms9"><text x="50" y="74" text-anchor="middle" font-size="66" font-weight="900" font-family="Sora,system-ui,sans-serif" fill="url(#gRJ)" stroke="#063a1a" stroke-width="5" paint-order="stroke">J</text></g>
-  <g id="ms10"><text x="50" y="72" text-anchor="middle" font-size="56" font-weight="900" font-family="Sora,system-ui,sans-serif" fill="url(#gRT)" stroke="#3a1a00" stroke-width="5" paint-order="stroke" letter-spacing="-4">10</text></g>
+    <text x="50" y="66" text-anchor="middle" font-size="46" font-weight="900" font-family="Sora,system-ui,sans-serif" fill="#8a4f00">$</text>
+    <text x="50" y="88" text-anchor="middle" font-size="12" font-weight="900" font-family="Sora,system-ui,sans-serif" fill="#fff" stroke="#7a4000" stroke-width="3" paint-order="stroke">BONUS</text></g>
+  <!-- 2 Bitcoin (rarest) -->
+  <g id="ms2"><circle cx="50" cy="50" r="42" fill="url(#gBt)" stroke="#fff1d6" stroke-width="3"/><circle cx="50" cy="50" r="34" fill="none" stroke="#ffe0b0" stroke-width="1.5" opacity=".7"/>
+    <g fill="#fff"><rect x="41" y="18" width="5" height="10" rx="1.5"/><rect x="51" y="18" width="5" height="10" rx="1.5"/><rect x="41" y="72" width="5" height="10" rx="1.5"/><rect x="51" y="72" width="5" height="10" rx="1.5"/></g>
+    <text x="52" y="70" text-anchor="middle" font-size="52" font-weight="900" font-family="Sora,system-ui,sans-serif" fill="#fff" transform="rotate(12 50 50)">B</text></g>
+  <!-- 3 Ether diamond -->
+  <g id="ms3"><path d="M50 8L76 50L50 64L24 50Z" fill="url(#gEt1)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M50 8L50 64L24 50Z" fill="#ffffff" opacity=".25"/>
+    <path d="M24 56L50 70L76 56L50 92Z" fill="url(#gEt2)" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M50 70L50 92L24 56Z" fill="#ffffff" opacity=".2"/></g>
+  <!-- 4 gold bars -->
+  <g id="ms4"><path d="M30 46H70L64 30H36Z" fill="#ffe27a" stroke="#9a6500" stroke-width="2" stroke-linejoin="round"/><path d="M12 74H50L45 54H17Z" fill="url(#gGo)" stroke="#9a6500" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M50 74H88L83 54H55Z" fill="url(#gGo)" stroke="#9a6500" stroke-width="2" stroke-linejoin="round"/><path d="M20 58H42M58 58H80M38 34H62" stroke="#fff7c8" stroke-width="2" opacity=".7"/></g>
+  <!-- 5 green candle chart -->
+  <g id="ms5"><rect x="8" y="8" width="84" height="84" rx="16" fill="#0d2a1c" stroke="#3dff9a" stroke-width="3"/>
+    <g stroke="#3dff9a" stroke-width="2"><path d="M24 60V82M42 46V74M60 34V62M78 16V44"/></g>
+    <g fill="#21d07a"><rect x="19" y="64" width="10" height="14" rx="2"/><rect x="37" y="50" width="10" height="18" rx="2"/><rect x="55" y="38" width="10" height="18" rx="2"/><rect x="73" y="20" width="10" height="20" rx="2"/></g>
+    <path d="M16 56L44 40L58 44L84 18" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/></g>
+  <!-- 6-10 ticker plates -->
+  <g id="tkP"><rect x="6" y="26" width="88" height="48" rx="12" fill="var(--bg)" stroke="var(--rim)" stroke-width="3"/><rect x="9" y="29" width="82" height="20" rx="9" fill="url(#gPl)"/></g>
+  <g id="ms6"><use href="#tkP" style="--bg:#c8102e;--rim:#ffb3a8"/><text x="50" y="59" text-anchor="middle" font-size="22" font-weight="900" font-family="Sora,system-ui,sans-serif" fill="#fff">TSLA</text></g>
+  <g id="ms7"><use href="#tkP" style="--bg:#1f8a3a;--rim:#9dffb8"/><text x="50" y="59" text-anchor="middle" font-size="22" font-weight="900" font-family="Sora,system-ui,sans-serif" fill="#fff">NVDA</text></g>
+  <g id="ms8"><use href="#tkP" style="--bg:#5a6275;--rim:#dfe4ee"/><text x="50" y="59" text-anchor="middle" font-size="22" font-weight="900" font-family="Sora,system-ui,sans-serif" fill="#fff">AAPL</text></g>
+  <g id="ms9"><use href="#tkP" style="--bg:#d97706;--rim:#ffe0a3"/><text x="50" y="59" text-anchor="middle" font-size="22" font-weight="900" font-family="Sora,system-ui,sans-serif" fill="#fff">AMZN</text></g>
+  <g id="ms10"><use href="#tkP" style="--bg:#1d5fd0;--rim:#a8dcff"/><text x="50" y="59" text-anchor="middle" font-size="22" font-weight="900" font-family="Sora,system-ui,sans-serif" fill="#fff">META</text></g>
 </defs></svg>
 
 <nav id="nav" aria-label="Sections">
@@ -796,7 +787,7 @@ const chg=c=>c.open&&c.price?(c.price/c.open-1)*100:null;
 const ic=(c,sz)=>`<span class="ic" style="background:${c.c}${sz?';width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz/3.3)+'px':''}">${c.s.slice(0,4)}</span>`;
 
 function load(o){try{const s=o||JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.cash==='number')st=Object.assign(st,s)}catch(e){}
-  st.bets=st.bets||[];st.betLog=st.betLog||[];st.eb=st.eb||[];st.ebLog=st.ebLog||[];if(!['price','nfl','nba','wx','race','parlay'].includes(st.pf))st.pf='price';st.slip=Array.isArray(st.slip)?st.slip:[];if(![900000,3600000,86400000].includes(st.rl))st.rl=900000;st.hist=st.hist||[];st.hold=st.hold||{};
+  st.bets=st.bets||[];st.betLog=st.betLog||[];st.eb=st.eb||[];st.ebLog=st.ebLog||[];if(!['price','nfl','nba','nhl','cfb','cbb','mlb','soc','wx','race','parlay'].includes(st.pf))st.pf='price';st.slip=Array.isArray(st.slip)?st.slip:[];if(![900000,3600000,86400000].includes(st.rl))st.rl=900000;st.hist=st.hist||[];st.hold=st.hold||{};
   for(const k in st.hold)if(!M[k]){st.cash+=st.hold[k].cost||0;delete st.hold[k]}
   if(!M[st.sel])st.sel='BTC';if(!CATS.some(c=>c[0]===st.cat))st.cat='all';if(st.tf===60)st.tf=4;if(!TF.some(t=>t[0]===st.tf))st.tf=0;
   if(st.tab==='live')st.tab='predict';if(!['home','markets','predict','mine','ranks'].includes(st.tab))st.tab='home'}
@@ -859,7 +850,7 @@ function rMine(){const w=worth(),pl=w-START;$('reset').hidden=!bankrupt();let hv
   $('alloc').innerHTML=parts.map(([,v,c])=>`<i style="width:${w>0?v/w*100:0}%;background:${c}"></i>`).join('');
   $('legend').innerHTML=parts.map(([l,v,c])=>`<span class="num" style="--c:${c}">${l} ${money(v,2)}</span>`).join('');
   $('mHold').innerHTML=holdRows()||'<p class="empty" style="padding:8px">You don’t own anything yet.</p>';
-  const F0=localStorage.getItem('cryptoRush.af')||st.af,F=['all','ud','trade','nfl','nba','wx','race','parlay','duel','slot'].includes(F0)?F0:'all',A=k=>F==='all'||F===k;if($('actSel').value!==F)$('actSel').value=F;
+  const F0=localStorage.getItem('cryptoRush.af')||st.af,F=['all','ud','trade','nfl','nba','nhl','cfb','cbb','mlb','soc','wx','race','parlay','duel','slot'].includes(F0)?F0:'all',A=k=>F==='all'||F===k;if($('actSel').value!==F)$('actSel').value=F;
   const items=[];if(A('trade'))st.hist.forEach(h=>items.push([h.t,actTrade(h)]));if(A('ud'))st.betLog.forEach(b=>items.push([b.end,actBet(b)]));st.ebLog.forEach(b=>{if(A(b.kind))items.push([b.end,actE(b)])});
   if(A('parlay'))V5.parlays.filter(x=>x.status!=='open').forEach(x=>{const net=(+x.pay||0)-x.stake;items.push([Date.parse(x.closed_at||x.placed_at),`<div class="act"><span><b class="${x.status==='win'?'up':x.status==='lose'?'down':''}">${x.status==='win'?'Won':x.status==='lose'?'Lost':'Even'}</b> ${(x.legs||[]).length}-pick parlay<br><span class="dim num" style="font-size:13px">${money(+x.stake,2)} in · ×${(+x.mult).toFixed(2)} · ${when(Date.parse(x.closed_at||x.placed_at))}</span></span><span class="r num ${net>=0?'up':'down'}">${sgn(net)}</span></div>`])});
   if(A('duel'))V5.duels.filter(d=>d.status==='done').forEach(d=>{const t=Date.parse(d.end||d.created);items.push([t,`<div class="act"><span><b class="${d.won===true?'up':d.won===false?'down':''}">${d.won===true?'Won':d.won===false?'Lost':'Tied'}</b> duel vs ${esc(d.them)}<br><span class="dim num" style="font-size:13px">${money(+d.wager,0)} wager · ${when(t)}</span></span><span class="r num ${d.won===true?'up':d.won===false?'down':''}">${d.won===true?'+'+money(+d.wager,2):d.won===false?'-'+money(+d.wager,2):'$0.00'}</span></div>`])});
@@ -1328,11 +1319,11 @@ document.addEventListener('click',e=>{const t=e.target;
 $('acctBtn').onclick=()=>openAcct();$('lbRefresh').onclick=()=>rRanks();
 setInterval(()=>{if(online()&&!busy&&!touching&&document.visibilityState==='visible')sync()},60000);
 
-/* ===== Rush Slots "To the Moon" (play money). Signed in: the server spins and counts free spins. Guest: spins on this device with the same odds. ===== */
+/* ===== Rush Slots "Market Rush" (play money). Signed in: the server spins and counts free spins. Guest: spins on this device with the same odds. ===== */
 /* One table for the game, the same as the server's spin() in setup.sql. Paid spins pay back 90.01% over time. */
 const SLOT={w:[[0,3,2,3,6,6,8,8,13,13,13],[4,3,2,3,6,6,8,8,13,13,13]],pay:{2:[1,5,25],3:[.8,3,10],4:[.6,2,6],5:[.5,1.5,5],6:[.25,.6,2],7:[.25,.6,2],8:[.2,.5,1.5],9:[.2,.5,1.5],10:[.2,.5,1.5]},
   jpMin:5000,tiers:[['MAJOR',100,1/20000],['MINOR',20,1/1500],['MINI',5,1/150]],grandP:1/150000,freeSpins:8,earnedBet:25,
-  names:['Wild','Bonus coin','White tiger','Tiger','Leopard','Eagle','A','K','Q','J','10']};
+  names:['Wild','Bonus coin','Bitcoin','Ether','Gold bars','Green chart','TSLA','NVDA','AAPL','AMZN','META']};
 const SKEY='cryptoRush.slot',SNDK='cryptoRush.sound';
 let slotOn=false,spinning=false,lastSpins=[],grid=[3,8,6,7,2,9,4,10,3,6,5,8,9,3,7],SL=null,autoLeft=0,fast=false,freeRun=0,snd=localStorage.getItem(SNDK)==='1',lastWin=0,winBT=0;
 const symH=i=>`<div class="mcell" data-s="${i}"><svg viewBox="0 0 100 100" aria-label="${SLOT.names[i]}" role="img"><use href="#ms${i}"/></svg></div>`;
@@ -1352,10 +1343,10 @@ let actx=null;function tone(f,d=.08,v=.05,type='sine',delay=0){if(!snd)return;tr
 const sWin=big=>{[523,659,784,1047].slice(0,big?4:3).forEach((f,i)=>tone(f,.18,.06,'triangle',i*.12))};
 function payTable(){const ic=i=>`<svg viewBox="0 0 100 100"><use href="#ms${i}"/></svg>`,f=v=>'×'+v;
   return `<p>5 reels, 243 ways. Land the same symbol on reels 1, 2 and 3 side by side, in any row, to win. 4 or 5 reels pay more, and each extra matching symbol on a reel multiplies the ways. Wins are times your total bet.</p>`+
-  `<div class="pr"><span>${ic(0)}</span><b>Wild: on reels 2, 3 and 4, stands in for any animal or letter</b></div>`+
+  `<div class="pr"><span>${ic(0)}</span><b>Wild: on reels 2, 3 and 4, stands in for any symbol except the bonus coin</b></div>`+
   [2,3,4,5,6,7,8,9,10].map(i=>`<div class="pr"><span>${ic(i)}</span><b class="num">3 ${f(SLOT.pay[i][0])} · 4 ${f(SLOT.pay[i][1])} · 5 ${f(SLOT.pay[i][2])}</b></div>`).join('')+
   `<div class="pr"><span>${ic(1)}${ic(1)}${ic(1)}</span><b class="num">3+ anywhere: 8 free spins</b></div>`+
-  `<p><b>Jackpots</b> can land on any paid or earned spin: MINI pays 5× your bet, MINOR 20×, MAJOR 100×. The GRAND grows by 1% of every paid spin and never drops below $5,000. A bet of $100 or more wins all of it, smaller bets win their share (a $10 bet wins 10%).</p><p>The white tiger is the rarest animal and pays the most. Paid spins pay back about 90% over time, jackpots and free spins included.</p>`}
+  `<p><b>Jackpots</b> can land on any paid or earned spin: MINI pays 5× your bet, MINOR 20×, MAJOR 100×. The GRAND grows by 1% of every paid spin and never drops below $5,000. A bet of $100 or more wins all of it, smaller bets win their share (a $10 bet wins 10%).</p><p>Bitcoin is the rarest symbol and pays the most. Paid spins pay back about 90% over time, jackpots and free spins included.</p>`}
 $('sPay').innerHTML=payTable();
 function drawReels(){document.querySelectorAll('#reels .mstrip').forEach((el,i)=>{el.style.transition='none';el.style.transform='translateY(0)';el.innerHTML=[0,1,2].map(r=>symH(grid[i*3+r])).join('')})}
 let gTimer=0;
@@ -1507,7 +1498,11 @@ $('fs').onclick=()=>{autoFs=false;isFs()?exitFs():goFs()};
 if(!(D.fullscreenEnabled||D.webkitFullscreenEnabled))$('fs').hidden=true;
 
 /* ===== V4.1 sports (NFL, NBA) and weather markets. Scores: ESPN. Weather: Open-Meteo. No keys. ===== */
-const EK={nfl:['football/nfl','NFL'],nba:['basketball/nba','NBA']};
+const EK={nfl:['football/nfl','NFL'],nba:['basketball/nba','NBA'],nhl:['hockey/nhl','NHL'],cfb:['football/college-football','College football','groups=80'],cbb:['basketball/mens-college-basketball','College basketball','groups=50'],mlb:['baseball/mlb','MLB'],soc:['soccer','Soccer']};
+/* same numbers as the server's _sp(): periods, seconds per period, spread of the final margin and total, and whether spread/total markets exist */
+const SPT={nfl:{per:4,len:900,sig:13.5,tsd:13,lines:1},nba:{per:4,len:720,sig:12,tsd:18,lines:1},cfb:{per:4,len:900,sig:15,tsd:14,lines:1},cbb:{per:2,len:1200,sig:11,tsd:15,lines:1},nhl:{per:3,len:1200,sig:2.3},mlb:{per:9,inn:1,sig:4.2},soc:{per:2,up:1,len:2700,sig:1.6}};
+const SOCL=[['eng.1','Premier League'],['esp.1','La Liga'],['ita.1','Serie A'],['ger.1','Bundesliga'],['fra.1','Ligue 1'],['usa.1','MLS'],['mex.1','Liga MX']];
+const LGS=[['nfl','NFL'],['nba','NBA'],['nhl','NHL'],['cfb','College FB'],['cbb','College BB'],['mlb','MLB'],['soc','Soccer']];let lgQ='';
 const KN=k=>k==='wx'?'Weather':k==='race'?'Races':EK[k]?EK[k][1]:k;
 /* races: biggest mover, head to head, price targets (server-priced, sign in to play) */
 let RC=[],rcAt=0,rcErr='';
@@ -1524,19 +1519,21 @@ function raceCard(m){const mine=st.eb.filter(b=>b.kind==='race'&&b.mkt===m.mkt);
   else{const y=m.sides[0],p=y.p==null?null:+y.p,open=m.live&&p!=null,need=m.cur?(+m.strike/+m.cur-1)*100:null;h=`<div class="wq"><b>${esc(m.sym)} ${m.dir==='U'?'up':'down'} to $${(+m.strike).toLocaleString()} by Friday?</b><span class="dim num">Now $${m.cur==null?'—':(+m.cur).toLocaleString(undefined,{maximumFractionDigits:+m.cur<10?4:2})} · needs ${need==null?'—':(need>0?'+':'')+need.toFixed(1)+'%'} · any time before Fri 6 PM Central</span></div>
     <div class="chance"><span>Chance it gets there</span><b class="num">${p==null?'—':Math.round(p*100)+'%'}</b></div>${open&&!dec(p)?`<div class="ud"><button data-eb="race|${m.mkt}|x|yes">Yes ${buyC(p)}¢</button><button class="dn" data-eb="race|${m.mkt}|x|no">No ${buyC(1-p)}¢</button></div>`:m.result?`<p class="dim" style="margin:6px 0 0">${m.result==='yes'?'It got there. Yes won.':'It didn’t get there. No won.'}</p>`:''}`}
   return `<div class="gm rc"><div class="gh"><span>${m.typ==='MOV'?'Biggest mover':m.typ==='H2H'?'Head to head':'Price target'}</span><span>${m.result?'Ended':m.live?endsIn(m.ends):'Closed'}</span></div>${h}${mine.map(b=>ePos(b)).join('')}</div>`}
-const PF=[['price','Up / Down'],['nfl','NFL'],['nba','NBA'],['wx','Weather'],['race','Races'],['parlay','Parlays']];
+const PF=[['price','Up / Down'],['sports','Sports'],['wx','Weather'],['race','Races'],['parlay','Parlays']];
 const CITIES=[['CHI','Chicago',41.88,-87.63],['NYC','New York',40.71,-74.01],['LAX','Los Angeles',34.05,-118.24],['MIA','Miami',25.76,-80.19],['DAL','Dallas',32.78,-96.8],['DEN','Denver',39.74,-104.99],['ATL','Atlanta',33.75,-84.39],['BOS','Boston',42.36,-71.06],['SEA','Seattle',47.61,-122.33],['PHX','Phoenix',33.45,-112.07],['HOU','Houston',29.76,-95.37],['PHL','Philadelphia',39.95,-75.17],['SFO','San Francisco',37.77,-122.42],['MSP','Minneapolis',44.98,-93.27],['DET','Detroit',42.33,-83.05],['STL','St. Louis',38.63,-90.2],['MCI','Kansas City',39.1,-94.58],['MSY','New Orleans',29.95,-90.07],['LAS','Las Vegas',36.17,-115.14],['SLC','Salt Lake City',40.76,-111.89],['PDX','Portland',45.52,-122.68],['DCA','Washington DC',38.91,-77.04],['BNA','Nashville',36.16,-86.78],['BUF','Buffalo',42.89,-78.88],['ANC','Anchorage',61.22,-149.9],['HNL','Honolulu',21.31,-157.86]];
 let wxQ='';const wxCity=()=>{const c=localStorage.getItem('cryptoRush.wxc');return CITIES.some(x=>x[0]===c)?c:'CHI'},wxTyp=()=>localStorage.getItem('cryptoRush.wxt')||'ALL';
 const WXK='cryptoRush.wx',FEED={},eLoading={};let WX=[],wxAt=0,wxRaw={},eSrv=null,eSetAt=0;
 const etDay=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'America/New_York'}).replace(/-/g,'');
 const buyC=p=>Math.max(1,Math.min(99,Math.round(p*100)+1)),bidC=p=>Math.max(0,Math.min(99,Math.round(p*100)-1));
-function parseGames(kind,d){return (d.events||[]).map(e=>{const c=(e.competitions||[])[0]||{},cs=c.competitors||[],s=e.status||{},ty=s.type||{};
-  const tm=x=>x?{abbr:x.team?.abbreviation||'?',name:x.team?.shortDisplayName||x.team?.name||'',color:'#'+(x.team?.color||'5a5080'),logo:x.team?.logo||'',score:+x.score||0,rec:(x.records||[])[0]?.summary||'',win:x.winner===true}:null;
+function parseGames(kind,d,lg){return (d.events||[]).map(e=>{const c=(e.competitions||[])[0]||{},cs=c.competitors||[],s=e.status||{},ty=s.type||{};
+  const tm=x=>x?{rank:x.curatedRank?.current<99?x.curatedRank.current:null,abbr:x.team?.abbreviation||'?',name:x.team?.shortDisplayName||x.team?.name||'',color:'#'+(x.team?.color||'5a5080'),logo:x.team?.logo||'',score:+x.score||0,rec:(x.records||[])[0]?.summary||'',win:x.winner===true}:null;
   const o=(c.odds||[])[0]||{},ml=x=>{const v=parseFloat(String(x??'').replace('+',''));return isFinite(v)?v:null},wp=c.situation?.lastPlay?.probability?.homeWinPercentage;
-  return {kind,id:String(e.id),mdate:etDay(e.date),t:Date.parse(e.date),state:ty.state,sname:ty.name||'',detail:ty.shortDetail||'',period:+s.period||0,clock:+s.clock||0,home:tm(cs.find(x=>x.homeAway==='home')),away:tm(cs.find(x=>x.homeAway==='away')),
-    wp:typeof wp==='number'?wp:null,mlh:ml(o.moneyline?.home?.close?.odds),mla:ml(o.moneyline?.away?.close?.odds),spread:typeof o.spread==='number'?o.spread:null,ou:typeof o.overUnder==='number'?o.overUnder:null,venue:c.venue?.fullName||'',bc:(c.broadcasts||[]).flatMap(b=>b.names||[]).join(', ')}}).filter(g=>g.home&&g.away)}
+  return {kind,lg:lg||'',id:(lg?lg+'~':'')+String(e.id),mdate:etDay(e.date),t:Date.parse(e.date),state:ty.state,sname:ty.name||'',detail:ty.shortDetail||'',period:+s.period||0,clock:+s.clock||0,home:tm(cs.find(x=>x.homeAway==='home')),away:tm(cs.find(x=>x.homeAway==='away')),
+    wp:typeof wp==='number'?wp:null,mlh:ml(o.moneyline?.home?.close?.odds),mla:ml(o.moneyline?.away?.close?.odds),mld:ml(o.drawOdds?.moneyLine),spread:typeof o.spread==='number'?o.spread:null,ou:typeof o.overUnder==='number'?o.overUnder:null,venue:c.venue?.fullName||'',bc:(c.broadcasts||[]).flatMap(b=>b.names||[]).join(', ')}}).filter(g=>g.home&&g.away)}
 async function loadFeed(kind,date){const k=kind+'|'+(date||''),f=FEED[k];if(f&&Date.now()-f.at<(f.live?15000:60000))return f;if(eLoading[k])return f;eLoading[k]=1;
-  try{const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/${EK[kind][0]}/scoreboard${date?'?dates='+date:''}`);if(!r.ok)throw 0;const g=parseGames(kind,await r.json());FEED[k]={at:Date.now(),games:g,live:g.some(x=>x.state==='in')}}
+  try{const qs=[date?'dates='+date:'',EK[kind][2]||''].filter(Boolean).join('&'),url=p=>`https://site.api.espn.com/apis/site/v2/sports/${p}/scoreboard${qs?'?'+qs:''}`;let g;
+    if(kind==='soc'){const R=await Promise.all(SOCL.map(([l])=>fetch(url('soccer/'+l)).then(r=>r.ok?r.json():null).catch(()=>null)));if(!R.some(Boolean))throw 0;g=R.flatMap((d,i)=>d?parseGames(kind,d,SOCL[i][0]):[])}
+    else{const r=await fetch(url(EK[kind][0]));if(!r.ok)throw 0;g=parseGames(kind,await r.json())}FEED[k]={at:Date.now(),games:g,live:g.some(x=>x.state==='in')}}
   catch(e){if(!FEED[k]||FEED[k].err)FEED[k]={at:Date.now()-45000,games:FEED[k]?.games||[],err:1}}
   finally{delete eLoading[k]}dirty=true;return FEED[k]}
 function gamesOf(kind){const m=new Map();Object.keys(FEED).filter(k=>k.startsWith(kind+'|')).sort((a,b)=>FEED[a].at-FEED[b].at).forEach(k=>FEED[k].games.forEach(g=>m.set(g.id,g)));return [...m.values()]}
@@ -1544,20 +1541,25 @@ function findGame(kind,id){return gamesOf(kind).find(g=>g.id===id)||null}
 function recp(r){const p=String(r||'0-0').split('-').map(Number),w=p[0]||0,l=p[1]||0,t=p[2]||0;return (w+t/2+2)/(w+l+t+4)}
 /* same math as the server: ESPN live win chance in games, sportsbook moneyline before, records if neither */
 const mlq=v=>v==null?null:v<0?-v/(-v+100):100/(v+100);
-function remF(g){if(g.state!=='in')return 1;const q=g.kind==='nfl'?900:720,r=g.period<=4?((4-g.period)*q+g.clock)/(4*q):g.clock/(4*q);return Math.max(.008,Math.min(1,r))}
+function remF(g){if(g.state!=='in')return 1;const S=SPT[g.kind]||SPT.nba,np=S.per,q=S.len||900;let r;if(S.inn)r=(np-g.period+.5)/np;else if(S.up)r=(np*q-g.clock)/(np*q);else r=g.period<=np?((np-g.period)*q+g.clock)/(np*q):g.clock/(np*q);return Math.max(.008,Math.min(1,r))}
+/* soccer: home win, draw, away win */
+function socP(g){const m=g.home.score-g.away.score;if(g.state==='post')return m>0?[1,0,0]:m<0?[0,0,1]:[0,1,0];const qh=mlq(g.mlh),qd=mlq(g.mld),qa=mlq(g.mla);let ph=.44,pd=.27,pa=.29;
+  if(qh!=null&&qd!=null&&qa!=null){const n=qh+qd+qa;ph=qh/n;pd=qd/n;pa=qa/n}if(g.state!=='in')return [ph,pd,pa];
+  const T=g.ou??2.6,r=remF(g),lh=Math.max(.15,T/2+.8*(ph-pa))*r,la=Math.max(.15,T/2-.8*(ph-pa))*r,po=(l,k)=>{let f=1;for(let i=2;i<=k;i++)f*=i;return Math.exp(-l)*Math.pow(l,k)/f};let h=0,d=0,a=0;
+  for(let i=0;i<=10;i++)for(let j=0;j<=10;j++){const v=po(lh,i)*po(la,j),x=m+i-j;if(x>0)h+=v;else if(x===0)d+=v;else a+=v}const n=h+d+a;return [h/n,d/n,a/n]}
 function homeP(g){if(g.state==='post')return g.home.win?1:g.away.win?0:.5;if(g.state==='in'&&g.wp!=null)return Math.min(.999,Math.max(.001,g.wp));
   const qh=mlq(g.mlh),qa=mlq(g.mla);let p0;if(qh!=null&&qa!=null)p0=qh/(qh+qa);else{const a=recp(g.home.rec),b=recp(g.away.rec);p0=(a-a*b)/((a+b-2*a*b)||NaN);p0=(isFinite(p0)?p0:.5)+.03}
   p0=Math.min(.97,Math.max(.03,p0));if(g.state!=='in')return p0;
-  const sig=g.kind==='nfl'?13.5:12,m0=sig*Math.log(p0/(1-p0))/1.702,r=remF(g);return ncdf((g.home.score-g.away.score+m0*r)/(sig*Math.sqrt(r)))}
+  const sig=(SPT[g.kind]||SPT.nba).sig,m0=sig*Math.log(p0/(1-p0))/1.702,r=remF(g);return ncdf((g.home.score-g.away.score+m0*r)/(sig*Math.sqrt(r)))}
 function probit(p){p=Math.min(.9999,Math.max(.0001,p));const a=[-39.69683028665376,220.9460984245205,-275.9285104469687,138.357751867269,-30.66479806614716,2.506628277459239],b=[-54.47609879822406,161.5858368580409,-155.6989798598866,66.80131188771972,-13.28068155288572],c=[-.007784894002430293,-.3223964580411365,-2.400758277161838,-2.549732539343734,4.374664141464968,2.938163982698783],d=[.007784695709041462,.3224671290700398,2.445134137142996,3.754408661907416];
   if(p<.02425){const q=Math.sqrt(-2*Math.log(p));return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
   if(p>1-.02425){const q=Math.sqrt(-2*Math.log(1-p));return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)}
   const q=p-.5,r=q*q;return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)}
 /* spread: chance the favorite wins by more than the line. total: chance the points go over */
 function lineP(g,typ,favHome,line){const r=remF(g),hs=g.home.score,aw=g.away.score;let mu,sd;
-  if(typ==='SP'){mu=favHome?hs-aw:aw-hs;if(g.state==='post')return mu>line?1:mu<line?0:.5;sd=(g.kind==='nfl'?13.5:12)*Math.sqrt(r);
+  if(typ==='SP'){mu=favHome?hs-aw:aw-hs;if(g.state==='post')return mu>line?1:mu<line?0:.5;sd=(SPT[g.kind]||SPT.nba).sig*Math.sqrt(r);
     if(g.state==='in'&&g.wp!=null){mu+=(favHome?1:-1)*(probit(g.wp)*sd-(hs-aw));return ncdf((mu-line)/sd)}return ncdf((mu+line*r-line)/sd)}
-  mu=hs+aw;if(g.state==='post')return mu>line?1:mu<line?0:.5;sd=(g.kind==='nfl'?13:18)*Math.sqrt(r);return ncdf((mu+line*r-line)/sd)}
+  mu=hs+aw;if(g.state==='post')return mu>line?1:mu<line?0:.5;sd=((SPT[g.kind]||SPT.nba).tsd||15)*Math.sqrt(r);return ncdf((mu+line*r-line)/sd)}
 const SUM={};
 async function loadSum(g){const f=SUM[g.id];if(f&&(f.busy||Date.now()-f.at<(g.state==='in'?10000:60000)))return;SUM[g.id]=Object.assign(f||{},{busy:1});
   try{const r=await fetch(`https://site.api.espn.com/apis/site/v2/sports/${EK[g.kind][0]}/summary?event=${g.id}`);if(!r.ok)throw 0;const d=await r.json(),pc=(d.pickcenter||[])[0]||{},pl=d.plays||[],dr=d.drives?.current?.plays||[];
@@ -1565,7 +1567,7 @@ async function loadSum(g){const f=SUM[g.id];if(f&&(f.busy||Date.now()-f.at<(g.st
     SUM[g.id]={at:Date.now(),wp:(d.winprobability||[]).map(x=>x.homeWinPercentage).filter(x=>typeof x==='number'),spread:typeof pc.spread==='number'?pc.spread:null,ou:typeof pc.overUnder==='number'?pc.overUnder:null,last:last?.text||''}}
   catch(e){SUM[g.id]=Object.assign(SUM[g.id]||{},{busy:0,at:Date.now()-50000})}dirty=true}
 /* current pre-game lines: from the scoreboard before the game, from the summary after */
-function gLines(g){if(g.spread!=null&&g.ou!=null)return {spread:g.spread,ou:g.ou};const s=SUM[g.id];if(s&&s.spread!=null)return {spread:s.spread,ou:s.ou};return null}
+function gLines(g){if(!(SPT[g.kind]||{}).lines)return null;if(g.spread!=null&&g.ou!=null)return {spread:g.spread,ou:g.ou};const s=SUM[g.id];if(s&&s.spread!=null)return {spread:s.spread,ou:s.ou};return null}
 function lineSides(g){const L=gLines(g);if(!L||!L.spread)return null;const fav=L.spread<0?g.home:g.away;return {fav,line:Math.abs(L.spread),ou:L.ou}}
 /* weather: the server sets the lines when you can reach it, otherwise this device does, the same way */
 function wxDay(x,day){const off=x.utc_offset_seconds||0,loc=new Date(Date.now()+off*1000).toISOString().slice(0,16),T=x.hourly?.time||[],V=x.hourly?.temperature_2m||[];let obs=null,fc=null,cur=null;
@@ -1599,6 +1601,7 @@ function eLabel(s){if(s.kind==='race'){const sd=rcSide(rcFind(s.mkt),s.side);ret
     return `${nm} ${new Date(d+'T12:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})} high ${s.side==='yes'?'above':'not above'} ${wxLine(s.mkt)}°F`}
   const g=findGame(s.kind,s.mkt);if(!g)return s.side;
   if(s.side.includes(':')){const P=s.side.split(':'),e=eP(s),ln=e?e.line:'?';return P[0]==='SP'?`${P[1]} ${P[2]==='Y'?'wins':'doesn’t win'} by over ${ln}`:`${P[1]==='Y'?'Over':'Under'} ${ln} total points (${g.away.abbr}–${g.home.abbr})`}
+  if(s.side==='DRAW')return `Draw: ${g.away.abbr} at ${g.home.abbr}`;
   return `${s.side} beats ${s.side===g.home.abbr?g.away.abbr:g.home.abbr}`}
 /* chance (0..1) that this side wins, and whether it can still be bought or sold */
 function eP(s){if(s.kind==='race'){const m=rcFind(s.mkt),sd=rcSide(m,s.side);if(!sd||sd.p==null)return null;return {p:+sd.p,live:!!m.live,r:m}}
@@ -1606,18 +1609,21 @@ function eP(s){if(s.kind==='race'){const m=rcFind(s.mkt),sd=rcSide(m,s.side);if(
   const g=findGame(s.kind,s.mkt);if(!g)return null;const live=(g.state==='pre'||g.state==='in')&&!/POSTPONED|CANCELED/.test(g.sname);
   if(s.side.includes(':')){const P=s.side.split(':'),L=lineSides(g),line=s.line!=null?+s.line:P[0]==='SP'?(L&&L.fav.abbr===P[1]?L.line:null):L&&L.ou;if(line==null)return null;
     const v=lineP(g,P[0],P[0]==='SP'&&P[1]===g.home.abbr,line);return {p:P[P.length-1]==='Y'?v:1-v,live,g,line}}
+  if(g.kind==='soc'){const P=socP(g);return {p:s.side===g.home.abbr?P[0]:s.side==='DRAW'?P[1]:P[2],live,g}}
   const hp=homeP(g);return {p:s.side===g.home.abbr?hp:1-hp,live,g}}
 const eWorth=b=>{const e=eP(b);return e?Math.floor(b.shares*bidC(e.p))/100:null};
 const eOff=()=>online()&&eSrv===false,dec=p=>p<.01||p>.985;
 
 /* ---- render ---- */
-function rPF(){$('pF').innerHTML=PF.map(([k,l])=>`<button data-pf="${k}" aria-pressed="${st.pf===k}">${l}</button>`).join('');$('pPrice').hidden=st.pf!=='price';$('pEv').hidden=st.pf==='price'}
+function rPF(){$('pF').innerHTML=PF.map(([k,l])=>`<button data-pf="${k}" aria-pressed="${k==='sports'?!!EK[st.pf]:st.pf===k}">${l}</button>`).join('');{const L=$('pLg');L.hidden=!EK[st.pf];L.innerHTML=EK[st.pf]?LGS.map(([k,l])=>`<button data-pf="${k}" aria-pressed="${st.pf===k}">${l}</button>`).join(''):''}$('pPrice').hidden=st.pf!=='price';$('pEv').hidden=st.pf==='price'}
 function setHTML(el,h){if(el._h!==h){const a=document.activeElement,f=a&&a.id&&el.contains(a)?[a.id,a.selectionStart,a.selectionEnd]:null;el.innerHTML=h;el._h=h;if(f){const n=document.getElementById(f[0]);if(n){n.focus({preventScroll:true});try{n.setSelectionRange(f[1],f[2])}catch(x){}}}}}
 function teamRow(g,t,mine){const e={kind:g.kind,mkt:g.id,side:t.abbr},x=eP(e),open=x&&x.live&&!dec(x.p),dn=g.state!=='pre';
-  return `<div class="tr"><span class="lg" style="--tc:${t.color}">${t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy" onerror="this.remove()">`:''}<i>${esc(t.abbr)}</i></span><span class="tn"><b>${esc(t.name||t.abbr)}</b><small class="dim num">${esc(t.rec)}${mine.length?' · <span class="you">You’re in</span>':''}</small></span>${dn?`<b class="sc num${g.state==='post'&&t.win?' w':''}">${t.score}</b>`:''}${open?`<button class="eb num" data-eb="${g.kind}|${g.id}|${g.mdate}|${esc(t.abbr)}" aria-label="Buy ${esc(t.abbr)} to win at ${buyC(x.p)} cents">${buyC(x.p)}¢</button>`:`<span class="eb off">${g.state==='post'?(t.win?'Won':'—'):'—'}</span>`}</div>`}
-function gameCard(g){const hp=homeP(g),mine=st.eb.filter(b=>b.kind===g.kind&&b.mkt===g.id),st8=g.state==='in'?`<span class="live">LIVE</span> ${esc(g.detail)}`:g.state==='post'?esc(g.detail||'Final'):`${dayName(new Date(g.t).toLocaleDateString('en-CA'))} · ${clock(g.t)}`;
-  return `<div class="gm tapc" data-game="${g.kind}|${g.id}" role="button" tabindex="0" aria-label="Open ${esc(g.away.name)} at ${esc(g.home.name)}"><div class="gh"><span>${st8}</span><span class="num">${g.state==='post'?'':`${esc(g.away.abbr)} ${Math.round((1-hp)*100)}% · ${esc(g.home.abbr)} ${Math.round(hp*100)}%`}</span></div>
-  ${teamRow(g,g.away,mine.filter(b=>b.side===g.away.abbr))}${teamRow(g,g.home,mine.filter(b=>b.side===g.home.abbr))}
+  return `<div class="tr"><span class="lg" style="--tc:${t.color}">${t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy" onerror="this.remove()">`:''}<i>${esc(t.abbr)}</i></span><span class="tn"><b>${t.rank?`<small class="dim">#${t.rank}</small> `:''}${esc(t.name||t.abbr)}</b><small class="dim num">${esc(t.rec)}${mine.length?' · <span class="you">You’re in</span>':''}</small></span>${dn?`<b class="sc num${g.state==='post'&&t.win?' w':''}">${t.score}</b>`:''}${open?`<button class="eb num" data-eb="${g.kind}|${g.id}|${g.mdate}|${esc(t.abbr)}" aria-label="Buy ${esc(t.abbr)} to win at ${buyC(x.p)} cents">${buyC(x.p)}¢</button>`:`<span class="eb off">${g.state==='post'?(t.win?'Won':'—'):'—'}</span>`}</div>`}
+function drawRow(g,mine){const x=eP({kind:g.kind,mkt:g.id,side:'DRAW'}),open=x&&x.live&&!dec(x.p);
+  return `<div class="tr"><span class="lg" style="--tc:#5a5080"><i>=</i></span><span class="tn"><b>Draw</b><small class="dim">Tied after 90 minutes${mine.length?' · <span class="you">You’re in</span>':''}</small></span>${g.state!=='pre'?'<b class="sc num"></b>':''}${open?`<button class="eb num" data-eb="${g.kind}|${g.id}|${g.mdate}|DRAW" aria-label="Buy a draw at ${buyC(x.p)} cents">${buyC(x.p)}¢</button>`:`<span class="eb off">${g.state==='post'?(g.home.score===g.away.score?'Won':'—'):'—'}</span>`}</div>`}
+function gameCard(g){const SP3=g.kind==='soc'?socP(g):null,hp=SP3?SP3[0]/((SP3[0]+SP3[2])||1):homeP(g),mine=st.eb.filter(b=>b.kind===g.kind&&b.mkt===g.id),st8=g.state==='in'?`<span class="live">LIVE</span> ${esc(g.detail)}`:g.state==='post'?esc(g.detail||'Final'):`${dayName(new Date(g.t).toLocaleDateString('en-CA'))} · ${clock(g.t)}`;
+  return `<div class="gm tapc" data-game="${g.kind}|${g.id}" role="button" tabindex="0" aria-label="Open ${esc(g.away.name)} at ${esc(g.home.name)}"><div class="gh"><span>${st8}</span><span class="num">${g.state==='post'?'':SP3?`${esc(g.away.abbr)} ${Math.round(SP3[2]*100)}% · Draw ${Math.round(SP3[1]*100)}% · ${esc(g.home.abbr)} ${Math.round(SP3[0]*100)}%`:`${esc(g.away.abbr)} ${Math.round((1-hp)*100)}% · ${esc(g.home.abbr)} ${Math.round(hp*100)}%`}</span></div>${g.lg?`<div class="dim" style="font-size:12px;margin:-2px 0 4px">${esc((SOCL.find(x=>x[0]===g.lg)||[0,''])[1])}</div>`:''}
+  ${teamRow(g,g.away,mine.filter(b=>b.side===g.away.abbr))}${SP3?drawRow(g,mine.filter(b=>b.side==='DRAW')):''}${teamRow(g,g.home,mine.filter(b=>b.side===g.home.abbr))}
   <div class="cb"><i style="width:${(1-hp)*100}%;background:${g.away.color}"></i><i style="background:${g.home.color}"></i></div>${mine.map(b=>ePos(b)).join('')}</div>`}
 function wxSub(w){const r=v=>v==null?'—':Math.round(v);return w.typ==='LO'?`Forecast low ${r(w.lo)}°`:w.typ==='RAIN'?`Forecast chance of rain ${r(w.rp)}%`:w.typ==='SNOW'?`Forecast snow ${w.snow==null?'—':(+w.snow).toFixed(1)} in`:w.typ==='WIND'?`Forecast top gust ${r(w.gust)} mph`:(w.fc==null&&w.obs==null)?'':`Forecast high ${r(Math.max(w.fc??-99,w.obs??-99))}°`}
 function wxCard2(w){const mine=st.eb.filter(b=>b.kind==='wx'&&b.mkt===w.mkt),y=buyC(w.p),n=buyC(1-w.p),live=w.open&&w.p>0&&w.p<1,r1=v=>v==null?'—':Math.round(v);
@@ -1655,10 +1661,14 @@ function rEv(){const k=st.pf,E=$('pEv');if(!E)return;let h='';const mine=st.eb.f
     else{const myM=new Set(st.eb.filter(b=>b.kind==='wx').map(b=>b.mkt)),mineW=WX.filter(w=>myM.has(w.mkt)&&w.city!==C);if(mineW.length)h+=`<div class="head"><h2>Your weather picks</h2></div>`+mineW.map(wxCard).join('');
       const L=WX.filter(w=>w.city===C&&(T==='ALL'||(w.typ||'HI')===T));const days=[...new Set(L.map(w=>w.day))].sort();
       h+=days.length?days.map(d=>`<div class="head"><h2>${L.find(w=>w.day===d).today?'Today':dayName(d)} · ${esc((CITIES.find(c=>c[0]===C)||[0,''])[1])}</h2></div>`+L.filter(w=>w.day===d).map(wxCard).join('')).join(''):`<p class="empty">${T==='SNOW'?'No snow in the forecast there right now.':'Nothing open for this pick right now.'}</p>`}}
-  else if(EK[k]){loadFeed(k,'');if(k==='nba')loadFeed('nba',etDay(Date.now()+864e5));
-    const G=gamesOf(k),f=FEED[k+'|'];h+=`<p class="dim" style="margin:0 0 12px;font-size:14px">Pick who wins. Prices move with the score and the clock. Each share pays $1 if your team wins (a tie gives your money back). Sell early any time before the final whistle.</p>`;
-    if(!G.length)h+=f&&f.err?'<p class="empty">Couldn’t load games right now.</p>':f?`<p class="empty">No ${EK[k][1]} games on the schedule right now.</p>`:`<p class="empty">Loading ${EK[k][1]} games…</p>`;
-    const live=G.filter(g=>g.state==='in').sort((a,b)=>a.t-b.t),pre=G.filter(g=>g.state==='pre').sort((a,b)=>a.t-b.t),post=G.filter(g=>g.state==='post').sort((a,b)=>b.t-a.t);
+  else if(EK[k]){loadFeed(k,'');if(['nba','nhl','cbb'].includes(k))loadFeed(k,etDay(Date.now()+864e5));
+    const all=gamesOf(k),f=FEED[k+'|'],wk=Date.now()+7*864e5,qq=lgQ.trim().toLowerCase(),fut=all.filter(g=>g.t>wk).sort((a,b)=>a.t-b.t);
+    const G=all.filter(g=>g.t<=wk&&(!qq||[g.home.name,g.away.name,g.home.abbr,g.away.abbr].some(x=>String(x||'').toLowerCase().includes(qq))));
+    h+=`<p class="dim" style="margin:0 0 12px;font-size:14px">${k==='soc'?'Pick the home team, the away team or a draw after 90 minutes. ':'Pick who wins. '}Prices move with the score and the clock. Each share pays $1 if you’re right. Sell early any time before the final whistle.</p>`;
+    if(['cfb','cbb','soc'].includes(k))h+=`<div class="wxbar"><input id="lgQ" type="search" placeholder="Search teams" value="${esc(lgQ)}" aria-label="Search teams" autocomplete="off"></div>`;
+    if(!G.length)h+=f&&f.err?'<p class="empty">Couldn’t load games right now.</p>':!f?`<p class="empty">Loading ${EK[k][1]} games…</p>`:qq?'<p class="empty">No team by that name this week.</p>':fut.length?`<p class="empty">${EK[k][1]} is in its offseason. Games come back ${new Date(fut[0].t).toLocaleDateString([], {month:'long',day:'numeric'})}${k==='mlb'?' with spring training':''}.</p>`:`<p class="empty">No ${EK[k][1]} games this week.</p>`;
+    const rk=g=>Math.min(g.home.rank||99,g.away.rank||99),srt=(a,b)=>(k==='cfb'||k==='cbb')?(rk(a)-rk(b))||(a.t-b.t):a.t-b.t;
+    const live=G.filter(g=>g.state==='in').sort(srt),pre=G.filter(g=>g.state==='pre').sort(srt),post=G.filter(g=>g.state==='post').sort((a,b)=>b.t-a.t);
     if(live.length)h+='<div class="head"><h2>Live now</h2></div>'+live.map(gameCard).join('');if(pre.length)h+='<div class="head"><h2>Upcoming</h2></div>'+pre.map(gameCard).join('');if(post.length)h+='<div class="head"><h2>Final</h2></div>'+post.slice(0,8).map(gameCard).join('')}
   if(log.length)h+=`<div class="head"><h2>Recent results</h2></div><div class="card" style="padding:4px 14px">${log.slice(0,5).map(actE).join('')}</div>`;
   setHTML(E,h)}
@@ -1672,7 +1682,7 @@ function rEb(){if(!ebSel)return;const e=eP(ebSel),a=amount('ebAmt');$('ebT').tex
   if(e&&e.live&&dec(e.p)){$('ebC').textContent=`${Math.round(e.p*100)}% chance`;$('ebPay').textContent='—';$('ebH').textContent='This one is basically decided. Pick another market.';$('ebGo').disabled=true;return}
   if(!e||!e.live){$('ebC').textContent='Closed';$('ebPay').textContent='—';$('ebH').textContent='This market is closed.';$('ebGo').disabled=true;return}
   const c=buyC(e.p),n=a/(c/100);$('ebC').textContent=`${c}¢ · ${Math.round(e.p*100)}% chance`;$('ebPay').textContent=a>0?money(n,2):'—';
-  $('ebH').textContent=a>st.cash+1e-9?'Not enough cash':a>0?`${n.toFixed(1)} shares. Win ${sgn(n-a)} if right, lose ${money(a,2)} if wrong.`:'Enter an amount';$('ebGo').disabled=a<=0||a>st.cash+1e-9||eOff();$('ebGo').textContent='Buy '+(ebSel.kind==='wx'||/^(yes|no)$/.test(ebSel.side)||ebSel.side.includes(':')?(/(yes|:Y)$/.test(ebSel.side)?'Yes':'No'):ebSel.side)}
+  $('ebH').textContent=a>st.cash+1e-9?'Not enough cash':a>0?`${n.toFixed(1)} shares. Win ${sgn(n-a)} if right, lose ${money(a,2)} if wrong.`:'Enter an amount';$('ebGo').disabled=a<=0||a>st.cash+1e-9||eOff();$('ebGo').textContent='Buy '+(ebSel.side==='DRAW'?'draw':ebSel.kind==='wx'||/^(yes|no)$/.test(ebSel.side)||ebSel.side.includes(':')?(/(yes|:Y)$/.test(ebSel.side)?'Yes':'No'):ebSel.side)}
 function ebBuy(){const s=ebSel,a=amount('ebAmt'),e=s&&eP(s);if(!s)return;if(!e||!e.live)return toast('This market is closed');if(dec(e.p))return toast('This one is basically decided');if(a<=0)return;if(a>st.cash+1e-9)return toast('Not enough cash');
   if(online())return act('place_ebet',{kind:s.kind,mkt:s.mkt,mdate:s.mdate,side:s.side,stake:a},r=>{toast(`Bought ${(+r.shares).toFixed(1)} shares at ${r.cents}¢ · ${r.label}`);closeEb();loadE()});
   const c=buyC(e.p),n=a/(c/100);st.cash-=a;st.eb.push({id:Date.now(),kind:s.kind,mkt:s.mkt,mdate:s.mdate,side:s.side,label:eLabel(s),stake:a,cents:c,shares:n,t:Date.now(),line:e.line??null});save();closeEb();dirty=true;renderAll(true);toast(`Bought ${n.toFixed(1)} shares at ${c}¢`)}
@@ -1688,7 +1698,7 @@ function eDone(b,res){const amt=res==='win'?b.shares:res==='push'?b.stake:0,i=st
 const wxFinal={};
 async function eSettle(){const now=Date.now();if(!st.eb.length)return;
   if(online()){if(busy||eOff()||now<eSetAt)return;eSetAt=now+45000;try{const r=await rpc('settle_my_ebets');if(r&&r.length){r.forEach(x=>{eResToast(x.label,x.res,+x.pay,+x.stake);sqToast(x)});await sync();await loadE();r.forEach(x=>{const l=st.ebLog.find(y=>y.id===x.id);if(l)showRC(rcEv(l))})}}catch(e){}return}
-  for(const b of [...st.eb]){if(b.kind==='race')continue;if(b.kind!=='wx'){const g=findGame(b.kind,b.mkt);if(!g)continue;if(/POSTPONED|CANCELED/.test(g.sname))eDone(b,'push');else if(g.state==='post'){if(b.side.includes(':')){const e=eP(b);if(e)eDone(b,e.p>=1?'win':e.p<=0?'lose':'push')}else eDone(b,g.home.win||g.away.win?((b.side===g.home.abbr)===g.home.win?'win':'lose'):'push')}continue}
+  for(const b of [...st.eb]){if(b.kind==='race')continue;if(b.kind!=='wx'){const g=findGame(b.kind,b.mkt);if(!g)continue;if(/POSTPONED|CANCELED/.test(g.sname))eDone(b,'push');else if(g.state==='post'&&g.kind==='soc'&&!b.side.includes(':')){const m=g.home.score-g.away.score,w=m>0?g.home.abbr:m<0?g.away.abbr:'DRAW';eDone(b,b.side===w?'win':'lose')}else if(g.state==='post'){if(b.side.includes(':')){const e=eP(b);if(e)eDone(b,e.p>=1?'win':e.p<=0?'lose':'push')}else eDone(b,g.home.win||g.away.win?((b.side===g.home.abbr)===g.home.win?'win':'lose'):'push')}continue}
     const w=(WX||[]).find(x=>x.mkt===b.mkt),line=wxLine(b.mkt);if(line==null)continue;if(w&&w.obs!=null&&w.obs>line){eDone(b,b.side==='yes'?'win':'lose');continue}
     const [cc,day,ty]=b.mkt.split(':'),x=wxRaw[cc];if(!x)continue;
     if(ty){const loc=new Date(now+(x.utc_offset_seconds||0)*1000).toISOString().slice(0,13);if(loc<new Date(Date.parse(day)+864e5).toISOString().slice(0,10)+'T02')continue;
@@ -1704,9 +1714,9 @@ function eTick(){if(document.visibilityState!=='visible')return;
   if(st.tab==='predict'&&EK[st.pf]){loadFeed(st.pf,'')}
   eSettle();if(ebSel)rEb()}
 setInterval(eTick,5000);
-document.addEventListener('input',e=>{if(e.target.id==='wxQ'){wxQ=e.target.value;rEv()}});
+document.addEventListener('input',e=>{if(e.target.id==='wxQ'){wxQ=e.target.value;rEv()}if(e.target.id==='lgQ'){lgQ=e.target.value;rEv()}});
 document.addEventListener('click',e=>{const t=e.target;
-  const pf=t.closest('[data-pf]');if(pf){st.pf=pf.dataset.pf;save();scrollTo(0,0);rPredict();return}
+  const pf=t.closest('[data-pf]');if(pf){let v=pf.dataset.pf;if(v==='sports'){v=localStorage.getItem('cryptoRush.lg');if(!EK[v])v='nfl'}if(EK[v]){try{localStorage.setItem('cryptoRush.lg',v)}catch(x){}lgQ=''}st.pf=v;save();scrollTo(0,0);rPredict();return}
   const wc=t.closest('[data-wxc]');if(wc){try{localStorage.setItem('cryptoRush.wxc',wc.dataset.wxc)}catch(x){}rEv();return}
   const wt=t.closest('[data-wxt]');if(wt){try{localStorage.setItem('cryptoRush.wxt',wt.dataset.wxt)}catch(x){}rEv();return}
   const pg=t.closest('[data-pfgo]');if(pg&&!t.closest('[data-es]')){st.pf=pg.dataset.pfgo;tab('predict');return}
@@ -1770,12 +1780,14 @@ function rGame(){if(!gpOpen||!gpSel)return;const g=findGame(gpSel.kind,gpSel.id)
   <div class="gsc">${tm(g.away,1-hp)}<div class="mid">${g.state==='pre'?'':`<span class="s num">${g.away.score}</span>`}<span class="c">${clk}</span>${g.state==='pre'?'':`<span class="s num">${g.home.score}</span>`}</div>${tm(g.home,hp)}</div>
   <div class="glast">${esc(S.last||(g.state==='pre'?[g.venue,g.bc].filter(Boolean).join(' · '):''))}</div>${wpChart(g)}`;
   if(mine.length)h+=`<div class="head"><h2>Your positions</h2></div>`+mine.map(b=>eCard(b)).join('');
-  h+=`<div class="gsec"><h3>Who wins</h3>${[g.away,g.home].map(t=>{const x=eP({kind:g.kind,mkt:g.id,side:t.abbr}),o=t===g.home?g.away:g.home;
+  if(g.kind==='soc'){h+=`<div class="gsec"><h3>Result after 90 minutes</h3>${[[g.away,g.away.abbr,g.away.name+' win'],[null,'DRAW','Draw'],[g.home,g.home.abbr,g.home.name+' win']].map(([t,sd,nm])=>{const x=eP({kind:g.kind,mkt:g.id,side:sd});
+    return `<div class="gmk"><span class="nm">${t?lgo(t):'<span class="lg"><i>=</i></span>'}<span>${esc(nm)}</span></span>${x&&x.live&&!dec(x.p)?`<button data-eb="${g.kind}|${g.id}|${g.mdate}|${esc(sd)}">${buyC(x.p)}¢</button><span class="x0">${Math.round(x.p*100)}%</span>`:`<span class="x0">${x&&g.state==='post'?(x.p>=1?'Won':'Lost'):'—'}</span><span class="x0"></span>`}</div>`}).join('')}</div>`}
+  else h+=`<div class="gsec"><h3>Who wins</h3>${[g.away,g.home].map(t=>{const x=eP({kind:g.kind,mkt:g.id,side:t.abbr}),o=t===g.home?g.away:g.home;
     return `<div class="gmk"><span class="nm">${lgo(t)}<span>${esc(t.name)}</span></span>${x&&x.live&&!dec(x.p)&&!dec(1-x.p)?`<button data-eb="${g.kind}|${g.id}|${g.mdate}|${esc(t.abbr)}">${buyC(x.p)}¢</button><button class="n" data-eb="${g.kind}|${g.id}|${g.mdate}|${esc(o.abbr)}" aria-label="Buy ${esc(t.abbr)} loses, which is ${esc(o.abbr)} wins">No ${buyC(1-x.p)}¢</button>`:`<span class="x0">${g.state==='post'?(t.win?'Won':'Lost'):'—'}</span><span class="x0"></span>`}</div>`}).join('')}</div>`;
   if(L){h+=`<div class="gsec"><h3>Spread</h3><div class="gmk"><span class="nm">${lgo(L.fav)}<span>${esc(L.fav.name)} win by over ${L.line}</span></span>${mkBtns(g,'SP',`SP:${L.fav.abbr}:Y`,`SP:${L.fav.abbr}:N`)}</div></div>`;
     if(L.ou!=null)h+=`<div class="gsec"><h3>Total points</h3><div class="gmk"><span class="nm"><span>Over ${L.ou} points, both teams</span></span>${mkBtns(g,'TO','TO:Y','TO:N')}</div></div>`}
-  else if(g.state!=='post')h+=`<p class="dim" style="font-size:13px;margin:12px 4px">${S.at?'No spread or total for this game yet.':'Loading spread and total…'}</p>`;
-  h+=`<p class="dim" style="font-size:12px;margin:16px 4px">Win prices use ESPN’s live win chance during the game and sportsbook odds before it. Spread and total lines are set before the game. Results come from ESPN’s final score. A tie, a postponed game, or a score landing exactly on the line gives your money back. Play money only.</p>`;
+  else if(g.state!=='post'&&(SPT[g.kind]||{}).lines)h+=`<p class="dim" style="font-size:13px;margin:12px 4px">${S.at?'No spread or total for this game yet.':'Loading spread and total…'}</p>`;
+  h+=`<p class="dim" style="font-size:12px;margin:16px 4px">${g.kind==='soc'?'Soccer picks are settled on the score after 90 minutes plus stoppage time, so a draw can win. ':''}Win prices use ESPN’s live win chance during the game and sportsbook odds before it. Spread and total lines are set before the game. Results come from ESPN’s final score. A tie, a postponed game, or a score landing exactly on the line gives your money back. Play money only.</p>`;
   setHTML($('gBody'),h)}
 $('gBack').onclick=()=>closeGame();
 addEventListener('keydown',e=>{if(e.key==='Escape'&&gpOpen&&!ebSel&&!rcCur&&!$('ask').classList.contains('on'))closeGame()});

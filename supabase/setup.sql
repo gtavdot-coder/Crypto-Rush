@@ -780,11 +780,11 @@ revoke execute on function public.claim_nickname(text), public.import_wallet(num
   public.claim_bonus(), public.start_over(), public.my_state() from anon, public;
 
 ------------------------------------------------------------------
--- Rush Slots "Tiger Rush" (v7): play money, 5 reels x 3 rows, 243 ways. The server spins, so nobody can pick results.
--- Symbols: 0 wild (reels 2-4 only), 1 gold coin (scatter), 2 white tiger (rare, top pay), 3 tiger, 4 leopard, 5 eagle, 6 A, 7 K, 8 Q, 9 J, 10 ten.
+-- Rush Slots "Market Rush" (v7): play money, 5 reels x 3 rows, 243 ways. The server spins, so nobody can pick results.
+-- Symbols: 0 wild (reels 2-4 only), 1 bonus coin (scatter), 2 Bitcoin (rare, top pay), 3 Ether, 4 gold bars, 5 green chart, 6 TSLA, 7 NVDA, 8 AAPL, 9 AMZN, 10 META.
 -- Weights per cell: reels 1 and 5 = 0,3,2,3,6,6,8,8,13,13,13 (of 75); reels 2-4 = 4,3,2,3,6,6,8,8,13,13,13 (of 79).
 -- Ways: a symbol on reels 1, 2, 3 (and 4, 5) side by side, any row, pays x total bet times the number of ways:
---   white tiger 1 / 5 / 25, tiger 0.8 / 3 / 10, leopard 0.6 / 2 / 6, eagle 0.5 / 1.5 / 5, A and K 0.25 / 0.6 / 2, Q J 10 0.2 / 0.5 / 1.5.
+--   Bitcoin 1 / 5 / 25, Ether 0.8 / 3 / 10, gold 0.6 / 2 / 6, chart 0.5 / 1.5 / 5, TSLA and NVDA 0.25 / 0.6 / 2, AAPL AMZN META 0.2 / 0.5 / 1.5.
 -- 3 or more gold coins anywhere give 8 free spins at the same bet (they can win more).
 -- Jackpots, rolled on every paid or earned spin: MINI 5x bet (1 in 150), MINOR 20x (1 in 1,500), MAJOR 100x (1 in 20,000),
 -- GRAND = bet/100 of the pool, all of it from a $100 bet (1 in 150,000). 1% of every paid spin goes into the pool (never under $5,000).
@@ -1243,14 +1243,30 @@ begin
 end $$;
 
 -- One game, simplified: state pre/in/post, period, clock seconds, home/away abbr, score, record
+-- v7.1 leagues. per = periods, len = seconds per period (clock counts down; soccer's counts up), sig = spread of the final margin,
+-- tsd = spread of the final total, lines = spread and total markets offered. Soccer ids are LEAGUE~ID and have a draw.
+create or replace function public._sp(kind text) returns jsonb language sql immutable as $$ select (case kind
+  when 'nfl' then '{"path":"football/nfl","q":"","per":4,"len":900,"sig":13.5,"tsd":13,"lines":true}'
+  when 'nba' then '{"path":"basketball/nba","q":"","per":4,"len":720,"sig":12,"tsd":18,"lines":true}'
+  when 'cfb' then '{"path":"football/college-football","q":"&groups=80","per":4,"len":900,"sig":15,"tsd":14,"lines":true}'
+  when 'cbb' then '{"path":"basketball/mens-college-basketball","q":"&groups=50","per":2,"len":1200,"sig":11,"tsd":15,"lines":true}'
+  when 'nhl' then '{"path":"hockey/nhl","q":"","per":3,"len":1200,"sig":2.3,"lines":false}'
+  when 'mlb' then '{"path":"baseball/mlb","q":"","per":9,"inn":true,"sig":4.2,"lines":false}'
+  when 'soc' then '{"path":"soccer","q":"","per":2,"up":true,"len":2700,"sig":1.6,"lines":false}'
+  end)::jsonb $$;
+
 create or replace function public._game(kind text, mdate text, gid text) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare d jsonb; e jsonb; c jsonb; h jsonb; a jsonb; o jsonb;
+declare d jsonb; e jsonb; c jsonb; h jsonb; a jsonb; o jsonb; sp jsonb := public._sp(kind); path text; id text := gid;
 begin
-  if kind not in ('nfl','nba') or mdate !~ '^[0-9]{8}$' then return null; end if;
-  d := public._cached(kind || ':' || mdate, 'https://site.api.espn.com/apis/site/v2/sports/' ||
-        case kind when 'nfl' then 'football/nfl' else 'basketball/nba' end || '/scoreboard?dates=' || mdate, 15);
-  select x into e from jsonb_array_elements(d->'events') x where x->>'id' = gid;
+  if sp is null or mdate !~ '^[0-9]{8}$' then return null; end if;
+  path := sp->>'path';
+  if kind = 'soc' then
+    if split_part(gid, '~', 1) not in ('eng.1','esp.1','ita.1','ger.1','fra.1','usa.1','mex.1') then return null; end if;
+    path := 'soccer/' || split_part(gid, '~', 1); id := split_part(gid, '~', 2);
+  end if;
+  d := public._cached(kind || ':' || path || ':' || mdate, 'https://site.api.espn.com/apis/site/v2/sports/' || path || '/scoreboard?dates=' || mdate || (sp->>'q'), 15);
+  select x into e from jsonb_array_elements(d->'events') x where x->>'id' = id;
   if e is null then return null; end if;
   c := e->'competitions'->0;
   o := c->'odds'->0;
@@ -1260,6 +1276,7 @@ begin
     'period', coalesce((e->'status'->>'period')::int, 0), 'clock', coalesce((e->'status'->>'clock')::numeric, 0),
     'wp', c->'situation'->'lastPlay'->'probability'->'homeWinPercentage',
     'mlh', nullif(replace(o->'moneyline'->'home'->'close'->>'odds', '+', ''), ''), 'mla', nullif(replace(o->'moneyline'->'away'->'close'->>'odds', '+', ''), ''),
+    'mld', nullif(replace(o->'drawOdds'->>'moneyLine', '+', ''), ''),
     'spread', o->'spread', 'ou', o->'overUnder',
     'home', jsonb_build_object('abbr', h->'team'->>'abbreviation', 'score', coalesce((h->>'score')::numeric, 0), 'rec', h->'records'->0->>'summary', 'win', (h->>'winner')::boolean),
     'away', jsonb_build_object('abbr', a->'team'->>'abbreviation', 'score', coalesce((a->>'score')::numeric, 0), 'rec', a->'records'->0->>'summary', 'win', (a->>'winner')::boolean));
@@ -1273,8 +1290,8 @@ begin
   if g->'spread' is not null and jsonb_typeof(g->'spread') = 'number' and g->'ou' is not null then
     return jsonb_build_object('spread', g->'spread', 'ou', g->'ou');
   end if;
-  d := public._cached('sum:' || gid, 'https://site.api.espn.com/apis/site/v2/sports/' ||
-        case kind when 'nfl' then 'football/nfl' else 'basketball/nba' end || '/summary?event=' || gid, 300);
+  if not coalesce((public._sp(kind)->>'lines')::boolean, false) then return null; end if;
+  d := public._cached('sum:' || gid, 'https://site.api.espn.com/apis/site/v2/sports/' || (public._sp(kind)->>'path') || '/summary?event=' || gid, 300);
   pc := d->'pickcenter'->0;
   if pc is null or pc->'spread' is null then return null; end if;
   return jsonb_build_object('spread', pc->'spread', 'ou', pc->'overUnder');
@@ -1302,10 +1319,13 @@ end $$;
 -- Share of the game still to play (1 before it starts)
 create or replace function public._rem(kind text, g jsonb) returns float8
 language plpgsql immutable as $$
-declare q float8 := case kind when 'nfl' then 900 else 720 end; per int := (g->>'period')::int; clk float8 := (g->>'clock')::float8; r float8;
+declare sp jsonb := public._sp(kind); q float8 := coalesce((sp->>'len')::float8, 900); np int := coalesce((sp->>'per')::int, 4);
+        per int := (g->>'period')::int; clk float8 := (g->>'clock')::float8; r float8;
 begin
   if g->>'state' <> 'in' then return 1; end if;
-  r := case when per <= 4 then ((4 - per) * q + clk) / (4 * q) else clk / (4 * q) end;
+  if (sp->>'inn')::boolean then r := (np - per + 0.5) / np;
+  elsif (sp->>'up')::boolean then r := (np * q - clk) / (np * q);
+  else r := case when per <= np then ((np - per) * q + clk) / (np * q) else clk / (np * q) end; end if;
   return greatest(0.008, least(1, r));
 end $$;
 
@@ -1314,7 +1334,7 @@ end $$;
 create or replace function public._home_p(kind text, g jsonb) returns float8
 language plpgsql immutable as $$
 declare a float8 := public._recp(g->'home'->>'rec'); b float8 := public._recp(g->'away'->>'rec');
-        sig float8 := case kind when 'nfl' then 13.5 else 12 end; qh float8 := public._ml(g->>'mlh'); qa float8 := public._ml(g->>'mla');
+        sig float8 := coalesce((public._sp(kind)->>'sig')::float8, 12); qh float8 := public._ml(g->>'mlh'); qa float8 := public._ml(g->>'mla');
         p0 float8; m0 float8; r float8 := public._rem(kind, g);
         mar float8 := (g->'home'->>'score')::float8 - (g->'away'->>'score')::float8;
 begin
@@ -1328,6 +1348,31 @@ begin
   if g->>'state' <> 'in' then return p0; end if;
   m0 := sig * ln(p0 / (1 - p0)) / 1.702;
   return public._ncdf((mar + m0 * r) / (sig * sqrt(r)));
+end $$;
+
+-- Soccer: chance of home win, draw, away win. Sportsbook odds (house edge removed) before the game;
+-- during it, goals still to come are counted as Poisson from the pre-game strengths and the time left.
+create or replace function public._soc_p(g jsonb) returns float8[]
+language plpgsql immutable as $$
+declare qh float8 := public._ml(g->>'mlh'); qd float8 := public._ml(g->>'mld'); qa float8 := public._ml(g->>'mla');
+        ph float8 := 0.44; pd float8 := 0.27; pa float8 := 0.29; n float8; tot float8; lh float8; la float8; r float8; m int; i int; j int; pi float8; pj float8;
+        h float8 := 0; d float8 := 0; a float8 := 0;
+begin
+  m := (g->'home'->>'score')::int - (g->'away'->>'score')::int;
+  if g->>'state' = 'post' then return case when m > 0 then array[1,0,0]::float8[] when m < 0 then array[0,0,1]::float8[] else array[0,1,0]::float8[] end; end if;
+  if qh is not null and qd is not null and qa is not null then n := qh + qd + qa; ph := qh / n; pd := qd / n; pa := qa / n; end if;
+  if g->>'state' <> 'in' then return array[ph, pd, pa]; end if;
+  tot := coalesce((g->>'ou')::float8, 2.6); r := public._rem('soc', g);
+  lh := greatest(0.15, tot / 2 + 0.8 * (ph - pa)) * r; la := greatest(0.15, tot / 2 - 0.8 * (ph - pa)) * r;
+  for i in 0 .. 10 loop
+    pi := exp(-lh) * power(lh, i) / factorial(i)::float8;
+    for j in 0 .. 10 loop
+      pj := exp(-la) * power(la, j) / factorial(j)::float8;
+      if m + i - j > 0 then h := h + pi * pj; elsif m + i - j = 0 then d := d + pi * pj; else a := a + pi * pj; end if;
+    end loop;
+  end loop;
+  n := h + d + a;
+  return array[h / n, d / n, a / n];
 end $$;
 
 -- Inverse of the normal curve (Acklam's method)
@@ -1353,7 +1398,7 @@ begin
   if typ = 'SP' then
     mu := case when fav_home then hs - aw else aw - hs end;
     if g->>'state' = 'post' then return case when mu > line then 1 when mu < line then 0 else 0.5 end; end if;
-    sd := case kind when 'nfl' then 13.5 else 12 end * sqrt(r);
+    sd := coalesce((public._sp(kind)->>'sig')::float8, 12) * sqrt(r);
     -- during the game, the final margin the win chance points to (so spreads agree with the win price)
     if g->>'state' = 'in' and jsonb_typeof(g->'wp') = 'number' then
       mu := mu + case when fav_home then 1 else -1 end * (public._probit((g->>'wp')::float8) * sd - (hs - aw));
@@ -1363,7 +1408,7 @@ begin
   end if;
   mu := hs + aw;
   if g->>'state' = 'post' then return case when mu > line then 1 when mu < line then 0 else 0.5 end; end if;
-  sd := case kind when 'nfl' then 13 else 18 end * sqrt(r);
+  sd := coalesce((public._sp(kind)->>'tsd')::float8, 15) * sqrt(r);
   return public._ncdf((mu + line * r - line) / sd);
 end $$;
 
@@ -1720,6 +1765,18 @@ begin
   g := public._game(kind, mdate, mkt);
   if g is null then raise exception 'Game not found'; end if;
   live := g->>'state' in ('pre','in') and coalesce(g->>'name','') not in ('STATUS_POSTPONED','STATUS_CANCELED');
+  if array_length(parts, 1) = 1 and kind = 'soc' then
+    declare sp3 float8[] := public._soc_p(g);
+    begin
+      if side = g->'home'->>'abbr' then p := sp3[1]; label := side || ' beats ' || (g->'away'->>'abbr');
+      elsif side = 'DRAW' then p := sp3[2]; label := 'Draw: ' || (g->'away'->>'abbr') || ' at ' || (g->'home'->>'abbr');
+      elsif side = g->'away'->>'abbr' then p := sp3[3]; label := side || ' beats ' || (g->'home'->>'abbr');
+      else raise exception 'Pick a team or the draw'; end if;
+      line := null;
+      return;
+    end;
+  end if;
+  if array_length(parts, 1) > 1 and not coalesce((public._sp(kind)->>'lines')::boolean, false) then raise exception 'Market not found'; end if;
   if array_length(parts, 1) = 1 then
     hp := public._home_p(kind, g);
     if side = g->'home'->>'abbr' then p := hp; other := g->'away'->>'abbr';
@@ -1957,6 +2014,10 @@ begin
     pv := public._line_p(p_kind, g, split_part(p_side, ':', 1), split_part(p_side, ':', 2) = g->'home'->>'abbr', p_line);
     if right(p_side, 1) = 'N' then pv := 1 - pv; end if;
     return case when pv = 1 then 'win' when pv = 0 then 'lose' else 'push' end;
+  end if;
+  if p_kind = 'soc' then
+    pv := (g->'home'->>'score')::float8 - (g->'away'->>'score')::float8;
+    return case when (pv > 0 and p_side = g->'home'->>'abbr') or (pv < 0 and p_side = g->'away'->>'abbr') or (pv = 0 and p_side = 'DRAW') then 'win' else 'lose' end;
   end if;
   if coalesce((g->'home'->>'win')::boolean, false) or coalesce((g->'away'->>'win')::boolean, false) then
     return case when (p_side = g->'home'->>'abbr') = coalesce((g->'home'->>'win')::boolean, false) then 'win' else 'lose' end;
@@ -2203,7 +2264,7 @@ create or replace function public._mission_prog(u uuid, c text, since timestampt
 language sql stable security definer set search_path = public, extensions as $$
   select (case c
     when 'ud3' then (select count(*) from public.results where user_id = u and kind = 'bet' and res = 'win' and at >= since)
-    when 'sport1' then (select count(*) from public.ebets where user_id = u and kind in ('nfl','nba') and placed_at >= since)
+    when 'sport1' then (select count(*) from public.ebets where user_id = u and kind in ('nfl','nba','nhl','mlb','cfb','cbb','soc') and placed_at >= since)
     when 'wx1' then (select count(*) from public.ebets where user_id = u and kind = 'wx' and placed_at >= since)
     when 'trade2' then (select count(*) from public.trades where user_id = u and at >= since)
     when 'spin5' then (select count(*) from public.spins where user_id = u and at >= since)
