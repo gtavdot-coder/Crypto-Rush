@@ -306,6 +306,11 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 @media(prefers-reduced-motion:reduce){.strip{transition-duration:.01s!important}}
 @media(max-width:430px){.logo span{display:none}}
 .cwrap{position:relative;margin-top:8px}
+#actF{position:absolute;left:2px;top:8px;bottom:26px;width:86px;pointer-events:none;overflow:hidden}
+#actF span{position:absolute;left:0;bottom:0;font:700 12px Sora,system-ui,sans-serif;white-space:nowrap;padding:1px 6px;border-radius:8px;background:#0b071acc;animation:actUp 7s linear forwards}
+#actF .g{color:#21d07a}#actF .r{color:#ff5470}
+@keyframes actUp{0%{transform:translateY(0);opacity:0}6%{opacity:1}75%{opacity:.9}100%{transform:translateY(-240px);opacity:0}}
+@media (prefers-reduced-motion:reduce){#actF span{animation:actFade 4s linear forwards}@keyframes actFade{0%{opacity:1}100%{opacity:0}}}
 .cwrap #chart{margin-top:0}
 #cDot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--c,#21d07a);box-shadow:0 0 0 2px var(--bg);pointer-events:none}
 #cDot::after{content:"";position:absolute;inset:-6px;border-radius:50%;background:var(--c,#21d07a);opacity:.35;animation:cpulse 1.6s ease-out infinite}
@@ -407,7 +412,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset" hidden>Bankrupt? Reset to $10,000</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
-    <footer>Crypto Rush v5.3.3 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v5.4 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -429,7 +434,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="dprice num" id="dPrice">—</div>
     <div class="num" style="font-weight:600" id="dCh"></div>
     <div class="tf" id="tf" role="group" aria-label="Chart time frame"></div>
-    <div class="cwrap"><canvas id="chart" aria-label="Price chart. Drag across it to see past prices."></canvas><span id="cDot" hidden></span><div id="cTip" hidden></div></div>
+    <div class="cwrap"><canvas id="chart" aria-label="Price chart. Drag across it to see past prices."></canvas><span id="cDot" hidden></span><div id="cTip" hidden></div><div id="actF" aria-hidden="true"></div></div>
     <div class="dim num" style="font-size:13px" id="cNote"></div>
     <div class="mk" id="dMk"></div>
     <div class="stats" id="dStats"></div>
@@ -1563,6 +1568,14 @@ $('duelInYes').onclick=()=>{$('duelIn').classList.remove('on');duelAct('duel_res
 $('duelInNo').onclick=()=>{$('duelIn').classList.remove('on');duelAct('duel_respond',{duel_id:duelInId,accept:false},'Duel declined')};
 $('duelInLater').onclick=()=>{$('duelIn').classList.remove('on');toast('You can answer it on Home or the Friends board for 10 minutes')};
 setInterval(pollDuels,10000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pollDuels()});
+
+/* Live activity: every player's buys, sells and Up/Down bets on this market float up the chart's left edge. Amounts only, no names. */
+let actSym=null,actSince=null,actBusy=false;const actQ=[];
+async function pollAct(){if(!detailOpen||!sb||actBusy||document.visibilityState!=='visible')return;const s=st.sel;if(s!==actSym){actSym=s;actSince=null;actQ.length=0;$('actF').innerHTML=''}
+  actBusy=true;try{const L=await rpc('market_activity',actSince?{s,since:actSince}:{s});if(s!==actSym)return;for(const a of L||[]){actSince=a.at;actQ.push(a)}}catch(e){}finally{actBusy=false}}
+function actLabel(a){const v=+a.usd,m=v>=1?'$'+Math.round(v).toLocaleString('en-US'):'<$1';return a.k==='buy'?['g','+ '+m]:a.k==='sell'?['r','− '+m]:a.k==='up'?['g','▲ '+m]:['r','▼ '+m]}
+setInterval(()=>{if(!detailOpen||!actQ.length)return;const a=actQ.shift(),F=$('actF');if(F.children.length>14)F.firstChild.remove();const [c,t]=actLabel(a),e=document.createElement('span');e.className=c;e.textContent=t;e.title=a.k;F.appendChild(e);setTimeout(()=>e.remove(),7200)},450);
+setInterval(pollAct,3000);
 
 function start(d){load(d&&d.st);setMode('wait');tab(st.tab);connect();startStocks();initAcct()}
 window.claude?.hot?.snapshot?.(()=>({st}));

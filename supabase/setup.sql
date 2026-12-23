@@ -51,6 +51,7 @@ create table if not exists public.trades (
   at      timestamptz not null default now()
 );
 create index if not exists trades_user on public.trades(user_id, at desc);
+create index if not exists trades_sym_at on public.trades(sym, at desc);
 
 -- 15 minute Up/Down markets
 create table if not exists public.bets (
@@ -77,6 +78,8 @@ alter table public.profiles add column if not exists banned boolean not null def
 alter table public.profiles add column if not exists suspended_until timestamptz;                 -- lifts by itself
 alter table public.profiles add column if not exists last_seen timestamptz;
 create index if not exists bets_user on public.bets(user_id, status, round_end);
+create index if not exists bets_sym_at on public.bets(sym, placed_at desc);
+create index if not exists bets_sym_closed on public.bets(sym, closed_at desc);
 
 -- Price caches filled by the server (never by players)
 -- Sports and weather positions (see the bottom of this file)
@@ -1757,3 +1760,22 @@ grant execute on function public.duel_challenge(text, numeric, int), public.duel
 revoke execute on function public.duel_challenge(text, numeric, int), public.duel_respond(bigint, boolean), public.duel_cancel(bigint), public.my_duels(),
   public.place_parlay(jsonb, numeric), public.settle_my_parlays(), public.my_parlays(), public.my_missions(), public.mission_claim(text),
   public.my_progress(), public.my_squad() from anon, public;
+
+------------------------------------------------------------------
+-- Live activity on a market's chart (v5.4): every player's buys, sells and Up/Down bets, with amounts only.
+-- No names or ids leave the database. Anyone can read it, guests too.
+------------------------------------------------------------------
+create or replace function public.market_activity(s text, since timestamptz default null) returns jsonb
+language sql stable security definer set search_path = public, extensions as $$
+  select coalesce(jsonb_agg(jsonb_build_object('at', at, 'k', k, 'usd', round(usd, 2)) order by at), '[]') from (
+    select * from (
+      select t.at, t.side k, t.usd from public.trades t
+        where t.sym = s and t.at > greatest(coalesce(since, now() - interval '60 seconds'), now() - interval '2 minutes')
+      union all
+      select b.placed_at, case b.dir when 'hi' then 'up' else 'down' end, b.stake from public.bets b
+        where b.sym = s and b.placed_at > greatest(coalesce(since, now() - interval '60 seconds'), now() - interval '2 minutes')
+      union all
+      select b.closed_at, 'sell', b.pay from public.bets b
+        where b.sym = s and b.status = 'cashout' and b.closed_at > greatest(coalesce(since, now() - interval '60 seconds'), now() - interval '2 minutes')
+    ) x order by at desc limit 40) y $$;
+grant execute on function public.market_activity(text, timestamptz) to anon, authenticated;
