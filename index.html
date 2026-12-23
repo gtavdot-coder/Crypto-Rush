@@ -154,6 +154,19 @@ body[data-tab=home] #v-home,body[data-tab=markets] #v-markets,body[data-tab=pred
 .sheet.on:not(.dock)~.toast{bottom:auto;top:calc(70px + env(safe-area-inset-top))}
 .modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:16px;z-index:21}
 .modal.on{display:grid}
+html[data-theme]:not([data-theme=default]) .bar,html[data-theme]:not([data-theme=default]) .page .top{background:color-mix(in srgb,var(--bg) 93%,transparent)}
+html[data-theme]:not([data-theme=default]) .dact{background:color-mix(in srgb,var(--bg) 95%,transparent)}
+html[data-theme]:not([data-theme=default]) nav{background:color-mix(in srgb,var(--panel) 95%,transparent)}
+html[data-theme]:not([data-theme=default]) .hero{background:linear-gradient(150deg,color-mix(in srgb,var(--acc) 30%,var(--panel2)) 0%,var(--panel2) 55%,var(--panel) 100%)}
+html[data-theme]:not([data-theme=default]) .hero small,html[data-theme]:not([data-theme=default]) .hero .nx{color:color-mix(in srgb,var(--ink) 80%,var(--acc))}
+html[data-theme]:not([data-theme=default]) .rcard{background:linear-gradient(160deg,var(--panel),color-mix(in srgb,var(--bg) 70%,#000) 70%)}
+html[data-theme]:not([data-theme=default]) .slotv{background:radial-gradient(120% 80% at 50% 0%,var(--panel2) 0%,var(--bg) 60%)}
+html[data-theme]:not([data-theme=default]) #cTip{background:color-mix(in srgb,var(--panel2) 95%,transparent)}
+html[data-theme]:not([data-theme=default]) #actF span{background:color-mix(in srgb,var(--bg) 80%,transparent)}
+/* One slim scroll bar that matches the theme, everywhere */
+*{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+#acc>div,.modal .ebx{scrollbar-gutter:stable;overscroll-behavior:contain}
 #rc{z-index:22;background:radial-gradient(120% 70% at 50% 20%,color-mix(in srgb,var(--rcc,#ffd23f) 45%,transparent),#000d 70%)}
 #rc .rcw{width:min(400px,100%);max-width:400px;display:grid;gap:14px;background:none;padding:0;border-radius:0}
 .rcard{position:relative;border-radius:26px;background:linear-gradient(160deg,#1f1640,#0d0820 70%);border:1px solid #ffffff22;overflow:hidden;box-shadow:0 20px 60px #0009;animation:rcIn .35s cubic-bezier(.2,1.3,.4,1)}
@@ -420,7 +433,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset" hidden>Bankrupt? Reset to $10,000</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
-    <footer>Crypto Rush v5.7.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v5.7.2 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -712,7 +725,7 @@ let hov=null;
 function draw(){if(!detailOpen)return;
   const c=M[st.sel],w=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;if(!w)return;
   cv.width=w*r;cv.height=H*r;const x=cv.getContext('2d');x.scale(r,r);x.clearRect(0,0,w,H);
-  const cssv=(k,d)=>getComputedStyle(document.documentElement).getPropertyValue(k).trim()||d;const C={grid:'#ffffff10',text:'#8f86b5',ink:'#f3efff',surf:cssv('--bg','#140d2b'),up:'#21d07a',dn:'#ff5470',beat:'#d9d1ff',buy:'#5ab0ff',sell:'#ff9f43',hi:cssv('--acc','#ffd23f'),lo:'#ff9f43'};
+  const cssv=(k,d)=>getComputedStyle(document.documentElement).getPropertyValue(k).trim()||d;const thm=(document.documentElement.dataset.theme||'default')!=='default';const C={grid:'#ffffff10',text:thm?cssv('--dim','#8f86b5'):'#8f86b5',ink:cssv('--ink','#f3efff'),surf:cssv('--bg','#140d2b'),up:'#21d07a',dn:'#ff5470',beat:'#d9d1ff',buy:'#5ab0ff',sell:'#ff9f43',hi:cssv('--acc','#ffd23f'),lo:'#ff9f43'};
   const F=(s,b)=>`${b?'700 ':''}${s}px Sora,system-ui,sans-serif`;
   const RW=w<500?66:76,PT=16,PB=24,PW=w-RW,PH=H-PT-PB,note=$('cNote'),dot=$('cDot'),tip=$('cTip');
   const myB=st.bets.filter(b=>b.s===c.s),hd=st.hold[c.s],avg=hd&&hd.q>0?hd.cost/hd.q:0,trs=st.hist.filter(h=>h.s===c.s);
@@ -1461,12 +1474,12 @@ const V5={prog:null,miss:null,duels:[],parlays:[],squad:{},rush:null,season:null
 const BADGES=[['first_win','🎯','First Win','Win any pick'],['on_fire','🔥','On Fire','Win 5 in a row'],['diamond','💎','Diamond Hands','Hold a coin or stock 3+ days'],['whale','🐋','Whale','Reach $100,000'],
   ['parlay_king','👑','Parlay King','Win a 3+ pick parlay'],['jackpot','🎰','Jackpot','Hit 100× on the slots'],['squad','👥','Squad Up','Earn a Squad Boost'],['duelist','⚔️','Duelist','Win a duel'],
   ['weatherman','⛅','Weatherman','Win 3 weather picks'],['rush','⚡','Rush Rider','Win during Rush Hour'],['champ','🏆','Champion','Finish #1 in a weekly season']];
-const THEMES=[['default','Purple',1,{}],['ocean','Ocean',2,{'--bg':'#06141f','--panel':'#0c2233','--panel2':'#123049','--line':'#1f4766','--acc':'#3fd5ff','--acc-ink':'#00202b'}],
-  ['neon','Neon',4,{'--bg':'#08080d','--panel':'#14141f','--panel2':'#1e1e2e','--line':'#2c2c44','--acc':'#b6ff3f','--acc-ink':'#102000'}],
-  ['sunset','Sunset',6,{'--bg':'#1c0b12','--panel':'#2b121d','--panel2':'#3a1828','--line':'#58263d','--acc':'#ff9f43','--acc-ink':'#2b1300'}],
-  ['gold','Gold',10,{'--bg':'#12100a','--panel':'#201b0f','--panel2':'#2c2515','--line':'#4a3f22','--acc':'#ffd700','--acc-ink':'#1f1a00'}]];
+const THEMES=[['default','Purple',1,{}],['ocean','Ocean',2,{'--bg':'#06141f','--panel':'#0c2233','--panel2':'#123049','--line':'#1f4766','--acc':'#3fd5ff','--acc-ink':'#00202b','--ink':'#eef8ff','--dim':'#93b4c8'}],
+  ['neon','Neon',4,{'--bg':'#08080d','--panel':'#14141f','--panel2':'#1e1e2e','--line':'#2c2c44','--acc':'#b6ff3f','--acc-ink':'#102000','--ink':'#f2f2f7','--dim':'#a2a2b8'}],
+  ['sunset','Sunset',6,{'--bg':'#1c0b12','--panel':'#2b121d','--panel2':'#3a1828','--line':'#58263d','--acc':'#ff9f43','--acc-ink':'#2b1300','--ink':'#fff1f4','--dim':'#cfa2b2'}],
+  ['gold','Gold',10,{'--bg':'#12100a','--panel':'#201b0f','--panel2':'#2c2515','--line':'#4a3f22','--acc':'#ffd700','--acc-ink':'#1f1a00','--ink':'#fbf6e8','--dim':'#c4b68f'}]];
 const TKEY='cryptoRush.theme';
-function applyTheme(id){const t=THEMES.find(x=>x[0]===id)||THEMES[0],r=document.documentElement;['--bg','--panel','--panel2','--line','--acc','--acc-ink'].forEach(k=>r.style.removeProperty(k));for(const k in t[3])r.style.setProperty(k,t[3][k]);
+function applyTheme(id){const t=THEMES.find(x=>x[0]===id)||THEMES[0],r=document.documentElement;['--bg','--panel','--panel2','--line','--acc','--acc-ink','--ink','--dim'].forEach(k=>r.style.removeProperty(k));for(const k in t[3])r.style.setProperty(k,t[3][k]);r.dataset.theme=t[0];
   const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=t[3]['--bg']||'#140d2b';try{localStorage.setItem(TKEY,t[0])}catch(e){}dirty=true;if(detailOpen)draw()}
 try{applyTheme(localStorage.getItem(TKEY)||'default')}catch(e){}
 const lvl=()=>online()&&V5.prog?V5.prog.level:1;
@@ -1607,6 +1620,7 @@ setInterval(pollAct,3000);
 
 /* Fade hints on sideways rows, and mouse-wheel scrolling for the card rows that stay sideways on PC */
 if(matchMedia('(any-pointer:fine)').matches)document.documentElement.classList.add('mouse');addEventListener('mousemove',function mm(e){if(!e.sourceCapabilities||!e.sourceCapabilities.firesTouchEvents){document.documentElement.classList.add('mouse');removeEventListener('mousemove',mm)}});
+setInterval(()=>{document.documentElement.classList.toggle('lockscroll',detailOpen||!!document.querySelector('.modal.on'))},250);
 function edgeHint(){document.querySelectorAll('.tf,.cats,.hs').forEach(e=>{const more=e.scrollWidth-e.clientWidth>4;e.classList.toggle('more-r',more&&e.scrollLeft<e.scrollWidth-e.clientWidth-4);e.classList.toggle('more-l',more&&e.scrollLeft>4)})}
 document.addEventListener('scroll',e=>{if(e.target.classList&&e.target.matches('.tf,.cats,.hs'))edgeHint()},true);addEventListener('resize',edgeHint);setInterval(edgeHint,1000);
 document.addEventListener('wheel',e=>{const r=e.target.closest&&e.target.closest('.hs,.tf,.cats');if(!r||r.scrollWidth<=r.clientWidth||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;r.scrollLeft+=e.deltaY;e.preventDefault()},{passive:false});
