@@ -433,7 +433,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset" hidden>Bankrupt? Reset to $10,000</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
-    <footer>Crypto Rush v5.7.3 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v5.8 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -566,10 +566,10 @@ const COINS=[
  ['BTC','Bitcoin','#f7931a',95000],['ETH','Ethereum','#627eea',3400],['SOL','Solana','#9945ff',190],
  ['XRP','XRP','#23292f',2.2],['DOGE','Dogecoin','#c2a633',.32],['ADA','Cardano','#0033ad',.9],
  ['AVAX','Avalanche','#e84142',38],['LINK','Chainlink','#2a5ada',22],['LTC','Litecoin','#345d9d',105],
- ['DOT','Polkadot','#e6007a',7],['SHIB','Shiba Inu','#ffa409',.000022],['SUI','Sui','#4da2ff',4]
+ ['DOT','Polkadot','#e6007a',7],['SHIB','Shiba Inu','#ffa409',.000022],['SUI','Sui','#4da2ff',4],['PAXG','Pax Gold (gold token)','#e4b43c',3700]
 ];
 const STOCKS=[
- ['XOM','ExxonMobil','#e3242b',155,'energy'],['CVX','Chevron','#0054a4',198,'energy'],['GLD','Gold fund','#c9a227',334,'energy'],
+ ['XOM','ExxonMobil','#e3242b',155,'energy','oil gas'],['CVX','Chevron','#0054a4',198,'energy','oil gas'],['GLD','Gold fund','#c9a227',334,'metals','gold metal ore'],
  ['NVDA','Nvidia','#76b900',203,'gaming'],['AMD','AMD','#ed1c24',513,'gaming'],['MSFT','Microsoft (Xbox)','#107c10',458,'gaming','xbox windows'],['GME','GameStop','#d0021b',21,'gaming'],['INTC','Intel','#0071c5',58,'gaming'],
  ['AAPL','Apple','#555555',345,'big'],['TSLA','Tesla','#cc0000',398,'big'],['AMZN','Amazon','#ff9900',268,'big'],['GOOGL','Alphabet','#4285f4',292,'big','google youtube'],
  ['META','Meta','#0866ff',727,'big','facebook instagram'],['NFLX','Netflix','#e50914',62,'big'],['KO','Coca-Cola','#f40009',95,'big'],['MCD','McDonald\'s','#ffbc0d',282,'big'],
@@ -592,20 +592,21 @@ const STOCKS=[
  ['OPEN','Opendoor','#1c64f2',1.1,'tech','homes'],['VRT','Vertiv','#ff6a13',184,'tech','ai data center'],['CEG','Constellation Energy','#00a3ad',280,'tech','nuclear power'],
  ['SMR','NuScale','#78be20',2.9,'tech','nuclear'],['BE','Bloom Energy','#56a845',202,'tech','fuel cells'],['LITE','Lumentum','#5f259f',632,'tech','lasers'],
  ['CRCL','Circle','#3d6bf6',47,'cstock','usdc stablecoin'],['MARA','MARA Holdings','#ff5a1f',4.5,'cstock','bitcoin mining marathon'],['BMNR','BitMine','#6b4cff',13,'cstock','ethereum'],
- ['SLV','Silver fund','#a8a9ad',38,'energy','silver'],['GDX','Gold miners fund','#b8860b',76,'energy','gold'],['XLE','Energy fund','#ff8c00',62,'energy','oil'],['URA','Uranium fund','#9acd32',30,'energy','nuclear'],
+ ['SLV','Silver fund','#a8a9ad',38,'metals','silver metal ore'],['GDX','Gold miners fund','#b8860b',76,'metals','gold mining miners ore metal'],['XLE','Energy fund','#ff8c00',62,'energy','oil gas'],['URA','Uranium fund','#9acd32',30,'energy','nuclear uranium ore mining'],
+ ['PPLT','Platinum fund','#cfd4d9',12,'metals','platinum metal ore'],['PALL','Palladium fund','#b9b2a6',16,'metals','palladium metal ore'],['COPX','Copper miners fund','#b87333',60,'metals','copper mining miners ore metal'],['USAR','USA Rare Earth','#5e7d3a',5.9,'metals','rare earth mining ore metal magnets'],
  ['IWM','Russell 2000 fund','#e2231a',266,'funds','small caps'],['VOO','Vanguard S&P 500','#96151d',672,'funds'],['VTI','Vanguard total market','#96151d',352,'funds']
 ];
 // Names people search for that the free price feed doesn't carry (shown as a hint, never with a made-up price)
 const NOT_LISTED=[['cash app','Block (Cash App)'],['block','Block (Cash App)'],['xyz','Block (Cash App)'],['square','Block (Cash App)'],['walmart','Walmart'],['wmt','Walmart'],['disney','Disney'],['dis','Disney'],['nike','Nike'],['nke','Nike'],['starbucks','Starbucks'],['sbux','Starbucks'],
  ['ford','Ford'],['general motors','GM'],['gm','GM'],['boeing','Boeing'],['roblox','Roblox'],['rblx','Roblox'],['take-two','Take-Two (GTA)'],['take two','Take-Two (GTA)'],['gta','Take-Two (GTA)'],['ttwo','Take-Two (GTA)'],['mastercard','Mastercard'],
  ['cvs','CVS'],['chipotle','Chipotle'],['cmg','Chipotle'],['domino','Domino\'s'],['dpz','Domino\'s'],['yum','Yum (Taco Bell, KFC, Pizza Hut)'],['taco bell','Yum (Taco Bell, KFC, Pizza Hut)'],['kfc','Yum (Taco Bell, KFC, Pizza Hut)'],['pizza hut','Yum (Taco Bell, KFC, Pizza Hut)'],
- ['subway','Subway (private company, no stock)'],['walgreens','Walgreens (private company, no stock)'],['sony','Sony'],['ea','Electronic Arts'],['electronic arts','Electronic Arts'],['nintendo','Nintendo'],['ihop','IHOP (Dine Brands)'],['dine brands','IHOP (Dine Brands)'],['din','IHOP (Dine Brands)'],['kohl','Kohl\'s'],['kss','Kohl\'s'],['gander','Gander Mountain (no stock)'],['dick','Dick\'s Sporting Goods'],['dks','Dick\'s Sporting Goods'],['tractor supply','Tractor Supply'],['tsco','Tractor Supply'],['home depot','Home Depot'],['hd','Home Depot'],['lowe','Lowe\'s'],['low','Lowe\'s'],['best buy','Best Buy'],['bby','Best Buy'],['macy','Macy\'s'],['tj maxx','TJX (TJ Maxx)'],['tjx','TJX (TJ Maxx)'],['ross','Ross'],['rost','Ross'],['burlington','Burlington'],['burl','Burlington'],['gap','Gap'],['old navy','Gap'],['dollar general','Dollar General'],['dg','Dollar General'],['dollar tree','Dollar Tree'],['dltr','Dollar Tree'],['kroger','Kroger'],['kr','Kroger'],['texas roadhouse','Texas Roadhouse'],['txrh','Texas Roadhouse'],['darden','Darden (Olive Garden)'],['olive garden','Darden (Olive Garden)'],['dri','Darden (Olive Garden)'],['mastercard','Mastercard'],['ma','Mastercard']];
+ ['subway','Subway (private company, no stock)'],['walgreens','Walgreens (private company, no stock)'],['sony','Sony'],['ea','Electronic Arts'],['electronic arts','Electronic Arts'],['nintendo','Nintendo'],['freeport','Freeport-McMoRan'],['fcx','Freeport-McMoRan'],['newmont','Newmont'],['nem','Newmont'],['rio tinto','Rio Tinto'],['bhp','BHP'],['vale','Vale'],['steel','steel companies (Nucor, US Steel)'],['nucor','Nucor'],['aluminum','Alcoa (aluminum)'],['alcoa','Alcoa (aluminum)'],['lithium','Albemarle (lithium)'],['albemarle','Albemarle (lithium)'],['iron','iron ore miners'],['mp materials','MP Materials'],['ihop','IHOP (Dine Brands)'],['dine brands','IHOP (Dine Brands)'],['din','IHOP (Dine Brands)'],['kohl','Kohl\'s'],['kss','Kohl\'s'],['gander','Gander Mountain (no stock)'],['dick','Dick\'s Sporting Goods'],['dks','Dick\'s Sporting Goods'],['tractor supply','Tractor Supply'],['tsco','Tractor Supply'],['home depot','Home Depot'],['hd','Home Depot'],['lowe','Lowe\'s'],['low','Lowe\'s'],['best buy','Best Buy'],['bby','Best Buy'],['macy','Macy\'s'],['tj maxx','TJX (TJ Maxx)'],['tjx','TJX (TJ Maxx)'],['ross','Ross'],['rost','Ross'],['burlington','Burlington'],['burl','Burlington'],['gap','Gap'],['old navy','Gap'],['dollar general','Dollar General'],['dg','Dollar General'],['dollar tree','Dollar Tree'],['dltr','Dollar Tree'],['kroger','Kroger'],['kr','Kroger'],['texas roadhouse','Texas Roadhouse'],['txrh','Texas Roadhouse'],['darden','Darden (Olive Garden)'],['olive garden','Darden (Olive Garden)'],['dri','Darden (Olive Garden)'],['mastercard','Mastercard'],['ma','Mastercard']];
 const notListed=q=>{q=q.toLowerCase();const f=NOT_LISTED.filter(([k])=>q.length>=2&&(k===q||(q.length>=3&&k.startsWith(q))));return [...new Set(f.map(x=>x[1]))]};
-const matchQ=(a,q)=>!q||a[0].toLowerCase().includes(q)||a[1].toLowerCase().includes(q)||(a[5]||'').includes(q);
+const matchQ=(a,q)=>{if(!q)return true;const hay=a[1].toLowerCase()+' '+(a[5]||'');return a[0].toLowerCase().includes(q)||(q.length<=3?new RegExp('(^|[^a-z])'+q.replace(/[^a-z0-9]/g,'')).test(hay):hay.includes(q))};
 const BOOT=Date.now();
 const shown=a=>a[4]==='crypto'||M[a[0]].price>0||st.hold[a[0]]||simSet.has(a[0])||Date.now()-BOOT<25000;
-const CATS=[['all','All'],['held','Owned'],['crypto','Crypto'],['big','Big names'],['money','Banks & cards'],['health','Health'],['tech','Tech & AI'],['gaming','Gaming & chips'],['energy','Energy & metals'],['cstock','Crypto companies'],['funds','Market funds']];
-const ALL=COINS.map(c=>[c[0],c[1],c[2],c[3],'crypto',(c[1]||'').toLowerCase()]).concat(STOCKS);
+const CATS=[['all','All'],['held','Owned'],['crypto','Crypto'],['big','Big names'],['money','Banks & cards'],['health','Health'],['tech','Tech & AI'],['gaming','Gaming & chips'],['energy','Energy'],['metals','Metals & mining'],['cstock','Crypto companies'],['funds','Market funds']];
+const ALL=COINS.map(c=>[c[0],c[1],c[2],c[3],'crypto',(c[1]||'').toLowerCase()+(c[0]==='PAXG'?' metal ore gold':'')]).concat(STOCKS);
 const HOT=['BTC','ETH','SOL','DOGE','NVDA','TSLA','AAPL','SPY'];
 const M={};ALL.forEach(([s,n,c,ref,cat])=>M[s]={s,n,c,price:0,open:0,hi:0,lo:0,series:[],ticks:[],bars:[],barsAt:0,ref,cat,stock:cat!=='crypto'});
 const simSet=new Set();
@@ -663,7 +664,7 @@ function holdRows(max){const r=Object.entries(st.hold).filter(([s,h])=>h.q>0&&M[
   return r.slice(0,max||99).map(([s,h])=>{const c=M[s],v=h.q*c.price,g=v-h.cost;return `<button class="row" data-s="${s}">${ic(c)}<span class="n"><b>${c.n}</b><span class="num">${qty(h.q)} ${s}</span></span>${spark(c,'sp')}<span class="p num"><b>${money(v,2)}</b><span class="${g>=0?'up':'down'}">${sgn(g)}</span></span></button>`}).join('')}
 function rMarkets(){const q=$('q').value.trim().toLowerCase();
   $('cats').innerHTML=CATS.map(([k,l])=>`<button data-cat="${k}" aria-pressed="${st.cat===k}">${l}</button>`).join('');
-  const list=ALL.filter(a=>(st.cat==='all'||q||(st.cat==='held'?st.hold[a[0]]:a[4]===st.cat))&&matchQ(a,q)&&shown(a)).map(a=>M[a[0]]);const nl=q?notListed(q):[];
+  const list=ALL.filter(a=>(st.cat==='all'||q||(st.cat==='held'?st.hold[a[0]]:a[4]===st.cat||(st.cat==='metals'&&a[0]==='PAXG')))&&matchQ(a,q)&&shown(a)).map(a=>M[a[0]]);const nl=q?notListed(q):[];
   $('mCount').textContent=list.length+(list.length===1?' market':' markets');
   $('list').innerHTML=list.length?list.map(c=>row(c,c.s+(c.stock?' · stock':'')+(st.hold[c.s]?' · owned':'')+(simSet.has(c.s)?' · practice':''))).join(''):`<p class="empty">${st.cat==='held'&&!q?'You don’t own anything yet.':'No markets match.'}</p>`;
   if(nl.length)$('list').insertAdjacentHTML(q&&list.length?'beforeend':'beforeend',`<p class="dim" style="font-size:13px;padding:8px 4px">${nl.map(esc).join(', ')} ${nl.length>1?'aren’t':'isn’t'} in the game because the free live price feed doesn’t carry ${nl.length>1?'them':'it'}.</p>`)}
