@@ -414,7 +414,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset" hidden>Bankrupt? Reset to $10,000</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
-    <footer>Crypto Rush v5.6 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v5.7 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -591,7 +591,13 @@ const HOT=['BTC','ETH','SOL','DOGE','NVDA','TSLA','AAPL','SPY'];
 const M={};ALL.forEach(([s,n,c,ref,cat])=>M[s]={s,n,c,price:0,open:0,hi:0,lo:0,series:[],ticks:[],bars:[],barsAt:0,ref,cat,stock:cat!=='crypto'});
 const simSet=new Set();
 const START=10000,KEY='cryptoRush.v1',BET_MS=900000;
-const TF=[[0,'Round','This 15-minute round'],[4,'Hour','This hour in 4 quarters'],[1,'Live','Last minute, live'],[5,'5m','Last 5 minutes'],[15,'15m','Last 15 minutes'],[30,'30m','Last 30 minutes'],[60,'1h','Last hour'],[120,'2h','Last 2 hours'],[180,'3h','Last 3 hours'],[900,'15m bars','15-minute bars']];
+const TF=[[0,'Round','This 15-minute round'],[4,'Hour','This hour in 4 quarters'],[1,'Live','Last minute, live'],[5,'5m','Last 5 minutes'],[15,'15m','Last 15 minutes'],[30,'30m','Last 30 minutes'],[60,'1h','Last hour'],[120,'2h','Last 2 hours'],[180,'3h','Last 3 hours'],[360,'6h','Last 6 hours'],[720,'12h','Last 12 hours'],[1440,'24h','Last 24 hours'],[2880,'2d','Last 2 days'],[4320,'3d','Last 3 days'],[5760,'4d','Last 4 days'],[7200,'5d','Last 5 days'],[43200,'1M','Last month'],[900,'15m bars','15-minute bars']];
+/* Longer ranges load real past prices: Coinbase candles for coins, Kraken candles for stocks */
+const LONG={360:[300,5],720:[900,15],1440:[900,15],2880:[3600,60],4320:[3600,60],5760:[3600,60],7200:[3600,60],43200:[21600,240]};
+async function loadLong(c,mins){c.long=c.long||{};const L=c.long[mins];if(L&&(L.busy||Date.now()-L.at<60000))return;c.long[mins]=Object.assign(L||{pts:[]},{busy:1});const [g,ki]=LONG[mins];let pts=[];
+  try{if(!c.stock){const end=Date.now(),start=end-mins*60000;const r=await fetch(`https://api.exchange.coinbase.com/products/${c.s}-USD/candles?granularity=${g}&start=${new Date(start).toISOString()}&end=${new Date(end).toISOString()}`);const d=await r.json();if(Array.isArray(d))pts=d.map(k=>[k[0]*1000,+k[4]]).reverse()}
+    else{const r=await fetch(`https://api.kraken.com/0/public/OHLC?asset_class=tokenized_asset&interval=${ki}&pair=${c.s}xUSD&since=${Math.floor(Date.now()/1000-mins*60)}`);const j=await r.json();const kk=j.result&&Object.keys(j.result).find(x=>x!=='last');if(kk)pts=j.result[kk].map(v=>[v[0]*1000,+v[4]])}}catch(e){}
+  c.long[mins]={pts:pts.filter(p=>p[1]>0),at:Date.now(),busy:0};if(detailOpen&&st.sel===c.s&&st.tf===mins)draw()}
 const RANKS=[[0,'Bag holder'],[START,'Rookie'],[12500,'Trader'],[20000,'Shark'],[50000,'Whale'],[100000,'Legend']];
 
 let st={cash:START,hold:{},hist:[],bonus:'',sel:'BTC',side:'buy',tf:0,tab:'home',cat:'all',bets:[],betLog:[],dir:'hi',af:'all',pf:'price',eb:[],ebLog:[]};
@@ -713,7 +719,7 @@ function draw(){if(!detailOpen)return;
   /* shared pieces */
   const axl=[];const grid=(Y,lo,hi)=>{
     for(const v of nice(lo,hi,4)){const yy=Math.round(Y(v))+.5;if(yy<PT-2||yy>PT+PH+2)continue;x.strokeStyle=C.grid;x.lineWidth=1;x.beginPath();x.moveTo(0,yy);x.lineTo(PW,yy);x.stroke();axl.push([v,yy])}};
-  const tAxis=(t0,t1,Xt,marks)=>{const secs=marks.length>1&&marks[1]-marks[0]<60000;const hm2=secs?(t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'}).replace(/\s?[AP]M/i,'')):hm;x.font=F(11);x.fillStyle=C.text;x.textBaseline='alphabetic';let last=-99;
+  const tAxis=(t0,t1,Xt,marks)=>{const secs=marks.length>1&&marks[1]-marks[0]<60000,gap=marks.length>1?marks[1]-marks[0]:0;const hm2=gap>=864e5?(t=>new Date(t).toLocaleDateString([], {month:'short',day:'numeric'})):t1-t0>=864e5?(t=>new Date(t).toLocaleString([], {weekday:'short',hour:'numeric'})):secs?(t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'}).replace(/\s?[AP]M/i,'')):hm;x.font=F(11);x.fillStyle=C.text;x.textBaseline='alphabetic';let last=-99;
     for(const t of marks){const xx=Xt(t),s=hm2(t),tw=x.measureText(s).width,lx=Math.max(0,Math.min(PW-tw,xx-tw/2));if(lx<last+8)continue;x.fillStyle=new Date(t).getMinutes()===0&&new Date(t).getSeconds()===0?C.ink:C.text;x.fillText(s,lx,H-6);last=lx+tw}};
   const tags=[];const tag=(v,y,bg,fg,lab,lc)=>tags.push({v,y,bg,fg,lab,lc});
   const drawTags=()=>{tags.sort((a,b)=>a.y-b.y);for(let i=1;i<tags.length;i++)if(tags[i].y-tags[i-1].y<20)tags[i].y=tags[i-1].y+20;
@@ -757,10 +763,11 @@ function draw(){if(!detailOpen)return;
 
   /* line views */
   let mins=st.tf,now=Date.now(),round=mins===0,hour=mins===4,hs=Math.floor(now/3600000)*3600000,from=round?rStart(now):hour?hs:now-mins*60000,tEnd=round?rEnd(now):hour?hs+3600000:now,tg=round||mins<=15?target(c):0,
-    pts=(mins<=1&&!hour?c.ticks.concat(round?c.series.filter(q=>q[0]<(c.ticks[0]||[now])[0]):[]).sort((a,b)=>a[0]-b[0]):c.series).filter(p=>p[0]>=from);
+    pts=(LONG[mins]?(loadLong(c,mins),(c.long&&c.long[mins]?c.long[mins].pts:[]).slice()):mins<=1&&!hour?c.ticks.concat(round?c.series.filter(q=>q[0]<(c.ticks[0]||[now])[0]):[]).sort((a,b)=>a[0]-b[0]):c.series).filter(p=>p[0]>=from);
   if(mins<=1&&!hour&&!round&&pts.length>2){const bk=new Map();for(const q of pts){const k=Math.floor(q[0]/1000)*1000,v=bk.get(k);if(v){v[1]+=q[1];v[2]++}else bk.set(k,[k+500,q[1],1])}pts=[...bk.values()].map(v=>[v[0],v[1]/v[2]])}  /* Live: one point per second, so the line is smooth */
   if(c.price){if(!pts.length)pts.push([from,c.price]);else if(pts[0][0]>from+5000)pts.unshift([from,pts[0][1]]);pts.push([now,c.price])}
-  const lab=TF.find(t=>t[0]===mins)[2];
+  let lab=TF.find(t=>t[0]===mins)[2];if(LONG[mins]&&pts.length>1&&pts[0][0]>from+mins*60000*.15&&!simSet.has(c.s)){const d=(now-pts[0][0])/864e5;lab+=` (only ${d>=1?Math.round(d)+' days':Math.round(d*24)+' hours'} of history available)`}
+  if(LONG[mins]&&simSet.has(c.s)){note.textContent=lab;return empty('Long-range charts need live prices')}
   if(pts.length<2){note.textContent=lab;return empty('Chart builds as prices arrive…')}
   const ch=(pts[pts.length-1][1]/pts[0][1]-1)*100;note.innerHTML=`${lab} · <span class="${ch>=0?'up':'down'}">${pct(ch)}</span>`;
   let lo=Infinity,hi=-Infinity;pts.forEach(p=>{lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])});myB.forEach(b=>{const v=b.px||b.p0;lo=Math.min(lo,v);hi=Math.max(hi,v)});if(tg){lo=Math.min(lo,tg);hi=Math.max(hi,tg)}if(avg){lo=Math.min(lo,avg);hi=Math.max(hi,avg)}trs.forEach(h=>{if(h.t>=from){lo=Math.min(lo,h.p);hi=Math.max(hi,h.p)}});
@@ -778,7 +785,7 @@ function draw(){if(!detailOpen)return;
   path();x.lineTo(X(pts.length-1),PT+PH);x.lineTo(X(0),PT+PH);x.closePath();x.fillStyle=g;x.fill();
   path();x.strokeStyle=col;x.lineWidth=2;x.lineJoin='round';x.lineCap='round';x.stroke();
   /* time axis */
-  {const span=tEnd-t0,steps=span>=900000?[900000,1800000,3600000]:span<=180000?[10000,15000,30000,60000]:[60000,120000,300000],step=steps.find(q=>PW/(span/q)>=(step0=>step0<60000?64:54)(q))||steps[steps.length-1],ms=[];
+  {const span=tEnd-t0,steps=span>=864e5?[3*36e5,6*36e5,12*36e5,864e5,2*864e5,7*864e5]:span>=900000?[900000,1800000,3600000,2*36e5,3*36e5]:span<=180000?[10000,15000,30000,60000]:[60000,120000,300000],step=steps.find(q=>PW/(span/q)>=(step0=>step0<60000?64:54)(q))||steps[steps.length-1],ms=[];
    for(let t=Math.ceil(t0/step)*step;t<=tEnd;t+=step)ms.push(t);if(round&&!ms.includes(tEnd))ms.push(tEnd);tAxis(t0,tEnd,Xt,ms)}
   /* quarter results (hour view) */
   if(hour){x.font=F(11,1);for(let q=0;q<4;q++){const qs=hs+q*BET_MS,qe=qs+BET_MS;if(qs>now)break;const cur=qe>now,o=priceNear(c,qs)||(q===0?pts[0][1]:0),cl=cur?c.price:priceNear(c,qe);
@@ -794,7 +801,7 @@ function draw(){if(!detailOpen)return;
   /* scrubbing */
   if(hov&&hov.x<=PW){const tx=t0+hov.x/PW*(tEnd-t0);let bi=0,bd=Infinity;pts.forEach((p,i)=>{const d=Math.abs(p[0]-tx);if(d<bd){bd=d;bi=i}});
     const p=pts[bi],xx=X(bi),yy=Y(p[1]),base=tg||pts[0][1],d=(p[1]/base-1)*100;hair(xx);x.beginPath();x.arc(xx,yy,5,0,7);x.fillStyle=col;x.fill();x.lineWidth=2;x.strokeStyle=C.surf;x.stroke();
-    showTip(xx,`<b>${money(p[1])}</b><span>${new Date(p[0]).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:mins<=5?'2-digit':undefined})} · <i class="${d>=0?'up':'down'}">${pct(d)}</i>${tg?' vs beat':''}</span>`)}
+    showTip(xx,`<b>${money(p[1])}</b><span>${mins>=720&&LONG[mins]?new Date(p[0]).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):new Date(p[0]).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:mins<=5?'2-digit':undefined})} · <i class="${d>=0?'up':'down'}">${pct(d)}</i>${tg?' vs beat':''}</span>`)}
   else tip.hidden=true}
 cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){hov={x:e.offsetX};draw()}});
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.pressure>0||hov){hov={x:e.offsetX};draw()}});
