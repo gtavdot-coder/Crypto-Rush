@@ -780,12 +780,15 @@ revoke execute on function public.claim_nickname(text), public.import_wallet(num
   public.claim_bonus(), public.start_over(), public.my_state() from anon, public;
 
 ------------------------------------------------------------------
--- Rush Slots "To the Moon": play money, 3 reels x 3 rows, 5 lines. The server spins, so nobody can pick results.
--- Symbols (weight of 64): 0 rocket = wild (1), 1 moon = scatter (3), 2 diamond (4), 3 gold bar (8), 4 bull (9), 5 bear (12), 6 coin (27)
--- 3 on a line pays (x line bet, line bet = bet / 5): diamond 100, gold 50, bull 20, bear 10, coin 5. Rockets stand in for any symbol but the moon.
--- 3 rockets on a line win the jackpot: bet/100 of the pool (all of it from a $100 bet). 1% of every paid spin goes into the pool.
--- Moons anywhere pay x total bet: 2 = 1, 3 = 2, 4 = 10, 5+ = 50, and 3 or more also give 8 free spins at the same bet.
--- Paid spins pay back 90% over time: 89.01% from the table (worked out exactly, free spins included) plus the 1% that flows back out of the jackpot. Earned spins are extra on top.
+-- Rush Slots "Tiger Rush" (v7): play money, 5 reels x 3 rows, 243 ways. The server spins, so nobody can pick results.
+-- Symbols: 0 wild (reels 2-4 only), 1 gold coin (scatter), 2 white tiger (rare, top pay), 3 tiger, 4 leopard, 5 eagle, 6 A, 7 K, 8 Q, 9 J, 10 ten.
+-- Weights per cell: reels 1 and 5 = 0,3,2,3,6,6,8,8,13,13,13 (of 75); reels 2-4 = 4,3,2,3,6,6,8,8,13,13,13 (of 79).
+-- Ways: a symbol on reels 1, 2, 3 (and 4, 5) side by side, any row, pays x total bet times the number of ways:
+--   white tiger 1 / 5 / 25, tiger 0.8 / 3 / 10, leopard 0.6 / 2 / 6, eagle 0.5 / 1.5 / 5, A and K 0.25 / 0.6 / 2, Q J 10 0.2 / 0.5 / 1.5.
+-- 3 or more gold coins anywhere give 8 free spins at the same bet (they can win more).
+-- Jackpots, rolled on every paid or earned spin: MINI 5x bet (1 in 150), MINOR 20x (1 in 1,500), MAJOR 100x (1 in 20,000),
+-- GRAND = bet/100 of the pool, all of it from a $100 bet (1 in 150,000). 1% of every paid spin goes into the pool (never under $5,000).
+-- Paid spins pay back 90% over time: 83.84% from the ways and free spins (worked out exactly), 5.17% from the fixed jackpots, 1% through the pool.
 -- The client (index.html, SLOT) uses the same table. Change both together.
 ------------------------------------------------------------------
 create table if not exists public.spins (
@@ -833,24 +836,21 @@ create table if not exists public.free_guess (
 create index if not exists free_guess_user on public.free_guess(user_id, at desc);
 alter table public.free_guess enable row level security;
 
-create or replace function public._reel() returns int
+drop function if exists public._reel();
+create or replace function public._reel(reel int) returns int
 language plpgsql volatile as $$
-declare r int := floor(random() * 64)::int;   -- weights 1,3,4,8,9,12,27
+declare w int[] := case when reel in (0, 4) then '{0,3,2,3,6,6,8,8,13,13,13}'::int[] else '{4,3,2,3,6,6,8,8,13,13,13}'::int[] end;
+        tot int := case when reel in (0, 4) then 75 else 79 end; r int; i int;
 begin
-  return case when r < 1 then 0 when r < 4 then 1 when r < 8 then 2 when r < 16 then 3
-              when r < 25 then 4 when r < 37 then 5 else 6 end;
+  r := floor(random() * tot)::int;
+  for i in 1 .. 11 loop
+    if r < w[i] then return i - 1; end if;
+    r := r - w[i];
+  end loop;
+  return 10;
 end $$;
 
-create or replace function public._slot_line(a int, b int, c int) returns int
-language plpgsql immutable as $$
-declare x int;
-begin
-  if a = 1 or b = 1 or c = 1 then return 0; end if;
-  if a = 0 and b = 0 and c = 0 then return 0; end if;   -- three rockets win the jackpot instead
-  x := case when a <> 0 then a when b <> 0 then b else c end;
-  if a in (0, x) and b in (0, x) and c in (0, x) then return (array[0, 0, 100, 50, 20, 10, 5])[x + 1]; end if;
-  return 0;
-end $$;
+drop function if exists public._slot_line(int, int, int);
 
 -- Hand out spins earned by playing: 3 per level, 2 per new badge, 1 per daily mission, 3 per duel won, 1 per 3 Up/Down wins. At most 20 a day.
 create or replace function public._slot_earn(u uuid) returns void
@@ -945,9 +945,9 @@ end $$;
 drop function if exists public.spin(numeric);
 create or replace function public.spin(bet numeric, use_earned boolean default false) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._play(); s record; g int[] := '{}'; kind text := 'cash'; i int; m int; tm numeric := 0;
-        w jsonb := '[]'; k int; sp numeric; fs int := 0; won numeric; left_cash numeric;
-        l0 int[] := '{0,1,2,0,2}'; l1 int[] := '{0,1,2,1,1}'; l2 int[] := '{0,1,2,2,0}'; jp boolean := false; jamt numeric := 0; jpool numeric;
+declare u uuid := public._play(); s record; g int[] := '{}'; kind text := 'cash'; i int; r int; sy int; c int; ways int; len int; tm numeric := 0;
+        w jsonb := '[]'; k int; fs int := 0; won numeric; left_cash numeric; jpool numeric; jamt numeric := 0; tier text; x float8;
+        pay numeric[] := '{0,0,1,5,25,0.8,3,10,0.6,2,6,0.5,1.5,5,0.25,0.6,2,0.25,0.6,2,0.2,0.5,1.5,0.2,0.5,1.5,0.2,0.5,1.5}';
 begin
   insert into public.slot_state(user_id) values (u) on conflict do nothing;
   select * into s from public.slot_state where user_id = u for update;
@@ -962,23 +962,35 @@ begin
     perform 1 from public.profiles where id = u and cash >= bet for update;
     if not found then raise exception 'Not enough cash'; end if;
   end if;
-  for i in 1..9 loop g := g || public._reel(); end loop;           -- g[reel*3 + row + 1]
-  for i in 1..5 loop
-    m := public._slot_line(g[l0[i] + 1], g[3 + l1[i] + 1], g[6 + l2[i] + 1]);
-    if g[l0[i] + 1] = 0 and g[3 + l1[i] + 1] = 0 and g[6 + l2[i] + 1] = 0 then jp := true; w := w || jsonb_build_object('l', i - 1, 'm', 0, 'jp', true); end if;
-    if m > 0 then w := w || jsonb_build_object('l', i - 1, 'm', m); tm := tm + m / 5.0; end if;
+  for r in 0 .. 4 loop for i in 1 .. 3 loop g := g || public._reel(r); end loop; end loop;   -- g[reel*3 + row + 1]
+  for sy in 2 .. 10 loop
+    ways := 1; len := 0;
+    for r in 0 .. 4 loop
+      c := (select count(*) from unnest(g[r*3+1 : r*3+3]) v(z) where z = sy or (z = 0 and r > 0));
+      exit when c = 0;
+      ways := ways * c; len := len + 1;
+    end loop;
+    if len >= 3 then
+      tm := tm + ways * pay[(sy - 2) * 3 + len];
+      w := w || jsonb_build_object('s', sy, 'n', len, 'ways', ways, 'm', ways * pay[(sy - 2) * 3 + len]);
+    end if;
   end loop;
-  k := (select count(*) from unnest(g) x where x = 1);
-  sp := case when k >= 5 then 50 when k = 4 then 10 when k = 3 then 2 when k = 2 then 1 else 0 end;
+  k := (select count(*) from unnest(g) v(z) where z = 1);
   if k >= 3 then fs := 8; end if;
   select j.pool into jpool from public.slot_jackpot j where id = 1 for update;
   if kind = 'cash' then jpool := jpool + bet * 0.01; end if;
-  if jp then
-    jamt := round(jpool * least(1, bet / 100), 2); jpool := jpool - jamt;
-    update public.slot_jackpot set last_amount = jamt, last_at = now(), last_nick = (select nickname from public.profiles where id = u) where id = 1;
+  if kind <> 'free' then
+    x := random();
+    tier := case when x < 1 / 150000.0 then 'GRAND' when x < 1 / 150000.0 + 1 / 20000.0 then 'MAJOR'
+                 when x < 1 / 150000.0 + 1 / 20000.0 + 1 / 1500.0 then 'MINOR' when x < 1 / 150000.0 + 1 / 20000.0 + 1 / 1500.0 + 1 / 150.0 then 'MINI' end;
+    if tier = 'GRAND' then
+      jamt := round(jpool * least(1, bet / 100), 2); jpool := jpool - jamt;
+      update public.slot_jackpot set last_amount = jamt, last_at = now(), last_nick = (select nickname from public.profiles where id = u) where id = 1;
+    elsif tier is not null then jamt := bet * case tier when 'MAJOR' then 100 when 'MINOR' then 20 else 5 end;
+    end if;
   end if;
   update public.slot_jackpot set pool = greatest(5000, round(jpool, 2)) where id = 1;   -- the pool never drops under $5,000
-  won := round(bet * (tm + sp), 2) + jamt;
+  won := round(bet * tm, 2) + jamt;
   update public.profiles set cash = cash - (case when kind = 'cash' then bet else 0 end) + won where id = u returning cash into left_cash;
   update public.slot_state set
     free_left = case when kind = 'free' then free_left - 1 else free_left end + fs,
@@ -986,11 +998,11 @@ begin
     earned = earned - (kind = 'earned')::int
   where user_id = u returning * into s;
   insert into public.spins(user_id, bet, reels, pay, kind) values (u, bet, g, won, kind);
-  return jsonb_build_object('grid', to_jsonb(g), 'wins', w, 'moons', k, 'scatter', sp, 'free_add', fs, 'kind', kind, 'bet', bet, 'jackpot', jamt, 'pool', greatest(5000, round(jpool, 2)),
-    'pay', won, 'cash', left_cash, 'free_left', s.free_left, 'free_bet', s.free_bet, 'earned', s.earned);
+  return jsonb_build_object('grid', to_jsonb(g), 'wins', w, 'coins', k, 'free_add', fs, 'kind', kind, 'bet', bet, 'jackpot', jamt, 'tier', tier,
+    'pool', greatest(5000, round(jpool, 2)), 'pay', won, 'cash', left_cash, 'free_left', s.free_left, 'free_bet', s.free_bet, 'earned', s.earned);
 end $$;
 
-revoke all on function public._reel(), public._slot_earn(uuid), public._guess_settle(uuid) from public, anon, authenticated;
+revoke all on function public._reel(int), public._slot_earn(uuid), public._guess_settle(uuid) from public, anon, authenticated;
 grant execute on function public.spin(numeric, boolean), public.my_slot(), public.claim_spins(), public.free_guess(text) to authenticated;
 revoke execute on function public.spin(numeric, boolean), public.my_slot(), public.claim_spins(), public.free_guess(text) from anon, public;
 grant execute on function public.jackpot_pool() to anon, authenticated;
