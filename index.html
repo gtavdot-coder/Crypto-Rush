@@ -34,7 +34,7 @@ h2{font-size:18px}
 .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;flex:none}
 .logo svg{width:28px;height:28px}
 .wal{margin-inline-start:auto;background:#ffffff10;border-radius:999px;padding:4px 14px;min-height:40px;display:grid;justify-items:end;line-height:1.2}
-.wal b{font-size:15px}.wal small{font-size:12px}
+.wal b{font-size:15px}.wal small{font-size:12px;grid-column:1/-1}.wal{grid-template-columns:auto auto;align-items:baseline}@media(max-width:430px){.wal{padding:4px 10px}.wal b{font-size:14px}#wIn{font-size:11px;margin-left:3px}}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--dim);flex:none}
 .dot.live{background:var(--up);box-shadow:0 0 0 4px #21d07a33}.dot.sim{background:var(--acc)}
 .ib{min-width:40px;min-height:40px;padding:0;display:grid;place-items:center;background:#ffffff10;border-radius:12px}
@@ -76,6 +76,7 @@ body[data-tab=home] #v-home,body[data-tab=markets] #v-markets,body[data-tab=pred
 .mv b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mv svg.sp{width:100%;height:34px;margin-top:4px}
 .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff;flex:none;letter-spacing:-.02em}
 .rows{display:grid;gap:2px}
+#wIn{font-style:normal;font-weight:700;font-size:12px;opacity:.75;margin-left:4px;white-space:nowrap}
 #pRush:not(:empty){margin-bottom:12px}
 .row{display:grid;grid-template-columns:40px minmax(0,1fr) 64px auto;gap:12px;align-items:center;text-align:start;background:transparent;padding:10px 8px;border-radius:16px;min-height:62px;font-weight:400;width:100%}
 .row:active{background:var(--panel2)}
@@ -376,7 +377,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 
 <header class="bar"><div class="wrap">
   <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#ffd23f"/><path d="M9 20l5-6 4 3 6-8" stroke="#1a1200" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Crypto Rush</span></div>
-  <button class="wal" id="wal" data-go="mine" aria-label="Your wallet"><b class="num" id="wTot">$10,000.00</b><small class="num" id="wPl">+$0.00</small></button>
+  <button class="wal" id="wal" data-go="mine" aria-label="Your wallet"><b class="num" id="wTot">$10,000.00</b><i class="num" id="wIn" hidden></i><small class="num" id="wPl">+$0.00</small></button>
   <span class="dot" id="dot" title="Price feed"></span>
   <button class="ib" id="slotBtn" aria-label="Slots"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="15" height="15" rx="3"/><path d="M6 9.5v6M10 9.5v6M14 9.5v6M20.5 6v7M20.5 13h-3"/><circle cx="20.5" cy="4.5" r="1.6" fill="currentColor"/></svg></button>
   <button class="ib acb acc-only" id="acctBtn" aria-label="Your account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span id="acctName">Sign in</span></button>
@@ -447,7 +448,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset" hidden>Bankrupt? Reset to $10,000</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
-    <footer>Crypto Rush v5.9 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v5.9.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -664,7 +665,8 @@ function spark(c,cls){const now=Date.now();let p=c.series.filter(q=>q[0]>now-360
   return `<svg class="${cls}" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="${p[p.length-1][1]>=p[0][1]?'#21d07a':'#ff5470'}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
 function row(c,sub){const ch=chg(c);return `<button class="row" data-s="${c.s}">${ic(c)}<span class="n"><b>${c.n}</b><span>${sub}</span></span>${spark(c,'sp')}<span class="p num"><b>${c.price?money(c.price):'—'}</b><span class="${ch==null?'dim':ch>=0?'up':'down'}">${ch==null?'':pct(ch)}</span></span></button>`}
 
-function rTop(){const w=worth(),pl=w-START;$('wTot').textContent=money(w,2);$('wPl').textContent=sgn(pl);$('wPl').className='num '+(pl>=0?'up':'down');
+function invested(){let v=0;for(const s in st.hold)if(st.hold[s].q>0)v+=st.hold[s].cost||0;for(const b of st.bets)v+=b.stake;for(const b of st.eb)v+=b.stake;if(online()){for(const p of V5.parlays)if(p.status==='open')v+=+p.stake;for(const d of V5.duels)if(d.status==='active'||(d.status==='pending'&&d.mine_sent))v+=+d.wager}return v}
+function rTop(){const w=worth(),pl=w-START,iv=invested();$('wTot').textContent=money(st.cash,2);$('wIn').hidden=!(iv>=.005);$('wIn').textContent='('+money(iv,iv>=1000?0:2)+')';$('wal').title=`Cash ${money(st.cash,2)} · put in ${money(iv,2)} · total value ${money(w,2)}`;$('wPl').textContent=sgn(pl);$('wPl').className='num '+(pl>=0?'up':'down');
   const n=st.bets.length+st.eb.length;$('bBadge').hidden=!n;$('bBadge').textContent=n}
 function rHome(){const w=worth(),pl=w-START,ri=rankOf(w),nx=RANKS[ri+1];rV5Home();
   $('hTot').textContent=money(w,2);$('hRank').textContent=RANKS[ri][1];$('hPl').textContent=sgn(pl)+' all time';$('hCash').textContent='Cash '+money(st.cash,2);
