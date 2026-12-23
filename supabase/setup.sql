@@ -73,6 +73,8 @@ create table if not exists public.bets (
 alter table public.bets add column if not exists entry numeric;
 alter table public.profiles add column if not exists hidden boolean not null default false;
 alter table public.profiles add column if not exists is_admin boolean not null default false;
+alter table public.profiles add column if not exists banned boolean not null default false;      -- until the owner lifts it
+alter table public.profiles add column if not exists suspended_until timestamptz;                 -- lifts by itself
 alter table public.profiles add column if not exists last_seen timestamptz;
 create index if not exists bets_user on public.bets(user_id, status, round_end);
 
@@ -365,6 +367,18 @@ begin
   if not exists (select 1 from public.profiles where id = u) then raise exception 'Pick a nickname first'; end if;
   return u;
 end $$;
+-- Like _me(), but also refuses banned or suspended players. Used by everything that plays or moves money.
+create or replace function public._play() returns uuid
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); pr record;
+begin
+  select banned, suspended_until into pr from public.profiles where id = u;
+  if pr.banned then raise exception 'Your account is banned. Contact the owner.'; end if;
+  if pr.suspended_until > now() then
+    raise exception 'Your account is suspended until % (Central time).', to_char(pr.suspended_until at time zone 'America/Chicago', 'Mon DD, HH12:MI AM'); end if;
+  return u;
+end $$;
+revoke execute on function public._play() from public, anon, authenticated;
 
 ------------------------------------------------------------------
 -- Player actions
@@ -398,7 +412,7 @@ end $$;
 -- Bring a guest wallet over once. Capped at $100,000 so edited wallets can't top the board.
 create or replace function public.import_wallet(cash numeric, hold jsonb) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me(); total numeric := greatest(coalesce(cash,0),0); h record; p numeric;
+declare u uuid := public._play(); total numeric := greatest(coalesce(cash,0),0); h record; p numeric;
 begin
   if (select imported from public.profiles where id = u) then raise exception 'Wallet already brought over'; end if;
   if exists (select 1 from public.trades where user_id = u) or exists (select 1 from public.bets where user_id = u) then
@@ -421,7 +435,7 @@ end $$;
 
 create or replace function public.buy(s text, usd numeric) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me(); p numeric; q numeric;
+declare u uuid := public._play(); p numeric; q numeric;
 begin
   if usd is null or usd <= 0 then raise exception 'Enter an amount'; end if;
   perform 1 from public.profiles where id = u and cash >= usd - 0.000001 for update;
@@ -437,7 +451,7 @@ end $$;
 -- Sell by dollar amount; selling (nearly) everything sells it all
 create or replace function public.sell(s text, usd numeric) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me(); h record; p numeric; q numeric; got numeric;
+declare u uuid := public._play(); h record; p numeric; q numeric; got numeric;
 begin
   select * into h from public.holdings where user_id = u and sym = s for update;
   if not found or h.q <= 0 then raise exception 'You don''t own any %', s; end if;
@@ -460,7 +474,7 @@ end $$;
 drop function if exists public.place_bet(text, text, numeric);
 create or replace function public.place_bet(s text, dir text, stake numeric, secs int default 900) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me(); rs timestamptz; re timestamptz;
+declare u uuid := public._play(); rs timestamptz; re timestamptz;
         tgt numeric; cur numeric; p float8; up int; cc int; n numeric; new_id bigint;
 begin
   if secs not in (900, 3600, 86400) then raise exception 'Pick 15 min, 1 hour or daily'; end if;
@@ -485,7 +499,7 @@ end $$;
 -- Sell a 15 minute position before the round ends, at the bid (1 cent under the chance)
 create or replace function public.cash_out(bet_id bigint) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me(); b record; cur numeric; p float8; bid int; v numeric; r jsonb;
+declare u uuid := public._play(); b record; cur numeric; p float8; bid int; v numeric; r jsonb;
 begin
   select * into b from public.bets where id = bet_id and user_id = u and status = 'open' for update;
   if not found then raise exception 'That position is already closed'; end if;
@@ -530,7 +544,7 @@ end $$;
 
 create or replace function public.claim_bonus() returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me(); d date := (now() at time zone 'utc')::date;
+declare u uuid := public._play(); d date := (now() at time zone 'utc')::date;
 begin
   update public.profiles set cash = cash + 500, bonus_day = d where id = u and (bonus_day is null or bonus_day < d);
   if not found then raise exception 'Bonus already claimed today'; end if;
@@ -539,7 +553,7 @@ end $$;
 
 create or replace function public.start_over() returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me();
+declare u uuid := public._play();
 begin
   if (select cash from public.profiles where id = u) >= 100
      or exists (select 1 from public.holdings where user_id = u and q > 0)
@@ -565,7 +579,7 @@ begin
   update public.profiles set last_seen = now() where id = u returning * into pr;
   if not found then return jsonb_build_object('nickname', null); end if;
   return jsonb_build_object(
-    'nickname', pr.nickname::text, 'cash', pr.cash, 'imported', pr.imported, 'is_admin', pr.is_admin, 'hidden', pr.hidden,
+    'nickname', pr.nickname::text, 'cash', pr.cash, 'imported', pr.imported, 'is_admin', pr.is_admin, 'hidden', pr.hidden, 'banned', pr.banned, 'suspended_until', case when pr.suspended_until > now() then pr.suspended_until end,
     'requests', (select count(*) from public.friendships f where f.b = u and f.status = 'pending'), 'created_at', pr.created_at,
     'bonus_ready', pr.bonus_day is null or pr.bonus_day < (now() at time zone 'utc')::date,
     'hold', coalesce((select jsonb_object_agg(sym, jsonb_build_object('q', q, 'cost', cost)) from public.holdings where user_id = u and q > 0), '{}'),
@@ -622,7 +636,7 @@ language sql stable security definer set search_path = public, extensions as $$
          + coalesce((select sum(e.stake) from public.ebets e where e.user_id = p.id and e.status = 'open'), 0)
          + coalesce((select sum(x.stake) from public.parlays x where x.user_id = p.id and x.status = 'open'), 0)
          + coalesce((select sum(d.wager) from public.duels d where (d.a = p.id and d.status in ('pending','active')) or (d.b = p.id and d.status = 'active')), 0),
-         p.created_at, p.hidden
+         p.created_at, p.hidden or p.banned
   from public.profiles p $$;
 
 -- board: 'value' (total value), 'week' (profit on trades and markets closed in the last 7 days), 'wins' (15 min win rate, 5+ markets)
@@ -637,14 +651,14 @@ begin
       from (select p.nickname::text nickname, count(*) n,
                    round(100.0 * count(*) filter (where b.status = 'win') / nullif(count(*) filter (where b.status in ('win','lose')),0), 1) rate
             from public.bets b join public.profiles p on p.id = b.user_id
-            where b.status in ('win','lose') and not p.hidden group by p.nickname having count(*) >= 5) s
+            where b.status in ('win','lose') and not p.hidden and not p.banned group by p.nickname having count(*) >= 5) s
       order by rate desc, n desc limit lim) t;
   elsif board = 'week' then
     select coalesce(jsonb_agg(x order by rk), '[]') into r from (
       select row_number() over (order by g desc) rk, jsonb_build_object('rank', row_number() over (order by g desc), 'nickname', nickname, 'score', round(g, 2)) x
       from (select p.nickname::text nickname, sum(r.pay - r.stake) g
             from public.results r join public.profiles p on p.id = r.user_id
-            where r.at >= public._week_start() and r.kind in ('sell','bet','ebet','parlay','duel') and not p.hidden group by p.nickname) s
+            where r.at >= public._week_start() and r.kind in ('sell','bet','ebet','parlay','duel') and not p.hidden and not p.banned group by p.nickname) s
       order by g desc limit lim) t;
   else
     select coalesce(jsonb_agg(x order by rk), '[]') into r from (
@@ -664,7 +678,7 @@ begin
   select case when v.hidden then null else count(*) + 1 end into rk from public._values() x where x.value > v.value and not x.hidden;
   return jsonb_build_object(
     'nickname', v.nickname, 'value', round(v.value, 2), 'friend', public._fstatus(pid), 'gain', round(v.value - 10000, 2), 'rank', rk,
-    'players', (select count(*) from public.profiles where not hidden), 'hidden', v.hidden, 'since', v.created_at,
+    'players', (select count(*) from public.profiles where not hidden and not banned), 'hidden', v.hidden, 'since', v.created_at,
     'trades', (select count(*) from public.trades where user_id = pid),
     'won',  (select count(*) from public.bets where user_id = pid and status = 'win'),
     'lost', (select count(*) from public.bets where user_id = pid and status = 'lose'),
@@ -720,7 +734,7 @@ end $$;
 
 create or replace function public.spin(bet numeric) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me(); a int := public._reel(); b int := public._reel(); c int := public._reel();
+declare u uuid := public._play(); a int := public._reel(); b int := public._reel(); c int := public._reel();
         d int; mult numeric := 0; won numeric; left_cash numeric;
 begin
   if bet is null or bet < 1 then raise exception 'Minimum bet is $1'; end if;
@@ -765,6 +779,65 @@ end $$;
 grant execute on function public.admin_cash(numeric, numeric) to authenticated;
 revoke execute on function public.admin_cash(numeric, numeric) from anon, public;
 
+-- Owner tools for other players: find, give or remove money, suspend for a while, ban. All undoable; nothing is deleted.
+create or replace function public._owner() returns uuid
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare u uuid := public._me();
+begin
+  if not coalesce((select is_admin from public.profiles where id = u), false) then raise exception 'Owner only'; end if;
+  return u;
+end $$;
+create or replace function public._target_player(nick text) returns uuid
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare t uuid;
+begin
+  select id into t from public.profiles where lower(nickname::text) = lower(trim(nick));
+  if t is null then raise exception 'No player called %', nick; end if;
+  if (select is_admin from public.profiles where id = t) then raise exception 'That is an owner account'; end if;
+  return t;
+end $$;
+create or replace function public.admin_players(q text default '') returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  perform public._owner();
+  return coalesce((select jsonb_agg(x order by x->>'nickname') from (
+    select jsonb_build_object('nickname', p.nickname::text, 'cash', p.cash, 'value', round(v.value, 2), 'banned', p.banned,
+             'suspended_until', case when p.suspended_until > now() then p.suspended_until end, 'last_seen', p.last_seen, 'since', p.created_at) x
+    from public.profiles p join public._values() v on v.id = p.id
+    where not p.is_admin and (coalesce(q, '') = '' or p.nickname::text ilike '%' || q || '%')
+    order by p.last_seen desc nulls last limit 30) z), '[]');
+end $$;
+create or replace function public.admin_player_cash(nick text, amount numeric) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare t uuid; c numeric;
+begin
+  perform public._owner(); t := public._target_player(nick);
+  if amount is null or amount = 0 or abs(amount) > 1000000000 then raise exception 'Pick an amount up to $1,000,000,000'; end if;
+  update public.profiles set cash = greatest(0, round(cash + amount, 2)) where id = t returning cash into c;
+  return jsonb_build_object('nickname', nick, 'cash', c);
+end $$;
+create or replace function public.admin_suspend(nick text, hours numeric) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare t uuid; un timestamptz;
+begin
+  perform public._owner(); t := public._target_player(nick);
+  if hours is null or hours < 0 or hours > 24 * 365 then raise exception 'Pick 0 to 8760 hours'; end if;
+  un := case when hours = 0 then null else now() + make_interval(secs => (hours * 3600)::double precision) end;
+  update public.profiles set suspended_until = un where id = t;
+  return jsonb_build_object('nickname', nick, 'suspended_until', un);
+end $$;
+create or replace function public.admin_ban(nick text, ban boolean) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare t uuid;
+begin
+  perform public._owner(); t := public._target_player(nick);
+  update public.profiles set banned = coalesce(ban, false) where id = t;
+  return jsonb_build_object('nickname', nick, 'banned', coalesce(ban, false));
+end $$;
+revoke execute on function public._owner(), public._target_player(text) from public, anon, authenticated;
+grant execute on function public.admin_players(text), public.admin_player_cash(text, numeric), public.admin_suspend(text, numeric), public.admin_ban(text, boolean) to authenticated;
+revoke execute on function public.admin_players(text), public.admin_player_cash(text, numeric), public.admin_suspend(text, numeric), public.admin_ban(text, boolean) from anon, public;
+
 ------------------------------------------------------------------
 -- Friends: requests (send / accept / deny), friends list, friends leaderboard
 ------------------------------------------------------------------
@@ -805,7 +878,7 @@ end $$;
 
 create or replace function public.friend_request(nick text) returns text
 language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me(); o uuid := public._pid(nick); st text;
+declare u uuid := public._play(); o uuid := public._pid(nick); st text;
 begin
   if o is null then raise exception 'No player called %', nick; end if;
   if o = u then raise exception 'That''s you!'; end if;
@@ -1133,7 +1206,7 @@ end $$;
 
 create or replace function public.place_ebet(kind text, mkt text, mdate text, side text, stake numeric) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me(); pr record; cc int; n numeric; new_id bigint;
+declare u uuid := public._play(); pr record; cc int; n numeric; new_id bigint;
 begin
   if stake is null or stake <= 0 then raise exception 'Enter an amount'; end if;
   if stake > 100000 then raise exception 'Max $100,000 per bet'; end if;
@@ -1152,7 +1225,7 @@ end $$;
 
 create or replace function public.cash_ebet(bet_id bigint) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me(); b record; pr record; bid int; v numeric; r jsonb;
+declare u uuid := public._play(); b record; pr record; bid int; v numeric; r jsonb;
 begin
   select * into b from public.ebets where id = bet_id and user_id = u and status = 'open' for update;
   if not found then raise exception 'That position is already closed'; end if;
@@ -1372,7 +1445,7 @@ begin
 end $$;
 create or replace function public.duel_challenge(nick text, wager numeric default 0, mins int default 15) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me(); o uuid := public._pid(nick); new_id bigint;
+declare u uuid := public._play(); o uuid := public._pid(nick); new_id bigint;
 begin
   if o is null or o = u then raise exception 'Pick a friend'; end if;
   if o not in (select public._friend_ids(u)) then raise exception 'You can only duel friends'; end if;
@@ -1389,7 +1462,7 @@ begin
 end $$;
 create or replace function public.duel_respond(duel_id bigint, accept boolean) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me(); d record;
+declare u uuid := public._play(); d record;
 begin
   perform public._duel_settle(duel_id);
   select * into d from public.duels where id = duel_id and b = u and status = 'pending' for update;
@@ -1447,7 +1520,7 @@ end $$;
 -- ---------- Parlays: 2 to 6 picks from sports, weather and Up/Down rounds. All must win. ----------
 create or replace function public.place_parlay(legs jsonb, stake numeric) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me(); l jsonb; out_legs jsonb := '[]'; keys text[] := '{}'; k text; mult numeric := 1; cc int; pr record;
+declare u uuid := public._play(); l jsonb; out_legs jsonb := '[]'; keys text[] := '{}'; k text; mult numeric := 1; cc int; pr record;
         secs int; rs timestamptz; re timestamptz; tgt numeric; cur numeric; p float8; new_id bigint; nm text;
 begin
   if jsonb_typeof(legs) <> 'array' or jsonb_array_length(legs) < 2 or jsonb_array_length(legs) > 6 then raise exception 'A parlay needs 2 to 6 picks'; end if;
@@ -1582,7 +1655,7 @@ begin
 end $$;
 create or replace function public.mission_claim(code text) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me(); d date := public._cday(); since timestamptz := d::timestamp at time zone 'America/Chicago'; m record;
+declare u uuid := public._play(); d date := public._cday(); since timestamptz := d::timestamp at time zone 'America/Chicago'; m record;
 begin
   select * into m from (select * from public._missions() x order by md5(x.code || d) limit 3) t where t.code = mission_claim.code;
   if not found then raise exception 'That mission isn''t on today''s list'; end if;
@@ -1635,7 +1708,7 @@ begin
     select id, (pw at time zone 'America/Chicago')::date, rk, g from (
       select p.id, sum(r.pay - r.stake) g, row_number() over (order by sum(r.pay - r.stake) desc) rk
       from public.results r join public.profiles p on p.id = r.user_id
-      where r.at >= pw and r.at < ws and r.kind in ('sell','bet','ebet','parlay','duel') and not p.hidden
+      where r.at >= pw and r.at < ws and r.kind in ('sell','bet','ebet','parlay','duel') and not p.hidden and not p.banned
       group by p.id having sum(r.pay - r.stake) > 0) s where rk <= 3
   on conflict do nothing;
 end $$;
