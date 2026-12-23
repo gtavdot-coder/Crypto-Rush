@@ -35,6 +35,7 @@ h2{font-size:18px}
 .logo svg{width:28px;height:28px}
 .wal{margin-inline-start:auto;background:#ffffff10;border-radius:999px;padding:4px 14px;min-height:40px;display:grid;justify-items:end;line-height:1.2}
 .wal b{font-size:15px}.wal small{font-size:12px;grid-column:1/-1}.wal{grid-template-columns:auto auto;align-items:baseline}@media(max-width:430px){.wal{padding:4px 10px}.wal b{font-size:14px}#wIn{font-size:11px;margin-left:3px}}
+.wal{min-width:0;max-width:100%;overflow:hidden;white-space:nowrap}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--dim);flex:none}
 .dot.live{background:var(--up);box-shadow:0 0 0 4px #21d07a33}.dot.sim{background:var(--acc)}
 .ib{min-width:40px;min-height:40px;padding:0;display:grid;place-items:center;background:#ffffff10;border-radius:12px}
@@ -275,7 +276,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 .pos .pb{display:flex;gap:6px}.pos .co{margin:0;min-height:40px;padding:0 14px}.flip{min-height:40px;padding:0 12px;background:var(--panel2);font-size:13px}
 .qs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}
 .qc{background:var(--bg);border-radius:12px;padding:6px 4px;text-align:center;display:grid;line-height:1.2}
-.qc small{font-size:11px;color:var(--dim)}.qc b{font-size:14px}.qc.now{outline:2px solid var(--acc)}.qc .live{font-size:11px}.qc .live::before{width:6px;height:6px}
+.qc small{font-size:11px;color:var(--dim)}.qc b{font-size:14px}.qc.now{outline:2px solid var(--acc)}.qc .live{font-size:11px}.qc .live::before{width:6px;height:6px}.qc .live{justify-content:center}
 .mtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0 0}
 .mtabs button{background:var(--bg);font-size:14px}.mtabs button[aria-pressed=true]{background:var(--panel2);color:var(--acc)}
 .kv{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--dim);margin-top:8px}.kv b{color:var(--ink);font-size:16px}.kv b.big{font-size:26px}
@@ -408,7 +409,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 .tface{width:clamp(78px,22vw,118px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#f7931a55,#f7931a00 70%)}
 .tface svg{width:100%;height:100%;filter:drop-shadow(0 6px 10px #000a)}
 .ttitle{display:grid;line-height:.95;font-weight:900;font-size:clamp(30px,9vw,54px);letter-spacing:.04em;font-style:italic}
-.ttitle span{background:linear-gradient(180deg,#fff7d6,#ffcf3a 55%,#ff8a1f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #6a1a8a) drop-shadow(0 0 10px #ff7ad955)}
+.ttitle span{padding-right:.14em;margin-right:-.14em;background:linear-gradient(180deg,#fff7d6,#ffcf3a 55%,#ff8a1f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #6a1a8a) drop-shadow(0 0 10px #ff7ad955)}
 .ttitle span+span{background:linear-gradient(180deg,#ffd6f4,#ff5fd0 55%,#a020c8);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 3px 0 #3a0a50)}
 .mscene.tg .mwin-wrap{padding:6px;border-radius:20px;background:linear-gradient(180deg,#ffe08a,#c98a10 45%,#ffe08a 60%,#9a5a00)}
 .mscene.tg .mreels{--h:clamp(56px,15.5vw,96px);grid-template-columns:repeat(5,1fr);gap:5px;padding:5px;border-radius:15px;background:#090415}
@@ -421,8 +422,9 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 .tmeter{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
 .tmeter div{display:grid;justify-items:center;background:#000a;border:1px solid #ffcf5a55;border-radius:12px;padding:4px 2px}
 .tmeter span{font-size:10px;font-weight:900;letter-spacing:.14em;color:#ffcf5a}.tmeter b{font-size:15px;color:#fff}
-.tmeter b small{display:block;text-align:center;font-size:10px;font-weight:600;color:#cfc6ef}
+.tmeter b{text-align:center}.tmeter b small{display:block;text-align:center;font-size:10px;font-weight:600;color:#cfc6ef}
 .sden{grid-template-columns:repeat(6,1fr)!important}.sden button{padding-left:0;padding-right:0}
+.smax{display:grid;place-items:center;line-height:1;gap:1px}.smax small{font-size:9px;font-weight:900;letter-spacing:.1em}
 .sdl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:2px 2px 6px}.sden{margin-bottom:10px}
 .amt.crd{display:grid;place-items:center;gap:0;padding:4px 0}.amt.crd b{font-size:26px;line-height:1.1}.amt.crd small{font-size:11px;color:var(--dim)}
 .mscene.tg .mres{min-height:46px;margin:6px 0 0}
@@ -540,7 +542,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
     <div class="head"><h2>How it works</h2></div>
     <div class="card hiw"><b>15 minute, 1 hour and daily markets</b><p class="dim">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. For coins, the price to beat is the average price over the minute before the round starts, and the result is the average over its last minute, like Kalshi. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p></div>
-    <footer>Crypto Rush v7.3 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v7.3.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -633,7 +635,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="schips sden" id="sDen" role="group" aria-label="Denomination"><button data-den=".01">1¢</button><button data-den=".05">5¢</button><button data-den=".25">25¢</button><button data-den="1">$1</button><button data-den="5">$5</button><button data-den="25">$25</button></div>
     <div class="sbet"><button id="sMinus" aria-label="Fewer credits">−</button><div class="amt crd"><b class="num" id="sCr">20</b><small>credits</small></div><button id="sPlus" aria-label="More credits">+</button></div>
     <div class="mline dim" id="sLine"></div>
-    <div class="schips" id="sChips" role="group" aria-label="Bet in credits"><button data-sb="20">20</button><button data-sb="40">40</button><button data-sb="80">80</button><button data-sb="200">200</button><button data-sb="400">400 MAX</button></div>
+    <div class="schips" id="sChips" role="group" aria-label="Bet in credits"><button data-sb="20">20</button><button data-sb="40">40</button><button data-sb="80">80</button><button data-sb="200">200</button><button data-sb="400" class="smax">400<small>MAX</small></button></div>
     <button class="spinb" id="spinB">SPIN</button>
     <div class="mopt"><button id="sFast" aria-pressed="false">⚡ Fast spin</button><button id="sAuto">Auto spin</button></div>
     <div class="mauto" id="sAutoM" hidden><span class="dim">Spin</span><button data-auto="10">10</button><button data-auto="25">25</button><button data-auto="50">50</button><button data-auto="100">100</button><span class="dim">times</span></div>
@@ -812,7 +814,7 @@ function row(c,sub){const ch=chg(c);return `<button class="row" data-s="${c.s}">
 
 function invested(){let v=0;for(const s in st.hold)if(st.hold[s].q>0)v+=st.hold[s].cost||0;for(const b of st.bets)v+=b.stake;for(const b of st.eb)v+=b.stake;if(online()){for(const p of V5.parlays)if(p.status==='open')v+=+p.stake;for(const d of V5.duels)if(d.status==='active'||(d.status==='pending'&&d.mine_sent))v+=+d.wager}return v}
 function liveWorth(){let w=worth();for(const b of st.bets){if(M[b.s]?.price)w+=cashValue(b)-b.stake}for(const b of st.eb){const v=eWorth(b);if(v!=null)w+=v-b.stake}return w}
-function rTop(){$('lowCash').hidden=!(st.cash<100);const w=liveWorth(),pl=w-START,iv=invested();$('wTot').textContent=money(st.cash,2);$('wIn').hidden=!(iv>=.005);$('wIn').textContent='('+money(iv,iv>=1000?0:2)+')';$('wal').title=`Cash ${money(st.cash,2)} · put in ${money(iv,2)} · total value ${money(w,2)}`;$('wPl').textContent=sgn(pl);$('wPl').className='num '+(pl>=0?'up':'down');
+function rTop(){$('lowCash').hidden=!(st.cash<100);const w=liveWorth(),pl=w-START,iv=invested();const nar=innerWidth<480,big=Math.max(st.cash,Math.abs(pl))>=1e5;$('wTot').textContent=money(st.cash,nar&&big?0:2);$('wIn').hidden=!(iv>=.005);$('wIn').textContent='('+money(iv,iv>=1000||(nar&&big&&iv>=100)?0:2)+')';$('wal').title=`Cash ${money(st.cash,2)} · put in ${money(iv,2)} · total value ${money(w,2)}`;$('wPl').textContent=nar&&big?(pl>=0?'+':'−')+money(Math.abs(pl),0):sgn(pl);$('wPl').className='num '+(pl>=0?'up':'down');
   const n=st.bets.length+st.eb.length;$('bBadge').hidden=!n;$('bBadge').textContent=n}
 function rHome(){const w=worth(),pl=w-START,ri=rankOf(w),nx=RANKS[ri+1];rV5Home();
   $('hTot').textContent=money(w,2);$('hRank').textContent=RANKS[ri][1];$('hPl').textContent=sgn(pl)+' all time';$('hCash').textContent='Cash '+money(st.cash,2);
@@ -929,7 +931,7 @@ function draw(){if(!detailOpen)return;
     myB.forEach(b=>{const v=b.px||b.p0,yy=Y(v),xs=Xt?Math.max(0,Math.min(PW,Xt(b.t0))):0,col=b.dir==='hi'?C.hi:C.lo;ref(yy,col,[4,4],xs);
       if(Xt){x.beginPath();x.arc(xs,yy,4,0,7);x.fillStyle=col;x.fill();x.lineWidth=2;x.strokeStyle=C.surf;x.stroke()}
       const cv2=c.price?cashValue(b):0,win=c.price&&b.p0?(b.dir==='hi')===(c.price>b.p0):null;
-      tag(v,yy,col,'#2a1700',`${b.dir==='hi'?'▲ Up':'▼ Down'} ${money(b.stake,0)} · ${win===null?'even':win?'winning':cv2>b.stake?'behind':'losing'}${cv2?' · worth '+money(cv2,2)+' ('+sgn(cv2-b.stake)+')':''}`,win===null?col:win?C.up:C.dn)})};
+      tag(v,yy,col,'#2a1700',`${b.dir==='hi'?'▲ Up':'▼ Down'} ${money(b.stake,0)}${cv2?' · '+sgn(cv2-b.stake):''}`,cv2?(cv2>=b.stake?C.up:C.dn):col)})};
   const tradeMarks=(Xt,Y,t0,t1)=>trs.forEach(h=>{if(h.t<t0||h.t>t1)return;const xx=Xt(h.t),yy=Y(h.p),buy=h.side==='buy';if(yy<PT-4||yy>PT+PH+4)return;
     x.beginPath();x.arc(xx,yy,8,0,7);x.fillStyle=buy?C.buy:C.sell;x.fill();x.lineWidth=2;x.strokeStyle=C.surf;x.stroke();
     x.fillStyle='#08122a';x.font=F(9,1);x.textAlign='center';x.textBaseline='middle';x.fillText(buy?'B':'S',xx,yy+.5);x.textAlign='left';x.textBaseline='alphabetic'});
@@ -1128,7 +1130,7 @@ function target(c){const now=Date.now(),L=RL(),k=rStart(now),tk=L+':'+k;c.tg=c.t
 function priceNear(c,t){let v=0,best=Infinity;for(const arr of [c.series,c.ticks])for(const q of arr){const d=Math.abs(q[0]-t);if(d<best&&d<=90000){best=d;v=q[1]}}return v}
 const hmm=t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/i,'');
 function myPos(c){const now=Date.now(),mine=st.bets.filter(b=>b.s===c.s&&b.end===rEnd(now));if(!mine.length)return'';
-  return mine.map(b=>{const v=cashValue(b),g=v-b.stake;return `<div class="pos"><span><b class="${b.dir==='hi'?'up':'down'}">Your ${b.dir==='hi'?'Up':'Down'}</b>${AUTO['bet:'+c.s]?'<span class="autochip">AUTO</span>':''}${b.rush?'<span class="rushchip">⚡ 1.5×</span>':''}${sqChip('sym:'+c.s)} · ${money(b.stake,2)} in<br><span class="num">Worth now <b class="${g>=0?'up':'down'}">${money(v,2)}</b> (${sgn(g)})</span></span><span class="pb"><button class="co" data-co="${b.id}">Sell</button><button class="flip" data-flip="${b.id}">Sell & re-bet</button></span></div>`}).join('')}
+  return mine.map(b=>{const v=cashValue(b),g=v-b.stake;return `<div class="pos"><span><b class="${b.dir==='hi'?'up':'down'}">Your ${b.dir==='hi'?'Up':'Down'}</b>${AUTO['bet:'+c.s]?'<span class="autochip">AUTO</span>':''}${b.rush?'<span class="rushchip">⚡ 1.5×</span>':''}${sqChip('sym:'+c.s)} <span style="white-space:nowrap">· ${money(b.stake,2)} in</span><br><span class="num">Worth now <b class="${g>=0?'up':'down'}">${money(v,2)}</b> (${sgn(g)})</span></span><span class="pb"><button class="co" data-co="${b.id}">Sell</button><button class="flip" data-flip="${b.id}">Sell & re-bet</button></span></div>`}).join('')}
 function quarters(c){const now=Date.now(),hs=Math.floor(now/3600000)*3600000;let out='';
   for(let q=0;q<4;q++){const qs=hs+q*BET_MS,qe=qs+BET_MS;let cls='dim',lab='·';
     if(qe<=now){const o=priceNear(c,qs),cl=priceNear(c,qe);if(o&&cl){cls=cl>=o?'up':'down';lab=cl>=o?'▲':'▼'}else lab='–'}
