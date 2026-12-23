@@ -401,6 +401,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 
   <section class="view" id="v-predict">
     <div class="cats" id="pF" role="group" aria-label="Market type" style="margin-bottom:6px"></div>
+    <div id="pMine"></div>
     <div id="pEv" hidden></div>
     <div id="pPrice">
     <div id="pRush"></div>
@@ -411,8 +412,6 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="head"><h2>Every coin and stock</h2><span class="dim" style="font-size:13px">Same round, Up or Down</span></div>
     <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="pq" type="search" placeholder="Search any coin or stock…" aria-label="Search coins and stocks" autocomplete="off"></label>
     <div class="card" style="padding:4px 12px" id="pAll"></div>
-    <div class="head"><h2>Your open positions</h2></div>
-    <div id="pBets"></div>
     <div class="head"><h2>Recent results</h2><button class="link" data-go="mine">All activity</button></div>
     <div class="card" style="padding:4px 14px" id="pRes"></div>
     </div>
@@ -433,7 +432,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset" hidden>Bankrupt? Reset to $10,000</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
-    <footer>Crypto Rush v5.8 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v5.8.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -672,12 +671,15 @@ function betCard(b,link){const c=M[b.s],l=Math.max(0,b.end-Date.now()),BL=b.len|
   const n=bShares(b);
   return `<div class="bet${link?' tapc':''}"${link?` data-s="${b.s}" data-tf0="1" role="button" tabindex="0" aria-label="Open ${b.s} ${rlName(BL)} market"`:''}${link?` data-rl="${BL}"`:''}><b>${b.s} ${rlName(BL)}${b.rush?'<span class="rushchip">⚡</span>':''}${sqChip('sym:'+b.s)} · <span class="${b.dir==='hi'?'up':'down'}">${b.dir==='hi'?'Up':'Down'}</span> · ${money(b.stake,2)}</b><span class="tm num">${dur(l)}</span><span class="num dim">${n.toFixed(1)} shares${b.cents?' at '+b.cents+'¢':''} · pays ${money(n,2)} if right</span><span class="${w===null?'dim':w?'up':'down'}" style="text-align:end;font-weight:700">${w===null?'Even':w?'Winning':'Losing'}</span><span class="num dim">To beat ${money(b.p0)} · now ${money(cur)}</span><span></span><span class="bar2"><i style="width:${(1-l/BL)*100}%"></i></span><button class="co num" data-co="${b.id}">Sell now for ${money(cashValue(b),2)}</button></div>`}
 function rlChips(id){return `<div class="cats rl" id="${id}" role="group" aria-label="Round length">${RLS.map(([ms,l])=>`<button data-rlset="${ms}" aria-pressed="${RL()===ms}">${l}</button>`).join('')}</div>`}
-function rPredict(){rPF();if(st.pf==='parlay'){rParlays();return}if(st.pf!=='price'){rEv();return}setHTML($('pRush'),rushBar());setHTML($('pRL'),rlChips('pRLc'));$('pH').textContent=RL()===BET_MS?'15 minute markets':RL()===3600000?'1 hour markets':'Daily markets';$('pWin').textContent=(RL()>=86400000?'':'Round ')+win(Date.now());
+function rPMine(){const E=$('pMine');if(!E)return;const ee=b=>{const e=eP(b),g=e&&e.g;return g&&g.t?g.t+(g.state==='in'?0:3*36e5):Date.now()+864e5};
+  const all=st.bets.map(b=>[b.end,betCard(b,1)]).concat(st.eb.map(b=>[ee(b),eCard(b,1)])).concat(V5.parlays.filter(p=>p.status==='open').map(p=>[9e15,parlayCard(p,1)])).sort((a,b)=>a[0]-b[0]);
+  setHTML(E,all.length?`<div class="head" style="margin-top:4px"><h2>Your active predictions</h2><span class="dim" style="font-size:13px">${all.length} open</span></div>`+all.map(x=>x[1]).join(''):'')}
+function rPredict(){rPF();rPMine();if(st.pf==='parlay'){rParlays();return}if(st.pf!=='price'){rEv();return}setHTML($('pRush'),rushBar());setHTML($('pRL'),rlChips('pRLc'));$('pH').textContent=RL()===BET_MS?'15 minute markets':RL()===3600000?'1 hour markets':'Daily markets';$('pWin').textContent=(RL()>=86400000?'':'Round ')+win(Date.now());
   $('pHot').innerHTML=HOT.map(s=>`<div class="mk" style="margin:0">${mkCard(M[s],1)}</div>`).join('');
   const pq=($('pq').value||'').trim().toLowerCase(),pl=ALL.filter(a=>(pq||!HOT.includes(a[0]))&&matchQ(a,pq)&&shown(a)),pnl=pq?notListed(pq):[];
   setHTML($('pAll'),(pl.length?'':'<p class="empty">No coins or stocks match.</p>')+(pnl.length?`<p class="dim" style="font-size:13px;padding:8px 0">${pnl.map(esc).join(', ')} ${pnl.length>1?'aren’t':'isn’t'} in the game because the free live price feed doesn’t carry ${pnl.length>1?'them':'it'}.</p>`:'')+pl.map(a=>{const c=M[a[0]];if(!c.price)return `<div class="pa"><button class="pn" data-s="${c.s}" data-tf0="1">${ic(c,30)}<b>${c.s}</b></button><span class="dim" style="grid-column:2/4;text-align:end;font-size:13px">Waiting for price…</span></div>`;const k=cents(c);
     return `<div class="pa"><button class="pn" data-s="${c.s}" data-tf0="1">${ic(c,30)}<span><b>${c.s}</b><small class="dim num">${Math.round(k.p*100)}% up</small></span></button><button class="u" data-bet="${c.s}" data-d="hi">Up ${k.up}¢</button><button class="d" data-bet="${c.s}" data-d="lo">Down ${k.dn}¢</button></div>`}).join(''));
-  $('pBets').innerHTML=st.bets.length?st.bets.map(b=>betCard(b,1)).join(''):'<div class="card"><p class="empty" style="margin:0">No open positions right now.</p></div>';
+  
   $('pRes').innerHTML=st.betLog.length?st.betLog.slice(0,5).map(actBet).join(''):'<p class="empty">Results show up here when a round ends.</p>'}
 function actBet(b){const net=b.pay-b.stake,lab=b.res==='win'?'Won':b.res==='lose'?'Lost':b.res==='cashout'?'Sold early':'Even';
   return `<div class="act" data-rc="b:${b.id}" role="button" tabindex="0"><span><b>${b.s} ${rlName(b.len)} ${b.dir==='hi'?'Up':'Down'}</b> · ${money(b.stake,2)}<br><span class="dim num" style="font-size:13px">${money(b.p0)} → ${money(b.p1)} · ${when(b.end)}</span></span><span class="r num ${net>0?'up':net<0?'down':'dim'}">${lab}<br>${b.res==='push'?'':sgn(net)}</span></div>`}
