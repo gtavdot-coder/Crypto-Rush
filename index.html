@@ -599,6 +599,27 @@ html body :is(.card,.mk,.bet,.gm,.gsec,.mv,.pc,.stats div,.lowcash,.mearn,.rows,
 html body .rows{background-image:linear-gradient(115deg,transparent 28%,#ffffff0c 42%,transparent 56%),linear-gradient(145deg,color-mix(in srgb,var(--panel) 86%,#fff) 0%,var(--panel) 42%,color-mix(in srgb,var(--panel) 78%,#000) 100%)}
 html body .hero{background:linear-gradient(115deg,transparent 30%,#ffffff1a 44%,transparent 58%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 38'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f6dc8a'/%3E%3Cstop offset='.5' stop-color='%23d4a73a'/%3E%3Cstop offset='1' stop-color='%23f1cf6b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1' y='1' width='48' height='36' rx='7' fill='url(%23g)' stroke='%238a6a1c' stroke-width='1.2'/%3E%3Cpath d='M1 13h14M1 25h14M35 13h14M35 25h14M15 1v36M35 1v36M15 19h20' stroke='%238a6a1c' stroke-width='1.2' fill='none'/%3E%3C/svg%3E") right 20px top 20px/46px auto no-repeat,
   linear-gradient(150deg,color-mix(in srgb,var(--acc) 34%,var(--panel2)) 0%,var(--panel2) 55%,var(--panel) 100%);border:1px solid #ffffff26;box-shadow:inset 0 1px 0 #ffffff2a,0 12px 30px #0007}
+
+#bjv .pkseats{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0}
+#bjv .pks{min-height:0;padding:8px 4px}
+#bjv .pks.out{opacity:.5}
+#bjv .pks .sh{min-height:36px;margin-top:4px}
+#bjv .pkst{font-size:12px;color:#ffe9a8;font-weight:800}
+#bjv .pktag{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:20px;margin-top:2px}
+#bjv .pkbet{font-size:11px;font-weight:900;padding:1px 7px;border-radius:999px;background:#ffd36a;color:#3a2200;margin-top:3px}
+#bjv .pkd{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#fff;color:#111;font-size:10px;font-weight:900;margin-right:4px;vertical-align:1px}
+#bjv .pkmid{text-align:center;margin:14px 0 4px}
+#bjv .pkboard .cd+.cd{margin-left:6px}
+#bjv .cd.ph{background:#ffffff10;border:2px dashed #ffffff30;box-shadow:none}
+#bjv .pkpot{margin-top:8px;font-weight:800;color:#ffe9a8}
+#bjv .pkacts{grid-template-columns:repeat(3,1fr)}
+#bjv .pkamt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#bjv .pkamt button,#bjv .pkbl button{min-height:46px;border-radius:12px;border:2px solid transparent;background:#0007;color:#fff;font-weight:800;display:grid;place-items:center;padding:4px}
+#bjv .pkamt button small,#bjv .pkbl button small{font-size:11px;color:#d9f2e3;font-weight:600}
+#bjv .pkamt button.on,#bjv .pkbl button.on{border-color:#ffd36a;background:#2a1d05aa}
+#bjv .pkbl{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+@media(min-width:900px){#bjv .pkseats{grid-template-columns:repeat(6,minmax(0,1fr))}#bjv .pkboard{--cw:76px}#bjv .pkmid{margin:18px 0 6px}}
+@media(max-width:480px){#bjv .pkboard{--cw:50px}#bjv .pkboard .cd+.cd{margin-left:4px}#bjv .pks .sn{font-size:10.5px}}
 </style>
 </head>
 <body data-tab="home" class="noacct"><div class="wall" aria-hidden="true"></div><link rel="preload" as="image" href="logo-coin.png">
@@ -680,7 +701,7 @@ html body .hero{background:linear-gradient(115deg,transparent 30%,#ffffff1a 44%,
     <label class="actsel"><span class="dim">Show</span><select id="actSel" aria-label="Show recent transactions"><option value="all">All transactions</option><option value="ud">Up / Down</option><option value="trade">Stocks &amp; coins</option><option value="nfl">NFL</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cfb">College football</option><option value="cbb">College basketball</option><option value="mlb">MLB</option><option value="soc">Soccer</option><option value="wx">Weather</option><option value="race">Races</option><option value="parlay">Parlays</option><option value="duel">Duels</option><option value="slot">Slots</option></select></label>
     <div class="card" style="padding:4px 14px" id="act"></div>
     </details>
-    <footer>Crypto Rush v8.1.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v8.2 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -755,7 +776,7 @@ html body .hero{background:linear-gradient(115deg,transparent 30%,#ffffff1a 44%,
 </div>
 
 <section class="slotv" id="slotv" aria-hidden="true" aria-label="Market Rush slots"><div class="in">
-  <div class="sl-top"><button class="ib" id="slBack" aria-label="Close slots"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="mpick" id="sMach" role="group" aria-label="Pick a machine"><button data-m="press"><span class="mpe"><img class="lgtab" src="logo-coin.png" alt="" width="20" height="17" style="vertical-align:-3px;margin-right:4px"></span><span class="mpr">Coin </span>Press</button><button data-m="rush"><span class="mpe">📈 </span>Market<span class="mpr"> Rush</span></button><button data-m="vault"><span class="mpe">🔐 </span>Vault<span class="mpr"> Rush</span></button><button data-m="bj"><span class="mpe">🃏 </span><span class="mpr">Blackjack</span><span class="mps">21</span></button></div><button class="ib" id="slSnd" aria-label="Sound is off" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w1" d="M17 9a4 4 0 0 1 0 6"/><path class="x1" d="M17 9l4 6M21 9l-4 6"/></svg></button><span class="num slc" id="slCash"></span></div>
+  <div class="sl-top"><button class="ib" id="slBack" aria-label="Close slots"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="mpick" id="sMach" role="group" aria-label="Pick a machine"><button data-m="press"><span class="mpe"><img class="lgtab" src="logo-coin.png" alt="" width="20" height="17" style="vertical-align:-3px;margin-right:4px"></span><span class="mpr">Coin </span>Press</button><button data-m="rush"><span class="mpe">📈 </span>Market<span class="mpr"> Rush</span></button><button data-m="vault"><span class="mpe">🔐 </span>Vault<span class="mpr"> Rush</span></button><button data-m="bj"><span class="mpe">🃏 </span><span class="mpr">Blackjack</span><span class="mps">21</span></button><button data-m="pk"><span class="mpe">♠️ </span><span class="mpr">Hold'em</span><span class="mps">♠</span></button></div><button class="ib" id="slSnd" aria-label="Sound is off" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w1" d="M17 9a4 4 0 0 1 0 6"/><path class="x1" d="M17 9l4 6M21 9l-4 6"/></svg></button><span class="num slc" id="slCash"></span></div>
   <div id="bjv" aria-live="polite"></div>
   <div class="mscene tg" id="cab">
     <div class="tjp" aria-label="Jackpots">
@@ -1013,8 +1034,9 @@ function spark(c,cls){const now=Date.now();let p=c.series.filter(q=>q[0]>now-360
   return `<svg class="${cls}" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="${p[p.length-1][1]>=p[0][1]?'#21d07a':'#ff5470'}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
 function row(c,sub){const ch=chg(c);return `<button class="row" data-s="${c.s}">${ic(c)}<span class="n"><b>${c.n}</b><span>${sub}</span></span>${spark(c,'sp')}<span class="p num"><b>${c.price?money(c.price):'—'}</b><span class="${ch==null?'dim':ch>=0?'up':'down'}">${ch==null?'':pct(ch)}</span></span></button>`}
 
-function invested(){let v=0;for(const s in st.hold)if(st.hold[s].q>0)v+=st.hold[s].cost||0;for(const b of st.bets)v+=b.stake;for(const b of st.eb)v+=b.stake;if(online()){for(const p of V5.parlays)if(p.status==='open')v+=+p.stake;for(const d of V5.duels)if(d.status==='active'||(d.status==='pending'&&d.mine_sent))v+=+d.wager}return v}
-function liveWorth(){let w=worth();for(const b of st.bets){if(M[b.s]?.price)w+=cashValue(b)-b.stake}for(const b of st.eb){const v=eWorth(b);if(v!=null)w+=v-b.stake}return w}
+function pkStack(){try{if(!pkOn&&!PK)return 0;const T=PK;if(!T||!T.table||T.me==null)return 0;const m=T.seats[T.me];return m&&m.me&&!m.join?+m.st+(['pre','flop','turn','river'].includes(T.phase)?+(m.p||0):0):0}catch(e){return 0}}
+function invested(){let v=pkStack();for(const s in st.hold)if(st.hold[s].q>0)v+=st.hold[s].cost||0;for(const b of st.bets)v+=b.stake;for(const b of st.eb)v+=b.stake;if(online()){for(const p of V5.parlays)if(p.status==='open')v+=+p.stake;for(const d of V5.duels)if(d.status==='active'||(d.status==='pending'&&d.mine_sent))v+=+d.wager}return v}
+function liveWorth(){let w=worth()+pkStack();for(const b of st.bets){if(M[b.s]?.price)w+=cashValue(b)-b.stake}for(const b of st.eb){const v=eWorth(b);if(v!=null)w+=v-b.stake}return w}
 function rTop(){$('lowCash').hidden=!(st.cash<100);const w=liveWorth(),pl=w-START,iv=invested();const nar=innerWidth<480,big=Math.max(st.cash,Math.abs(pl))>=1e5;$('wTot').textContent=money(st.cash,nar&&big?0:2);$('wIn').hidden=!(iv>=.005);$('wIn').textContent='('+money(iv,iv>=1000||(nar&&big&&iv>=100)?0:2)+')';$('wal').title=`Cash ${money(st.cash,2)} · put in ${money(iv,2)} · total value ${money(w,2)}`;$('wPl').textContent=nar&&big?(pl>=0?'+':'−')+money(Math.abs(pl),0):sgn(pl);$('wPl').className='num '+(pl>=0?'up':'down');
   const n=st.bets.length+st.eb.length;$('bBadge').hidden=!n;$('bBadge').textContent=n}
 function rHome(){const w=worth(),pl=w-START,ri=rankOf(w),nx=RANKS[ri+1];rV5Home();
@@ -1659,7 +1681,7 @@ function rEarn(){const E=$('sEarn');if(!SL){E.innerHTML='<span class="dim">Loadi
    ${guessH()}<details><summary class="dim" style="font-size:13px;cursor:pointer;margin-top:8px">How to earn more spins</summary><ul><li>Every day: 3 free spins, plus 1 more for each day in a row (up to 8)</li>${SL.guest?'<li>Sign in to also earn spins by playing</li>':`<li>Level up: +3 · New badge: +2 · Daily mission: +1</li><li>Free guess: 3 a day, +1 spin for each right guess</li><li>Win a duel: +3 · Every 3 Up/Down wins: +1</li><li>Up to ${SL.earn_cap||20} spins a day from playing (${SL.earn_today||0} so far today)</li>`}<li>Winnings from free spins are yours to keep, even with $0 in your wallet</li></ul></details>`}
 function rSlot(){if(!$('slCash'))return;$('slCash').textContent=money(st.cash,2);const v=curBet();document.querySelectorAll('#sChips button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sb===slCr));document.querySelectorAll('#sDen button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.den===slDen));$('sCr').textContent=slCr;
   {const fm=SL&&SL.free_left>0&&SL.free_mach&&MACH[SL.free_mach]?SL.free_mach:null;if(fm&&fm!==slM&&!spinning){setMach(fm,true);return}
-   document.querySelectorAll('#sMach button').forEach(b=>{b.setAttribute('aria-pressed',bjOn?b.dataset.m==='bj':b.dataset.m===slM);b.disabled=spinning||!!(fm&&b.dataset.m!==fm)||!!(SL&&SL.bonus)})}
+   document.querySelectorAll('#sMach button').forEach(b=>{b.setAttribute('aria-pressed',pkOn?b.dataset.m==='pk':bjOn?b.dataset.m==='bj':b.dataset.m===slM);b.disabled=spinning||!!(fm&&b.dataset.m!==fm)||!!(SL&&SL.bonus)})}
   $('sLine').textContent=`Bet ${money(v,v%1?2:0)} · ${slCr} credits × ${denL(slDen)} · ${wayL()}`;const fl=SL&&SL.free_left>0,B=$('spinB');B.classList.toggle('free',!!fl);
   B.innerHTML=spinning?'SPINNING…':fl?`FREE SPIN<small>${SL.free_left} left · ${money(+SL.free_bet,2)} each</small>`:autoLeft>0?`STOP AUTO<small>${autoLeft} spins left</small>`:`SPIN<small>${money(v||0,v%1?2:0)}${matchMedia('(pointer:fine)').matches?' · or press Space':''}</small>`;
   B.disabled=spinning&&!(autoLeft>0);$('sAuto').textContent=autoLeft>0?`Stop auto (${autoLeft})`:'Auto spin';$('sFast').setAttribute('aria-pressed',fast);
@@ -1667,7 +1689,7 @@ function rSlot(){if(!$('slCash'))return;$('slCash').textContent=money(st.cash,2)
   const F=$('mFree');F.hidden=!fl&&!freeRun;if(fl||freeRun)F.textContent=fl?`FREE SPINS · ${SL.free_left} left${lastMult>1?' · last ×'+lastMult:''}`:'FREE SPINS DONE';
   $('sLast').innerHTML=(lastWin?`<span class="up">Last win ${money(lastWin,2)}</span>`:'')+lastSpins.map(x=>`<span class="num ${x>0?'up':'dim'}">${x>0?'+'+money(x,2):'–'}</span>`).join('');rEarn()}
 function openSlots(){if(slotOn)return;closeAcct();{const pt=$('sPt');if(pt&&matchMedia('(min-width:1000px)').matches)pt.open=true}if(sheetMode)closeSheet();slotOn=true;$('slotv').classList.add('on');$('slotv').setAttribute('aria-hidden','false');pushNav();
-  if(!$('sRes').innerHTML)$('sRes').innerHTML=`<span class="d">${SM.name}: match 3 or more from the left. ${SM.hs?'6 cash coins start Hold & Spin.':'3 '+SM.scats+' give free spins.'}</span>`;setMach(slM,true);loadSlot();if(bjOn)openBJ()}
+  if(!$('sRes').innerHTML)$('sRes').innerHTML=`<span class="d">${SM.name}: match 3 or more from the left. ${SM.hs?'6 cash coins start Hold & Spin.':'3 '+SM.scats+' give free spins.'}</span>`;setMach(slM,true);loadSlot();if(bjOn)openBJ();if(pkOn)openPK()}
 function closeSlots(fromPop){if(!slotOn)return;slotOn=false;clearInterval(bjT);autoLeft=0;$('slotv').classList.remove('on');$('slotv').setAttribute('aria-hidden','true');if(!fromPop)popNav()}
 const CR=SLOT.credits;$('sMinus').onclick=()=>{if(!spinning)setDen(null,CR[Math.max(0,CR.indexOf(slCr)-1)])};
 $('sPlus').onclick=()=>{if(!spinning)setDen(null,CR[Math.min(CR.length-1,CR.indexOf(slCr)+1)])};
@@ -1833,12 +1855,12 @@ function bjCard(c,key){const nw=key&&!bjSeen.has(key);if(key)bjSeen.add(key);if(
   const r=BJRK[c%13],su=BJSU[Math.floor(c/13)],red=su==='♥'||su==='♦';
   return `<span class="cd${red?' rd':''}${nw?' nw':''}" aria-label="${r} of ${['spades','hearts','diamonds','clubs'][Math.floor(c/13)]}"><i class="cr">${r}<br>${su}</i>${c%13>=10?`<b class="cs fc"><span>${r}<small>${su}</small></span></b>`:`<b class="cs">${su}</b>`}</span>`}
 const bjRes=r=>r?`<span class="rt ${r==='Blackjack!'?'b':r==='Win'?'w':r==='Push'?'p':'l'}">${r}</span>`:'';
-function openBJ(){bjOn=true;$('slotv').classList.add('bj');$('slotv').setAttribute('aria-label','Blackjack');rSlot();bjKey='';rBJ();
+function openBJ(){if(pkOn)closePK();bjOn=true;$('slotv').classList.add('bj');$('slotv').setAttribute('aria-label','Blackjack');rSlot();bjKey='';rBJ();
   if(online()){bjCall('bj_open');bjFriends()}clearInterval(bjT);bjT=setInterval(()=>{if(bjOn&&slotOn&&!document.hidden&&online()){bjCall('bj_state');if(Date.now()-bjFrAt>10000)bjFriends()}},1000)}
 function closeBJ(){bjOn=false;clearInterval(bjT);$('slotv').classList.remove('bj')}
 async function bjFriends(){bjFrAt=Date.now();try{bjFr=await rpc('bj_friends')||[];bjKey='';rBJ()}catch(e){}}
 async function bjCall(fn,args){if(fn==='bj_state'&&bjBusy)return;bjBusy=true;try{const r=await rpc(fn,args||{});BJ=r;if(r&&r.cash!=null){st.cash=+r.cash;rTop()}rBJ()}catch(e){if(fn!=='bj_state')toast(e.message)}finally{bjBusy=false}}
-function rBJ(){const V=$('bjv');if(!V||!bjOn)return;
+function rBJ(){const V=$('bjv');if(!V||!bjOn||pkOn)return;
   if(!online()){V.innerHTML=`<div class="bjt"><div class="bjmsg">🃏 Blackjack</div><p class="bjsub" style="margin:8px 0 14px">Sign in to sit at a table. Friends can join your table and take a computer player's seat.</p></div>`;return}
   const T=BJ;if(!T||!T.table){V.innerHTML=`<div class="bjt"><div class="bjmsg">🃏 Blackjack</div><p class="bjsub">Finding your seat…</p><div class="bjc"><button class="bjgo" data-bj="open">Sit down</button></div></div>`+bjFoot(null);return}
   const key=JSON.stringify([T.phase,T.round,T.turn,T.dealer,T.seats,T.me,bjBet,bjFr,Math.floor((T.cash||0)/1)]);
@@ -1865,12 +1887,64 @@ function rBJ(){const V=$('bjv');if(!V||!bjOn)return;
   V.innerHTML=h+bjFoot(T)}
 function bjFoot(T){return `<div class="bjfoot">${bjFr.length?`<div class="card"><b>Friends at a table</b>${bjFr.map(f=>`<div class="bjfr"><span>${esc(f.nick)} <small class="dim">${+f.open} open ${+f.open===1?'seat':'seats'}</small></span>${+f.open>0?`<button data-bj="join" data-n="${esc(f.nick)}">Join</button>`:'<small class="dim">Full</small>'}</div>`).join('')}</div>`:''}
   <div class="card dim" style="font-size:13px;line-height:1.5">${T?`Your table${T.host?' · host '+esc(T.host):''}. Friends see a Join button and take a computer player's seat. `:''}Blackjack pays 3 to 2. Dealer stands on all 17s. Double on your first two cards, split once. Computer players bet pretend chips, not anyone's money.${T&&T.table?`<div style="margin-top:10px"><button class="bjlv" data-bj="leave">Leave table</button></div>`:''}</div></div>`}
+/* ===== Texas Hold'em: 6-seat no-limit tables, the server deals; friends can take a computer seat ===== */
+let pkOn=false,PK=null,pkT=0,pkFr=[],pkFrAt=0,pkBusy=false,pkKey='',pkHand=-1,pkSb=5,pkAmt=0,pkTurnKey='';
+const PKB=[[1,'$1 / $2'],[5,'$5 / $10'],[25,'$25 / $50'],[100,'$100 / $200'],[500,'$500 / $1,000']];
+function openPK(){if(bjOn)closeBJ();pkOn=true;$('slotv').classList.add('bj');$('slotv').setAttribute('aria-label',"Texas Hold'em");rSlot();pkKey='';rPK();
+  if(online()){pkCall('pk_state');pkFriends()}clearInterval(pkT);pkT=setInterval(()=>{if(pkOn&&slotOn&&!document.hidden&&online()){pkCall('pk_state');if(Date.now()-pkFrAt>10000)pkFriends()}},1000)}
+function closePK(){pkOn=false;clearInterval(pkT);$('slotv').classList.remove('bj')}
+async function pkFriends(){pkFrAt=Date.now();try{pkFr=await rpc('pk_friends')||[];pkKey='';rPK()}catch(e){}}
+async function pkCall(fn,args){if(fn==='pk_state'&&pkBusy)return;pkBusy=true;try{const r=await rpc(fn,args||{});PK=r;if(r&&r.cash!=null){st.cash=+r.cash;rTop()}rPK()}catch(e){if(fn!=='pk_state')toast(e.message)}finally{pkBusy=false}}
+const pkM=v=>money(+v,+v%1?2:0);
+function rPK(){const V=$('bjv');if(!V||!pkOn)return;
+  if(!online()){V.innerHTML=`<div class="bjt"><div class="bjmsg">♠️ Texas Hold'em</div><p class="bjsub" style="margin:8px 0 14px">Sign in to sit at a poker table. Friends can join your table and take a computer player's seat.</p></div>`;return}
+  const T=PK;
+  if(!T||!T.table){const bb=pkSb*2,buy=Math.min(st.cash,bb*100);
+    V.innerHTML=`<div class="bjt"><div class="bjmsg">♠️ Texas Hold'em</div><p class="bjsub" style="margin:4px 0 12px">No limit. Pick your blinds. You buy in with 100 big blinds from your wallet and get your chips back when you leave.</p>
+      <div class="pkbl">${PKB.map(([v,l])=>`<button data-pk="blind" data-v="${v}" class="${v===pkSb?'on':''}"><b>${l}</b><small>Buy-in ${money(v*200,0)}</small></button>`).join('')}</div>
+      <div class="bjc"><button class="bjgo" data-pk="open" ${buy<bb*20?'disabled':''}>${buy<bb*20?'Not enough cash for this table':'Sit down · buy in '+money(buy,0)}</button></div></div>`+pkFoot(null);return}
+  const me=T.me!=null?T.seats[T.me]:null,myTurn=me&&T.turn===T.me&&['pre','flop','turn','river'].includes(T.phase),tc=me?Math.max(0,+T.cur-+me.b):0,maxTo=me?+me.st+ +me.b:0,minTo=Math.min(maxTo,+T.cur+Math.max(+T.minr,+T.bb));
+  if(myTurn){const tk=T.hand+':'+T.phase+':'+T.cur;if(tk!==pkTurnKey){pkTurnKey=tk;pkAmt=minTo}}
+  if(T.hand!==pkHand){pkHand=T.hand;bjSeen=new Set()}
+  const key=JSON.stringify([T.phase,T.hand,T.turn,T.board,T.seats,T.me,pkAmt,pkFr,T.cash]);
+  if(key===pkKey){const c=$('pkSecs');if(c)c.textContent=T.secs;return}pkKey=key;
+  const seat=(s,i)=>{const cs=(s.c||[]).map((c,k)=>bjCard(c,`p${T.hand}s${i}c${k}:${c}`)).join('');
+    return `<div class="seat pks${s.me?' me':''}${T.turn===i&&T.phase!=='done'&&T.phase!=='wait'?' turn':''}${s.f||(!s.in&&T.phase!=='wait')?' out':''}">
+      <div class="sn">${T.btn===i&&T.phase!=='wait'?'<span class="pkd">D</span>':''}${s.bot?'🤖 ':''}${esc(s.nick||'')}${s.me?' (you)':''}</div>
+      <div class="pkst num">${pkM(s.st)}</div><div class="sh"><div class="cds mini">${s.me?'':cs}</div></div>
+      <div class="pktag">${s.lm?`<span class="rt">${esc(s.lm)}</span>`:''}${+s.b>0?`<span class="pkbet num">${pkM(s.b)}</span>`:''}${s.r?`<span class="rt ${s.r==='Win'?'w':'l'}">${s.r==='Win'?'+'+pkM(s.w):'Lose'}</span>`:''}</div>
+      ${s.hn?`<div class="hv">${esc(s.hn)}</div>`:''}${s.join&&s.me?'<small>Joining next hand</small>':''}${s.lv?'<small>Left</small>':''}</div>`};
+  const board=(T.board||[]).map((c,k)=>bjCard(c,`b${T.hand}c${k}:${c}`)).join('')+'<span class="cd ph"></span>'.repeat(Math.max(0,5-(T.board||[]).length));
+  let h=`<div class="bjt pkt"><div class="bjs pkseats">${T.seats.map(seat).join('')}</div>
+    <div class="pkmid"><div class="cds big pkboard">${board}</div><div class="pkpot">Pot <b class="num">${pkM(T.pot)}</b>${T.phase==='wait'?'':' · '+{pre:'Pre-flop',flop:'Flop',turn:'Turn',river:'River',done:'Hand over'}[T.phase]}</div></div>`;
+  if(me&&me.c&&me.c.length)h+=`<div class="bjme"><div class="hh${myTurn?' on':''}"><div class="cds big">${me.c.map((c,k)=>bjCard(c,`m${T.hand}c${k}:${c}`)).join('')}</div>${T.best?`<div style="margin-top:6px"><span class="bjv">${esc(T.best)}</span></div>`:''}</div></div>`;
+  let msg='',sub='',ctl='';const bb=+T.bb;
+  if(!me)msg='Watching';
+  else if(me.join){msg="You'll sit down next hand";sub='A computer player finishes this hand.'}
+  else if(T.phase==='wait'){if(+me.st<bb){msg='Out of chips';sub='Buy in again to keep playing.';ctl=`<button class="bjgo" data-pk="rebuy" ${st.cash<1?'disabled':''}>Buy in again</button>`}else{msg='Shuffling…';sub='Next hand starts in a moment'}}
+  else if(T.phase==='done'){const w=+(me.w||0);msg=w>0?`You win ${pkM(w)}!`:me.in&&!me.f?'Hand over':'Hand over';sub=`Next hand in <b id="pkSecs">${T.secs}</b>s`;
+    if(+me.st<bb)ctl=`<button class="bjgo" data-pk="rebuy" ${st.cash<1?'disabled':''}>Buy in again</button>`}
+  else if(myTurn){msg='Your turn';sub=`<b id="pkSecs">${T.secs}</b>s left${tc>0?', then you fold':', then you check'}`;
+    const pot=+T.pot,opts=[['Min',minTo],['½ pot',+T.cur+Math.max(+T.minr,Math.round((pot+tc)/2/bb)*bb)],['Pot',+T.cur+Math.max(+T.minr,Math.round((pot+tc)/bb)*bb)],['All in',maxTo]].map(([l,v])=>[l,Math.min(maxTo,Math.max(minTo,v))]);
+    const canR=maxTo>+T.cur;
+    ctl=`<div class="bjacts pkacts"><button class="s" data-pk="fold">Fold</button><button class="h" data-pk="${tc>0?'call':'check'}">${tc>0?(tc>=+me.st?'All in '+pkM(me.st):'Call '+pkM(tc)):'Check'}</button><button class="d" data-pk="raise" ${canR?'':'disabled'}>${pkAmt>=maxTo?'All in':(+T.cur>0?'Raise to ':'Bet ')+pkM(pkAmt)}</button></div>
+      ${canR?`<div class="pkamt">${opts.map(([l,v])=>`<button data-pk="amt" data-v="${v}" class="${v===pkAmt?'on':''}">${l}<small class="num">${pkM(v)}</small></button>`).join('')}</div>`:''}`}
+  else{const w=T.seats[T.turn];msg=me.in&&!me.f?(w?`${w.bot?'🤖 ':''}${esc(w.nick)} is thinking…`:'…'):me.f?'You folded':'Sitting this hand out';sub=me.in&&!me.f&&tc>0?`To call: ${pkM(tc)}`:''}
+  h+=`<div class="bjmsg">${msg}</div><div class="bjsub">${sub}</div>${ctl?`<div class="bjc">${ctl}</div>`:''}</div>`;
+  V.innerHTML=h+pkFoot(T)}
+function pkFoot(T){return `<div class="bjfoot">${pkFr.length?`<div class="card"><b>Friends at a poker table</b>${pkFr.map(f=>`<div class="bjfr"><span>${esc(f.nick)} <small class="dim">${money(+f.sb,0)} / ${money(+f.sb*2,0)} · ${+f.open} open ${+f.open===1?'seat':'seats'}</small></span>${+f.open>0?`<button data-pk="join" data-n="${esc(f.nick)}">Join</button>`:'<small class="dim">Full</small>'}</div>`).join('')}</div>`:''}
+  <div class="card dim" style="font-size:13px;line-height:1.5">${T&&T.table?`Blinds ${pkM(T.sb)} / ${pkM(T.bb)}${T.host?' · host '+esc(T.host):''}. Friends see a Join button and take a computer player's seat. `:''}No-limit Texas Hold'em. Best five cards from your two and the five on the table win. Computer players play with the house's chips, not anyone's money. Leaving gives your chips back to your wallet${T&&T.table?' (a hand you are in is folded)':''}.${T&&T.table?`<div style="margin-top:10px"><button class="bjlv" data-pk="leave">Leave table</button></div>`:''}</div></div>`}
+$('bjv').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b||b.disabled)return;const a=b.dataset.pk,T=PK;
+  if(a==='blind'){pkSb=+b.dataset.v;pkKey='';rPK()}else if(a==='open')pkCall('pk_open',{sb:pkSb});else if(a==='rebuy')pkCall('pk_rebuy');
+  else if(a==='join')pkCall('pk_join',{nick:b.dataset.n}).then(pkFriends);else if(a==='leave')pkCall('pk_leave').then(()=>{PK=null;pkKey='';rPK();pkFriends()});
+  else if(a==='amt'){pkAmt=+b.dataset.v;pkKey='';rPK()}
+  else if(a==='raise')pkCall('pk_act',{act:'raise',amount:pkAmt});else if(['fold','check','call'].includes(a))pkCall('pk_act',{act:a,amount:0})});
 $('bjv').addEventListener('click',e=>{const b=e.target.closest('[data-bj]');if(!b||b.disabled)return;const a=b.dataset.bj;
   if(a==='chip'){bjBet=Math.min(10000,bjBet+ +b.dataset.v);bjKey='';rBJ();tone(700,.05,.04)}else if(a==='clear'){bjBet=0;bjKey='';rBJ()}
   else if(a==='bet'){const v=bjBet;bjCall('bj_bet',{amount:v})}else if(a==='open')bjCall('bj_open');
   else if(a==='join')bjCall('bj_join',{nick:b.dataset.n}).then(bjFriends);else if(a==='leave')bjCall('bj_leave').then(()=>{BJ=null;bjKey='';rBJ();bjFriends()});
   else if(['hit','stand','double','split'].includes(a))bjCall('bj_act',{act:a})});
-$('sMach').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||b.disabled||spinning)return;if(b.dataset.m==='bj')return openBJ();if(bjOn)closeBJ();setMach(b.dataset.m)};
+$('sMach').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||b.disabled||spinning)return;if(b.dataset.m==='bj')return openBJ();if(b.dataset.m==='pk')return openPK();if(bjOn)closeBJ();if(pkOn)closePK();setMach(b.dataset.m)};
 $('spinB').onclick=()=>{if(autoLeft>0&&!(SL&&SL.free_left>0)){autoLeft=0;rSlot();return}spin()};
 addEventListener('keydown',e=>{if(slotOn&&e.code==='Space'&&!/INPUT|TEXTAREA|BUTTON|SUMMARY/.test(document.activeElement?.tagName||'')){e.preventDefault();$('spinB').click()}});
 
@@ -2260,7 +2334,8 @@ function applyTheme(id){if(id==='custom'){const v=custVars(getCust()),r=document
 try{applyTheme(localStorage.getItem(TKEY)||'default')}catch(e){}
 const lvl=()=>online()&&V5.prog?V5.prog.level:1;
 const v5err=e=>/schema cache|Could not find|does not exist/i.test(e.message||'');
-async function loadV5(force){if(!online()){V5.prog=V5.miss=null;V5.duels=[];V5.parlays=[];V5.squad={};loadRush();return}
+async function loadV5(force){if(!online()){V5.prog=V5.miss=null;V5.duels=[];V5.parlays=[];V5.squad={};PK=null;loadRush();return}
+  if(!PK&&!pkOn)rpc('pk_state').then(r=>{if(!PK){PK=r;dirty=true}}).catch(()=>{});
   if(!force&&Date.now()-V5.at<20000)return;V5.at=Date.now();
   const R=await Promise.allSettled([rpc('my_progress'),rpc('my_missions'),rpc('my_squad'),rpc('my_parlays'),rpc('my_duels'),rpc('my_sidebets')]);
   if(R.every(r=>r.status==='rejected'&&v5err(r.reason))){V5.off=true;dirty=true;return}V5.off=false;
