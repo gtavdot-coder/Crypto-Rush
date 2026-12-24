@@ -667,7 +667,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <label class="actsel"><span class="dim">Show</span><select id="actSel" aria-label="Show recent transactions"><option value="all">All transactions</option><option value="ud">Up / Down</option><option value="trade">Stocks &amp; coins</option><option value="nfl">NFL</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cfb">College football</option><option value="cbb">College basketball</option><option value="mlb">MLB</option><option value="soc">Soccer</option><option value="wx">Weather</option><option value="race">Races</option><option value="parlay">Parlays</option><option value="duel">Duels</option><option value="slot">Slots</option></select></label>
     <div class="card" style="padding:4px 14px" id="act"></div>
     </details>
-    <footer>Crypto Rush v8.0.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v8.0.2 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -1423,7 +1423,7 @@ function applyState(d){st.cash=num(d.cash);st.hold={};for(const k in d.hold||{})
   st.bets=(d.bets||[]).filter(b=>M[b.sym]).map(b=>({id:b.id,s:b.sym,dir:b.dir,stake:num(b.stake),p0:num(b.target),px:num(b.entry)||num(b.target),t0:Date.parse(b.placed_at),end:Date.parse(b.round_end),len:(+b.secs||900)*1000,rush:!!b.rush,cents:b.cents,n:num(b.shares)}));
   st.betLog=(d.log||[]).map(b=>({id:b.id,s:b.sym,dir:b.dir,stake:num(b.stake),p0:num(b.target),p1:num(b.end_price)||num(b.target),res:b.status,pay:num(b.pay),end:Date.parse(b.closed_at||b.round_end),len:(+b.secs||900)*1000,cents:b.cents,n:num(b.shares)}));
   st.hist=(d.hist||[]).map(h=>({side:h.side,s:h.sym,q:num(h.q),p:num(h.price),usd:num(h.usd),t:Date.parse(h.at)}));
-  st.bonus=d.bonus_ready?'':cDay();st.lday=+d.login_streak||0;{const bb=$('banBar'),su=d.suspended_until&&Date.parse(d.suspended_until)>Date.now();bb.hidden=!(d.banned||su);bb.textContent=d.banned?'Your account is banned, so you can’t trade or bet. Contact the owner if you think this is a mistake.':su?`Your account is suspended until ${new Date(d.suspended_until).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}. You can look around, but trading and betting are off until then.`:''}loadE();setTimeout(()=>loadV5(),0);if(me&&me.nickname)me.requests=+d.requests||0;setTimeout(rBadge);dirty=true;renderAll(true);if(detailOpen)draw();if(sheetMode)rSheet()}
+  st.bonus=d.bonus_ready?'':cDay();st.lday=+d.login_streak||0;if(+d.welcome>0)setTimeout(()=>toast('Welcome bonus: +$20,000 play money for signing in'),800);{const bb=$('banBar'),su=d.suspended_until&&Date.parse(d.suspended_until)>Date.now();bb.hidden=!(d.banned||su);bb.textContent=d.banned?'Your account is banned, so you can’t trade or bet. Contact the owner if you think this is a mistake.':su?`Your account is suspended until ${new Date(d.suspended_until).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}. You can look around, but trading and betting are off until then.`:''}loadE();setTimeout(()=>loadV5(),0);if(me&&me.nickname)me.requests=+d.requests||0;setTimeout(rBadge);dirty=true;renderAll(true);if(detailOpen)draw();if(sheetMode)rSheet()}
 async function sync(){if(!online())return;try{applyState(await rpc('my_state'))}catch(e){}}
 async function act(fn,args,done){if(busy)return;busy=true;document.body.classList.add('busy');
   try{const r=await rpc(fn,args);await sync();done&&done(r)}catch(e){toast(e.message)}finally{busy=false;document.body.classList.remove('busy')}}
@@ -1435,7 +1435,7 @@ function srvBet(){const c=M[st.sel],a=amount('stake');if(a<=0)return;if(a>st.cas
 function srvCashOut(id){const b=st.bets.find(x=>x.id===id),fl=flipping;act('cash_out',{bet_id:id},r=>{toast(`Sold for ${money(+r.pay,2)}`+(b?` · ${b.s} ${b.dir==='hi'?'Up':'Down'}`:''));sqToast(r);draw();const l=st.betLog.find(x=>x.id===id);if(l&&!fl)showRC(rcBet(l))})}
 function srvSettle(){const now=Date.now();if(busy||now<settling||!st.bets.some(b=>now>b.end+25000))return;settling=now+20000;
   rpc('settle_my_bets').then(async r=>{const ids=(r||[]).map(x=>x.id);(r||[]).forEach(x=>{sqToast(x);const pay=+x.pay;toast(x.res==='win'?`${x.sym} ${x.dir==='hi'?'Up':'Down'} won! +${money(pay,2)}`:x.res==='push'?`${x.sym} ended exactly even, money returned`:`${x.sym} ${x.dir==='hi'?'Up':'Down'} lost ${money(+x.stake,2)}`)});if(r&&r.length){await sync();ids.forEach(id=>{const l=st.betLog.find(x=>x.id===id);if(l)showRC(rcBet(l))})}}).catch(()=>{})}
-const LOGIN=[[1000,0],[2000,0],[3000,5],[4000,0],[5000,10],[7500,0],[15000,25]];
+const LOGIN=[[1000,0],[2000,0],[3000,5],[4000,0],[5000,10],[7500,0],[100000,25]];
 function calInfo(){const d=cDay(),ready=st.bonus!==d,cur=online()?(+st.lday||0):((st.bonus===d||st.bonus===prevDay(d))?(+st.lday||0):0);
   return {ready,cur,next:ready?(cur%7)+1:cur,tmr:(cur%7)+1}}
 const rwTxt=(n,short)=>{const [c,f]=LOGIN[n-1];return money(c,0)+(f?(short?` + ${f} spins`:` + ${f} free spins`):'')};
@@ -1443,7 +1443,7 @@ function rCal(){const ci=calInfo(),base=ci.ready?ci.cur%7:ci.cur;
   $('calG').innerHTML=LOGIN.map(([c,f],i)=>{const n=i+1,cls=n<=base&&!(ci.ready&&n===ci.next)?'done':ci.ready&&n===ci.next?'now':!ci.ready&&n===ci.tmr?'next':'';
     return `<div class="cday ${cls}${n===7?' big':''}"><small>DAY ${n}</small><b class="num">${money(c,0)}</b>${f?`<i>+${f} free spins</i>`:'<i>&nbsp;</i>'}</div>`}).join('');
   $('calGo').disabled=!ci.ready;$('calGo').textContent=ci.ready?`Claim ${rwTxt(ci.next,1)}`:'Claimed today';
-  $('calN').textContent=ci.ready?(ci.cur&&ci.next>1?`Day ${ci.next} of 7. You're on a ${ci.cur} day streak.`:'Day 1 of 7.'):`Come back tomorrow for Day ${ci.tmr}: ${rwTxt(ci.tmr)}.`}
+  $('calN').textContent=ci.ready?(ci.cur&&ci.next>1?`Day ${ci.next} of 7. You're on a ${ci.cur} day streak.`:'Day 1 of 7.'):`Come back tomorrow for Day ${ci.tmr}: ${rwTxt(ci.tmr)}.`;if(!online()&&sb)$('calN').textContent+=' Sign in to get a one-time $20,000 welcome bonus.'}
 function openCal(){rCal();$('calm').classList.add('on')}
 function closeCal(){$('calm').classList.remove('on')}
 function claimCal(){const ci=calInfo();if(!ci.ready)return;const n=ci.next,[c,f]=LOGIN[n-1];

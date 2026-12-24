@@ -617,8 +617,10 @@ end $$;
 -- Daily login calendar (Central days). Day 1-7 rewards, then it starts again at Day 1.
 -- Missing a day starts the streak over. Free spins go to the earned slot spins ($25 each).
 alter table public.profiles add column if not exists login_streak int not null default 0;
+-- One-time $20,000 welcome bonus for every signed-in account (given on the next load).
+alter table public.profiles add column if not exists welcome_bonus boolean not null default false;
 create or replace function public._login_rw(n int) returns int[] language sql immutable as $$
-  select (array[[1000,0],[2000,0],[3000,5],[4000,0],[5000,10],[7500,0],[15000,25]])[n:n][1:2] $$;
+  select (array[[1000,0],[2000,0],[3000,5],[4000,0],[5000,10],[7500,0],[100000,25]])[n:n][1:2] $$;
 create or replace function public.claim_bonus() returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 declare u uuid := public._play(); d date := (now() at time zone 'America/Chicago')::date; pr record; n int; rw int[];
@@ -658,13 +660,16 @@ end $$;
 -- Everything the game needs for the signed in player
 create or replace function public.my_state() returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := auth.uid(); pr record;
+declare u uuid := auth.uid(); pr record; wb numeric := 0;
 begin
   if u is null then return null; end if;
   update public.profiles set last_seen = now() where id = u returning * into pr;
   if not found then return jsonb_build_object('nickname', null); end if;
+  if not pr.welcome_bonus then
+    update public.profiles set cash = cash + 20000, welcome_bonus = true where id = u returning * into pr; wb := 20000;
+  end if;
   return jsonb_build_object(
-    'nickname', pr.nickname::text, 'cash', pr.cash, 'imported', pr.imported, 'is_admin', pr.is_admin, 'admin_role', pr.admin_role, 'hidden', pr.hidden, 'banned', pr.banned, 'suspended_until', case when pr.suspended_until > now() then pr.suspended_until end,
+    'nickname', pr.nickname::text, 'cash', pr.cash, 'welcome', wb, 'imported', pr.imported, 'is_admin', pr.is_admin, 'admin_role', pr.admin_role, 'hidden', pr.hidden, 'banned', pr.banned, 'suspended_until', case when pr.suspended_until > now() then pr.suspended_until end,
     'requests', (select count(*) from public.friendships f where f.b = u and f.status = 'pending'), 'created_at', pr.created_at,
     'bonus_ready', pr.bonus_day is null or pr.bonus_day < (now() at time zone 'America/Chicago')::date,
     'login_streak', case when pr.bonus_day >= (now() at time zone 'America/Chicago')::date - 1 then pr.login_streak else 0 end,
