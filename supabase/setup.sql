@@ -620,7 +620,7 @@ alter table public.profiles add column if not exists login_streak int not null d
 -- One-time $20,000 welcome bonus for every signed-in account (given on the next load).
 alter table public.profiles add column if not exists welcome_bonus boolean not null default false;
 create or replace function public._login_rw(n int) returns int[] language sql immutable as $$
-  select (array[[1000,0],[2000,0],[3000,5],[4000,0],[5000,10],[7500,0],[100000,25]])[n:n][1:2] $$;
+  select (array[[5000,0],[10000,0],[20000,5],[30000,0],[45000,10],[65000,0],[100000,25]])[n:n][1:2] $$;
 create or replace function public.claim_bonus() returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 declare u uuid := public._play(); d date := (now() at time zone 'America/Chicago')::date; pr record; n int; rw int[];
