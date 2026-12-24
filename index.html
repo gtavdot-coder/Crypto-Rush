@@ -28,7 +28,7 @@ h1,h2,h3{margin:0;line-height:1.15}
 h2{font-size:18px}
 .up{color:var(--up)}.down{color:var(--down)}.dim{color:var(--dim)}
 .num{font-variant-numeric:tabular-nums}
-:root{--wpc:url(wall-pc.jpg);--wph:url(wall-phone.jpg)}html.xmas{--wpc:url(wall-xmas-pc.jpg);--wph:url(wall-xmas-phone.jpg)}
+:root{--wpc:url(wall-pc.jpg);--wph:url(wall-phone.jpg)}html.xmas{--wpc:url(wall-xmas-pc.jpg);--wph:url(wall-xmas-phone.jpg)}html.xmas .lgb,html.xmas .lgc{width:auto}html.xmas .lgb{height:56px!important;margin:-6px 0}
 .wall{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#030805 var(--wpc) center/cover no-repeat}
 .wall::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,color-mix(in srgb,var(--bg) 62%,transparent) 0%,color-mix(in srgb,var(--bg) 80%,transparent) 70%,color-mix(in srgb,var(--bg) 92%,transparent) 100%)}
 @media(max-aspect-ratio:1/1){.wall{background-image:var(--wph)}}
@@ -653,7 +653,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <label class="actsel"><span class="dim">Show</span><select id="actSel" aria-label="Show recent transactions"><option value="all">All transactions</option><option value="ud">Up / Down</option><option value="trade">Stocks &amp; coins</option><option value="nfl">NFL</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cfb">College football</option><option value="cbb">College basketball</option><option value="mlb">MLB</option><option value="soc">Soccer</option><option value="wx">Weather</option><option value="race">Races</option><option value="parlay">Parlays</option><option value="duel">Duels</option><option value="slot">Slots</option></select></label>
     <div class="card" style="padding:4px 14px" id="act"></div>
     </details>
-    <footer>Crypto Rush v7.9.4 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v7.9.5 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -889,7 +889,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 
 <script>
 /* JZ: Christmas wallpaper through Dec 26 (Central), then the normal one comes back by itself */
-if(new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'})<='2026-12-26')document.documentElement.classList.add('xmas');
+if(new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'})<='2026-12-26'){document.documentElement.classList.add('xmas');document.querySelectorAll('.lgb').forEach(e=>e.src='banner-xmas.png');document.querySelectorAll('.lgc').forEach(e=>e.src='logo-xmas.png')}
 {const d=document.getElementById('actD');if(d){try{d.open=localStorage.getItem('cryptoRush.actOpen')==='1'}catch(e){}d.addEventListener('toggle',()=>{try{localStorage.setItem('cryptoRush.actOpen',d.open?'1':'0')}catch(e){}})}}
 {
 const COINS=[
@@ -2124,7 +2124,7 @@ function nextRC(){rcCur=rcQ.shift()||null;const R=$('rc');if(!rcCur){R.classList
   R.style.setProperty('--rcc',o.res==='lose'?'#ff5470':o.col);
   const strip=Array(6).fill(`CRYPTO RUSH · ${o.res==='win'?'WINNER':o.res==='lose'?'BETTER LUCK NEXT TIME':o.res==='push'?'EVEN':'CASHED OUT'}`).join('   ·   ');
   const res=o.res==='win'?'WINNER':o.res==='lose'?'LOST':o.res==='push'?'EVEN':'CASHED OUT',nick=(me&&me.nickname)||'Guest player',pcT=`${pc>=0?'+':''}${pc.toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:2})}%`;
-  $('rcCard').innerHTML=`<div class="cc-sheen"></div><div class="cc-top"><span class="cc-br"><img src="logo.png" alt="" width="26" height="23">CRYPTO RUSH</span><span class="cc-cat">${esc(o.cat)}</span></div>
+  $('rcCard').innerHTML=`<div class="cc-sheen"></div><div class="cc-top"><span class="cc-br"><img src="${document.documentElement.classList.contains('xmas')?'logo-xmas.png':'logo.png'}" alt="" height="23">CRYPTO RUSH</span><span class="cc-cat">${esc(o.cat)}</span></div>
   <div class="cc-mid"><svg class="cc-chip" viewBox="0 0 52 40" aria-hidden="true"><defs><linearGradient id="ccg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#d9a93b"/><stop offset="1" stop-color="#a8761b"/></linearGradient></defs><rect x="1" y="1" width="50" height="38" rx="7" fill="url(#ccg)" stroke="#7a5410" stroke-width="1"/><path d="M1 14h15m20 0h15M1 26h15m20 0h15M16 1v38M36 1v38M16 14h20v12H16z" fill="none" stroke="#7a5410" stroke-width="1.2" opacity=".7"/></svg>
     <svg class="cc-nfc" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6a8 8 0 0 1 0 12M12 4a11 11 0 0 1 0 16M16 2a14 14 0 0 1 0 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
     <span class="cc-ic" style="background:${o.col};color:${inkOn(o.col)}${o.ic.length<2||o.ic==='☀'?';font-size:22px':''}">${o.logo?`<img src="${esc(o.logo)}" alt="" onerror="this.replaceWith(document.createTextNode('${esc(o.ic)}'))">`:esc(o.ic)}</span></div>
