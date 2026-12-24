@@ -680,7 +680,7 @@ html body .hero{background:linear-gradient(115deg,transparent 30%,#ffffff1a 44%,
     <label class="actsel"><span class="dim">Show</span><select id="actSel" aria-label="Show recent transactions"><option value="all">All transactions</option><option value="ud">Up / Down</option><option value="trade">Stocks &amp; coins</option><option value="nfl">NFL</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cfb">College football</option><option value="cbb">College basketball</option><option value="mlb">MLB</option><option value="soc">Soccer</option><option value="wx">Weather</option><option value="race">Races</option><option value="parlay">Parlays</option><option value="duel">Duels</option><option value="slot">Slots</option></select></label>
     <div class="card" style="padding:4px 14px" id="act"></div>
     </details>
-    <footer>Crypto Rush v8.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v8.1.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -1450,7 +1450,7 @@ function srvCashOut(id){const b=st.bets.find(x=>x.id===id),fl=flipping;act('cash
 function srvSettle(){const now=Date.now();if(busy||now<settling||!st.bets.some(b=>now>b.end+25000))return;settling=now+20000;
   rpc('settle_my_bets').then(async r=>{const ids=(r||[]).map(x=>x.id);(r||[]).forEach(x=>{sqToast(x);const pay=+x.pay;toast(x.res==='win'?`${x.sym} ${x.dir==='hi'?'Up':'Down'} won! +${money(pay,2)}`:x.res==='push'?`${x.sym} ended exactly even, money returned`:`${x.sym} ${x.dir==='hi'?'Up':'Down'} lost ${money(+x.stake,2)}`)});if(r&&r.length){await sync();ids.forEach(id=>{const l=st.betLog.find(x=>x.id===id);if(l)showRC(rcBet(l))})}}).catch(()=>{})}
 const LOGIN=[[5000,0],[10000,0],[20000,5],[30000,0],[45000,10],[65000,0],[100000,25]];
-function calInfo(){const d=cDay(),ready=st.bonus!==d,cur=online()?(+st.lday||0):((st.bonus===d||st.bonus===prevDay(d))?(+st.lday||0):0);
+function calInfo(){const d=cDay(),ready=st.bonus!==d;let cur=online()?(+st.lday||0):((st.bonus===d||st.bonus===prevDay(d))?(+st.lday||0):0);
   if(!ready&&cur<1)cur=1;
   return {ready,cur,next:ready?(cur%7)+1:cur,tmr:(cur%7)+1}}
 function toMid(){const c=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Chicago'})),m=new Date(c);m.setHours(24,0,0,0);const t=Math.max(0,Math.floor((m-c)/1000));return [t/3600|0,(t/60|0)%60,t%60].map((x,i)=>i?String(x).padStart(2,'0'):x).join(':')}
