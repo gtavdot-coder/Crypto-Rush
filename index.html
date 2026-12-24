@@ -614,7 +614,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
     <div class="head"><h2>How it works</h2></div>
     <div class="card hiw"><b>15 minute, 1 hour and daily markets</b><p class="dim">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. For coins, the price to beat is the average price over the minute before the round starts, and the result is the average over its last minute, like Kalshi. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p></div>
-    <footer>Crypto Rush v7.7.3 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v7.7.4 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -1635,7 +1635,8 @@ async function spin(useEarned){if(spinning)return;const fl=SL&&SL.free_left>0;co
   if(r.kind==='free')freeRun=1;if(!(SL.free_left>0)&&r.kind==='free')setTimeout(()=>{freeRun=0;rSlot()},2500);
   spinning=false;renderAll(true);rSlot();
   if(r.bonus){autoLeft=0;rSlot();setTimeout(()=>{if(slotOn)openPick()},fast?500:1400);return}
-  /* keep going: free spins play by themselves, then auto spins */
+  /* any bonus (free spins, Hold & Spin, Pick) ends auto spin (JZ); the free spins still play by themselves */
+  if(r.free_add||r.hs)autoLeft=0;
   const pause=fast?450:x>=15?2600:x>=5?1700:900;
   if(SL.free_left>0&&slotOn){setTimeout(()=>{if(slotOn&&!spinning)spin()},pause);return}
   if(autoLeft>0){if(x>=50){autoLeft=0;rSlot();return}autoLeft--;rSlot();if(autoLeft>0&&slotOn)setTimeout(()=>{if(slotOn&&!spinning&&autoLeft>0)spin()},pause);else{autoLeft=0;rSlot()}}}
