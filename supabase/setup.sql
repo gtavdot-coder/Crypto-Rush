@@ -652,7 +652,7 @@ begin
   update public.profiles set last_seen = now() where id = u returning * into pr;
   if not found then return jsonb_build_object('nickname', null); end if;
   return jsonb_build_object(
-    'nickname', pr.nickname::text, 'cash', pr.cash, 'imported', pr.imported, 'is_admin', pr.is_admin, 'hidden', pr.hidden, 'banned', pr.banned, 'suspended_until', case when pr.suspended_until > now() then pr.suspended_until end,
+    'nickname', pr.nickname::text, 'cash', pr.cash, 'imported', pr.imported, 'is_admin', pr.is_admin, 'admin_role', pr.admin_role, 'hidden', pr.hidden, 'banned', pr.banned, 'suspended_until', case when pr.suspended_until > now() then pr.suspended_until end,
     'requests', (select count(*) from public.friendships f where f.b = u and f.status = 'pending'), 'created_at', pr.created_at,
     'bonus_ready', pr.bonus_day is null or pr.bonus_day < (now() at time zone 'utc')::date,
     'hold', coalesce((select jsonb_object_agg(sym, jsonb_build_object('q', q, 'cost', cost)) from public.holdings where user_id = u and q > 0), '{}'),
@@ -1200,21 +1200,43 @@ begin
   if not coalesce((select is_admin from public.profiles where id = u), false) then raise exception 'Owner only'; end if;
   return u;
 end $$;
+-- Administrators (v7.5.2): players the owner trusts with the player tools in the admin panel.
+-- Nothing shows on their name. They can't change the owner, other administrators or their own money,
+-- and only the owner can make someone an administrator, change their own cash or see player counts.
+alter table public.profiles add column if not exists admin_role boolean not null default false;
+create or replace function public._staff() returns uuid
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare u uuid := public._me();
+begin
+  if not coalesce((select is_admin or admin_role from public.profiles where id = u), false) then raise exception 'Admins only'; end if;
+  return u;
+end $$;
 create or replace function public._target_player(nick text) returns uuid
 language plpgsql stable security definer set search_path = public, extensions as $$
-declare t uuid;
+declare t uuid; me_owner boolean := coalesce((select is_admin from public.profiles where id = public._me()), false);
 begin
   select id into t from public.profiles where lower(nickname::text) = lower(trim(nick));
   if t is null then raise exception 'No player called %', nick; end if;
   if (select is_admin from public.profiles where id = t) then raise exception 'That is an owner account'; end if;
+  if not me_owner and (select admin_role from public.profiles where id = t) then raise exception 'Only the owner can change an administrator'; end if;
   return t;
 end $$;
+create or replace function public.admin_role(nick text, give boolean) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare t uuid;
+begin
+  perform public._owner(); t := public._target_player(nick);
+  update public.profiles set admin_role = coalesce(give, false) where id = t;
+  return jsonb_build_object('nickname', nick, 'admin', coalesce(give, false));
+end $$;
+grant execute on function public.admin_role(text, boolean) to authenticated;
+revoke execute on function public.admin_role(text, boolean) from anon, public;
 create or replace function public.admin_players(q text default '') returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 begin
-  perform public._owner();
+  perform public._staff();
   return coalesce((select jsonb_agg(x order by x->>'nickname') from (
-    select jsonb_build_object('nickname', p.nickname::text, 'cash', p.cash, 'value', round(v.value, 2), 'banned', p.banned, 'tester', p.tester,
+    select jsonb_build_object('nickname', p.nickname::text, 'cash', p.cash, 'value', round(v.value, 2), 'banned', p.banned, 'tester', p.tester, 'admin', p.admin_role,
              'suspended_until', case when p.suspended_until > now() then p.suspended_until end, 'last_seen', p.last_seen, 'since', p.created_at) x
     from public.profiles p join public._values() v on v.id = p.id
     where not p.is_admin and (coalesce(q, '') = '' or p.nickname::text ilike '%' || q || '%')
@@ -1224,7 +1246,7 @@ create or replace function public.admin_player_cash(nick text, amount numeric) r
 language plpgsql security definer set search_path = public, extensions as $$
 declare t uuid; c numeric;
 begin
-  perform public._owner(); t := public._target_player(nick);
+  perform public._staff(); t := public._target_player(nick);
   if amount is null or amount = 0 or abs(amount) > 1000000000 then raise exception 'Pick an amount up to $1,000,000,000'; end if;
   update public.profiles set cash = greatest(0, round(cash + amount, 2)) where id = t returning cash into c;
   return jsonb_build_object('nickname', nick, 'cash', c);
@@ -1233,7 +1255,7 @@ create or replace function public.admin_suspend(nick text, hours numeric) return
 language plpgsql security definer set search_path = public, extensions as $$
 declare t uuid; un timestamptz;
 begin
-  perform public._owner(); t := public._target_player(nick);
+  perform public._staff(); t := public._target_player(nick);
   if hours is null or hours < 0 or hours > 24 * 365 then raise exception 'Pick 0 to 8760 hours'; end if;
   un := case when hours = 0 then null else now() + make_interval(secs => (hours * 3600)::double precision) end;
   update public.profiles set suspended_until = un where id = t;
@@ -1245,7 +1267,7 @@ create or replace function public.admin_tester(nick text, give boolean) returns 
 language plpgsql security definer set search_path = public, extensions as $$
 declare t uuid;
 begin
-  perform public._owner(); t := public._target_player(nick);
+  perform public._staff(); t := public._target_player(nick);
   update public.profiles set tester = coalesce(give, false) where id = t;
   return jsonb_build_object('nickname', nick, 'tester', coalesce(give, false));
 end $$;
@@ -1255,11 +1277,11 @@ create or replace function public.admin_ban(nick text, ban boolean) returns json
 language plpgsql security definer set search_path = public, extensions as $$
 declare t uuid;
 begin
-  perform public._owner(); t := public._target_player(nick);
+  perform public._staff(); t := public._target_player(nick);
   update public.profiles set banned = coalesce(ban, false) where id = t;
   return jsonb_build_object('nickname', nick, 'banned', coalesce(ban, false));
 end $$;
-revoke execute on function public._owner(), public._target_player(text) from public, anon, authenticated;
+revoke execute on function public._owner(), public._staff(), public._target_player(text) from public, anon, authenticated;
 
 -- v7.5 owner stats: players online now (guests too, by a random id per device), peak players, registered players.
 -- Every open game pings presence() once a minute while it's on screen. Online = pinged in the last 2 minutes.
