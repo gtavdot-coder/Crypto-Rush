@@ -646,8 +646,8 @@ begin
      or exists (select 1 from public.bets where user_id = u and status = 'open')
      or exists (select 1 from public.slot_tokens where user_id = u and status = 'ready')
      or exists (select 1 from public.ebets where user_id = u and status = 'open')
-     or exists (select 1 from public.pk_players y join public.pk_tables k on k.id = y.table_id cross join lateral (select k.seats->y.seat s) e where y.user_id = u
-                  and (e.s->>'join' = u::text or (e.s->>'st')::numeric > 0 or (k.phase in ('pre','flop','turn','river') and not coalesce((e.s->>'f')::boolean, false) and coalesce((e.s->>'p')::numeric, 0) > 0)))   -- chips on a Hold'em table
+     or public._pk_held(u) + public._bj_held(u) > 0
+     or exists (select 1 from public.side_bets where (a = u and status in ('pending','active')) or (b = u and status = 'active'))
      or exists (select 1 from public.parlays where user_id = u and status = 'open')
      or exists (select 1 from public.duels where (a = u or b = u) and status in ('pending','active')) then
     raise exception 'Reset only works when you''re bankrupt: under $100 cash and nothing open';
@@ -703,7 +703,7 @@ begin
     update public.profiles set cash = cash + 20000, welcome_bonus = true where id = u returning * into pr; wb := 20000;
   end if;
   return jsonb_build_object(
-    'nickname', pr.nickname::text, 'cash', pr.cash, 'welcome', wb, 'imported', pr.imported, 'is_admin', pr.is_admin, 'admin_role', pr.admin_role, 'hidden', pr.hidden, 'banned', pr.banned, 'suspended_until', case when pr.suspended_until > now() then pr.suspended_until end,
+    'nickname', pr.nickname::text, 'cash', pr.cash, 'held', jsonb_build_object('pk', public._pk_held(u), 'bj', public._bj_held(u)), 'welcome', wb, 'imported', pr.imported, 'is_admin', pr.is_admin, 'admin_role', pr.admin_role, 'hidden', pr.hidden, 'banned', pr.banned, 'suspended_until', case when pr.suspended_until > now() then pr.suspended_until end,
     'requests', (select count(*) from public.friendships f where f.b = u and f.status = 'pending'), 'created_at', pr.created_at,
     'bonus_ready', pr.bonus_day is null or pr.bonus_day < (now() at time zone 'America/Chicago')::date,
     'login_streak', case when pr.bonus_day >= (now() at time zone 'America/Chicago')::date - 1 then pr.login_streak else 0 end,
@@ -788,6 +788,30 @@ create table if not exists public.pk_tables (
 create table if not exists public.pk_players (user_id uuid primary key references public.profiles(id) on delete cascade,
   table_id bigint not null references public.pk_tables(id) on delete cascade, seat int not null);
 alter table public.pk_tables enable row level security; alter table public.pk_players enable row level security;
+-- Money on card tables that is still yours (v8.3.4). Read only: it never moves a table forward.
+-- Hold'em: your stack, plus what you have in the pot of a live hand unless you folded; or a buy-in waiting for a seat.
+create or replace function public._pk_held(uid uuid) returns numeric language plpgsql stable security definer set search_path = public, extensions as $$
+declare s jsonb; ph text;
+begin
+  select k.seats->y.seat, k.phase into s, ph from public.pk_players y join public.pk_tables k on k.id = y.table_id where y.user_id = uid;
+  if s->>'u' = uid::text then
+    return coalesce((s->>'st')::numeric, 0)
+         + case when ph in ('pre','flop','turn','river') and not coalesce((s->>'f')::boolean, false) then coalesce((s->>'p')::numeric, 0) else 0 end;
+  elsif s->>'join' = uid::text then return coalesce((s->>'jbuy')::numeric, 0); end if;
+  return 0;
+end $$;
+-- Blackjack: your bet until the round is settled (every hand after a split, doubles included), except hands that already went over 21.
+create or replace function public._bj_held(uid uuid) returns numeric language plpgsql stable security definer set search_path = public, extensions as $$
+declare s jsonb; ph text;
+begin
+  select k.seats->y.seat, k.phase into s, ph from public.bj_players y join public.bj_tables k on k.id = y.table_id where y.user_id = uid;
+  if s->>'u' is distinct from uid::text then return 0; end if;
+  if ph = 'bet' then return coalesce((s->>'bet')::numeric, 0); end if;
+  if ph <> 'play' then return 0; end if;
+  return coalesce((select sum((h->>'b')::numeric) from jsonb_array_elements(s->'hands') h
+                   where public._bj_val(array(select jsonb_array_elements_text(h->'c')::int)) <= 21), 0);
+end $$;
+revoke all on function public._pk_held(uuid), public._bj_held(uuid) from public, anon, authenticated;
 create or replace function public._values() returns table(id uuid, nickname text, value numeric, created_at timestamptz, hidden boolean)
 language sql stable security definer set search_path = public, extensions as $$
   select p.id, p.nickname::text,
@@ -799,11 +823,7 @@ language sql stable security definer set search_path = public, extensions as $$
          + coalesce((select sum(d.wager) from public.duels d where (d.a = p.id and d.status in ('pending','active')) or (d.b = p.id and d.status = 'active')), 0)
          + coalesce((select sum(s.amount) from public.side_bets s where (s.a = p.id and s.status in ('pending','active')) or (s.b = p.id and s.status = 'active')), 0)
          + coalesce((select sum(t.amount) from public.slot_tokens t where t.user_id = p.id and t.status = 'ready'), 0)
-         -- Hold'em chips (v8.3.2): your stack, plus what you have in the pot of a live hand unless you folded; or a buy-in waiting for a seat
-         + coalesce((select case when e.s->>'u' = p.id::text then (e.s->>'st')::numeric
-                                   + case when k.phase in ('pre','flop','turn','river') and not coalesce((e.s->>'f')::boolean, false) then coalesce((e.s->>'p')::numeric, 0) else 0 end
-                                 when e.s->>'join' = p.id::text then (e.s->>'jbuy')::numeric else 0 end
-                     from public.pk_players y join public.pk_tables k on k.id = y.table_id cross join lateral (select k.seats->y.seat s) e where y.user_id = p.id), 0),
+         + public._pk_held(p.id) + public._bj_held(p.id),
          p.created_at, p.hidden or p.banned
   from public.profiles p $$;
 
