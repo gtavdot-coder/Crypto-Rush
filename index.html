@@ -645,6 +645,16 @@ html body .hero{background:linear-gradient(115deg,transparent 30%,#ffffff1a 44%,
 #detail{background:linear-gradient(color-mix(in srgb,var(--bg) 80%,transparent),color-mix(in srgb,var(--bg) 80%,transparent)),#030805 var(--wpc) center/cover no-repeat fixed}
 @media(max-aspect-ratio:1/1){#detail{background-image:linear-gradient(color-mix(in srgb,var(--bg) 80%,transparent),color-mix(in srgb,var(--bg) 80%,transparent)),var(--wph)}}
 #detail .cwrap{background:var(--bg);border-radius:16px;box-shadow:0 0 0 1px #ffffff14,0 8px 22px #0006;padding:4px 0}
+/* Guess the close (JZ) */
+.gch2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}.gch2>div{background:#00000038;border-radius:16px;padding:10px 12px;min-width:0}
+.gch2 small{display:block;font-size:12px;color:var(--dim)}.gch2 b{display:block;font-size:20px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}.gch2 .pot b{color:var(--acc)}
+.gct{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;color:var(--dim);margin:10px 0}.gct b{font-size:18px;font-variant-numeric:tabular-nums}
+.gcn{display:grid;grid-template-columns:1fr 1fr 1.5fr 1fr 1fr;gap:6px;margin-top:8px}.gcn button{min-height:44px;border-radius:12px;background:#ffffff14;color:var(--ink);font-weight:700;font-size:13px;padding:0 2px}
+.gcy{background:color-mix(in srgb,var(--acc) 14%,transparent);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:14px;padding:10px 12px;margin:10px 0;font-size:14px}.gcy b{font-size:18px}
+.gcl{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 6px;border-top:1px solid var(--line)}.gcl>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gcl .r{text-align:end}.gcl .r small{display:block;font-size:12px}.gcl .k{font-weight:800;color:var(--dim)}.gcl.me{background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:10px}.gcl.win .k{color:var(--acc)}
+#pEv #gcGo{background:var(--acc);color:var(--acc-ink)}#pEv #gcGo:disabled{opacity:.5}
+@media(min-width:1000px){.gcw{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}}
 </style>
 </head>
 <body data-tab="home" class="noacct"><div class="wall" aria-hidden="true"></div><link rel="preload" as="image" href="logo-coin.png">
@@ -723,10 +733,10 @@ html body .hero{background:linear-gradient(115deg,transparent 30%,#ffffff1a 44%,
     <div class="head"><h2>How it works</h2></div>
     <div class="card hiw"><b>15 minute, 1 hour and daily markets</b><p class="dim">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. For coins, the price to beat is the average price over the minute before the round starts, and the result is the average over its last minute, like Kalshi. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p></div>
     <details class="actd" id="actD"><summary class="head"><h2>Activity</h2><span class="dim actn">Show</span></summary>
-    <label class="actsel"><span class="dim">Show</span><select id="actSel" aria-label="Show recent transactions"><option value="all">All transactions</option><option value="ud">Up / Down</option><option value="trade">Stocks &amp; coins</option><option value="nfl">NFL</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cfb">College football</option><option value="cbb">College basketball</option><option value="mlb">MLB</option><option value="soc">Soccer</option><option value="wx">Weather</option><option value="race">Races</option><option value="parlay">Parlays</option><option value="duel">Duels</option><option value="slot">Slots</option></select></label>
+    <label class="actsel"><span class="dim">Show</span><select id="actSel" aria-label="Show recent transactions"><option value="all">All transactions</option><option value="ud">Up / Down</option><option value="trade">Stocks &amp; coins</option><option value="nfl">NFL</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cfb">College football</option><option value="cbb">College basketball</option><option value="mlb">MLB</option><option value="soc">Soccer</option><option value="wx">Weather</option><option value="race">Races</option><option value="parlay">Parlays</option><option value="duel">Duels</option><option value="guess">Guess the close</option><option value="slot">Slots</option></select></label>
     <div class="card" style="padding:4px 14px" id="act"></div>
     </details>
-    <footer>Crypto Rush v8.4 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v8.5 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -1050,7 +1060,7 @@ const chg=c=>c.open&&c.price?(c.price/c.open-1)*100:null;
 const ic=(c,sz)=>`<span class="ic" style="background:${c.c}${sz?';width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz/3.3)+'px':''}">${c.s.slice(0,4)}</span>`;
 
 function load(o){try{const s=o||JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.cash==='number')st=Object.assign(st,s)}catch(e){}
-  st.bets=st.bets||[];st.betLog=st.betLog||[];st.eb=st.eb||[];st.ebLog=st.ebLog||[];if(!['price','nfl','nba','nhl','cfb','cbb','mlb','soc','wx','race','parlay'].includes(st.pf))st.pf='price';st.slip=Array.isArray(st.slip)?st.slip:[];if(![900000,3600000,86400000].includes(st.rl))st.rl=900000;st.hist=st.hist||[];st.hold=st.hold||{};
+  st.bets=st.bets||[];st.betLog=st.betLog||[];st.eb=st.eb||[];st.ebLog=st.ebLog||[];if(!['price','nfl','nba','nhl','cfb','cbb','mlb','soc','wx','race','parlay','guess'].includes(st.pf))st.pf='price';st.slip=Array.isArray(st.slip)?st.slip:[];if(![900000,3600000,86400000].includes(st.rl))st.rl=900000;st.hist=st.hist||[];st.hold=st.hold||{};
   for(const k in st.hold)if(!M[k]){st.cash+=st.hold[k].cost||0;delete st.hold[k]}
   if(!M[st.sel])st.sel='BTC';if(!CATS.some(c=>c[0]===st.cat))st.cat='all';if(st.tf===60)st.tf=4;if(!TF.some(t=>t[0]===st.tf))st.tf=0;
   if(st.tab==='live')st.tab='predict';/* A fresh open (or the phone's reopen refresh) starts on Home. Pressing refresh yourself keeps your tab. */
@@ -1058,7 +1068,7 @@ function load(o){try{const s=o||JSON.parse(localStorage.getItem(KEY)||'null');if
 function save(){if(online())return;try{localStorage.setItem(KEY,JSON.stringify(whPend?{...st,cash:st.cash+whPend}:st))}catch(e){}}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
 
-function worth(){let w=st.cash+tableMoney()+sideHeld();for(const s in st.hold)w+=st.hold[s].q*(M[s]?.price||0);for(const b of st.bets)w+=b.stake;for(const b of st.eb)w+=b.stake;if(online()){for(const p of V5.parlays)if(p.status==='open')w+=+p.stake;for(const d of V5.duels)if(d.status==='active'||(d.status==='pending'&&d.mine_sent))w+=+d.wager}return w}
+function worth(){let w=st.cash+tableMoney()+sideHeld()+gcHeld();for(const s in st.hold)w+=st.hold[s].q*(M[s]?.price||0);for(const b of st.bets)w+=b.stake;for(const b of st.eb)w+=b.stake;if(online()){for(const p of V5.parlays)if(p.status==='open')w+=+p.stake;for(const d of V5.duels)if(d.status==='active'||(d.status==='pending'&&d.mine_sent))w+=+d.wager}return w}
 function rankOf(w){let i=0;RANKS.forEach((r,j)=>{if(w>=r[0])i=j});return i}
 function spark(c,cls){const now=Date.now();let p=c.series.filter(q=>q[0]>now-3600000);if(p.length<2)return `<svg class="${cls}"></svg>`;
   const step=Math.ceil(p.length/40);p=p.filter((_,i)=>i%step===0||i===p.length-1);if(c.price)p.push([now,c.price]);
@@ -1073,7 +1083,7 @@ const heldPK=T=>{if(!T||!T.table||T.me==null)return 0;const m=T.seats[T.me];if(m
 const heldBJ=T=>{if(!T||!T.table||T.me==null)return 0;const m=T.seats[T.me];if(!m||!m.me||m.join)return 0;return T.phase==='bet'?+(m.bet||0):T.phase==='play'?(m.hands||[]).reduce((a,h)=>a+(+h.v>21?0:+h.b),0):0};
 const tableMoney=()=>online()?held.pk+held.bj:0;
 const sideHeld=()=>online()?V5.side.reduce((a,x)=>a+(x.status==='active'||(x.status==='pending'&&x.mine)?+x.amount:0),0):0;
-function invested(){let v=tableMoney()+sideHeld();for(const s in st.hold)if(st.hold[s].q>0)v+=st.hold[s].cost||0;for(const b of st.bets)v+=b.stake;for(const b of st.eb)v+=b.stake;if(online()){for(const p of V5.parlays)if(p.status==='open')v+=+p.stake;for(const d of V5.duels)if(d.status==='active'||(d.status==='pending'&&d.mine_sent))v+=+d.wager}return v}
+function invested(){let v=tableMoney()+sideHeld()+gcHeld();for(const s in st.hold)if(st.hold[s].q>0)v+=st.hold[s].cost||0;for(const b of st.bets)v+=b.stake;for(const b of st.eb)v+=b.stake;if(online()){for(const p of V5.parlays)if(p.status==='open')v+=+p.stake;for(const d of V5.duels)if(d.status==='active'||(d.status==='pending'&&d.mine_sent))v+=+d.wager}return v}
 function liveWorth(){let w=worth();for(const b of st.bets){if(M[b.s]?.price)w+=cashValue(b)-b.stake}for(const b of st.eb){const v=eWorth(b);if(v!=null)w+=v-b.stake}return w}
 function rTop(){$('lowCash').hidden=!(st.cash<100);const w=liveWorth(),pl=w-START,iv=invested();const nar=innerWidth<480,big=Math.max(st.cash,Math.abs(pl))>=1e5;$('wTot').textContent=money(st.cash,nar&&big?0:2);$('wIn').hidden=!(iv>=.005);$('wIn').textContent='('+money(iv,iv>=1000||(nar&&big&&iv>=100)?0:2)+')';$('wal').title=`Cash ${money(st.cash,2)} · put in ${money(iv,2)} · total value ${money(w,2)}`;$('wPl').textContent=nar&&big?(pl>=0?'+':'−')+money(Math.abs(pl),0):sgn(pl);$('wPl').className='num '+(pl>=0?'up':'down');
   const n=st.bets.length+st.eb.length;$('bBadge').hidden=!n;$('bBadge').textContent=n}
@@ -1081,7 +1091,7 @@ function rHome(){const w=liveWorth(),pl=w-START,ri=rankOf(w),nx=RANKS[ri+1];rV5H
   $('hTot').textContent=money(w,2);$('hRank').textContent=RANKS[ri][1];$('hPl').textContent=sgn(pl)+' all time';$('hCash').textContent='Cash '+money(st.cash,2);
   if(nx){const a=RANKS[ri][0],p=Math.max(0,Math.min(100,(w-a)/(nx[0]-a)*100));$('hProg').style.width=p+'%';$('hNext').textContent=`${money(nx[0]-w,2)} more to reach ${nx[1]}`}else{$('hProg').style.width='100%';$('hNext').textContent='Top rank reached'}
   rWheel();
-  {const all=st.bets.map(b=>betCard(b,1)).concat(st.eb.map(b=>eCard(b,1))).concat(V5.parlays.filter(p=>p.status==='open').map(p=>parlayCard(p,1)));$('hBets').innerHTML=all.length?all.slice(0,3).join('')+(all.length>3?`<button class="link" data-go="predict">${all.length-3} more open</button>`:''):'<div class="card"><p class="empty" style="margin:0">No open positions. Try a 15 min market, a game or the weather.</p></div>'}
+  {const all=st.bets.map(b=>betCard(b,1)).concat(st.eb.map(b=>eCard(b,1))).concat(V5.parlays.filter(p=>p.status==='open').map(p=>parlayCard(p,1)));if(gcOpenMine())all.unshift(gcMini());$('hBets').innerHTML=all.length?all.slice(0,3).join('')+(all.length>3?`<button class="link" data-go="predict">${all.length-3} more open</button>`:''):'<div class="card"><p class="empty" style="margin:0">No open positions. Try a 15 min market, a game or the weather.</p></div>'}
   const mv=ALL.map(a=>M[a[0]]).filter(c=>chg(c)!=null).sort((a,b)=>Math.abs(chg(b))-Math.abs(chg(a))).slice(0,8);
   $('movers').innerHTML=mv.length?mv.map(c=>{const ch=chg(c);return `<button class="mv" data-s="${c.s}">${ic(c,30)}<b>${c.n}</b><span class="num">${money(c.price)}</span><span class="num ${ch>=0?'up':'down'}">${pct(ch)}</span>${spark(c,'sp')}</button>`}).join(''):'<p class="empty">Waiting for prices…</p>';
   $('hHold').innerHTML=holdRows(4)||'<p class="empty" style="padding:8px">Nothing yet. Open Markets and buy something.</p>'}
@@ -1107,9 +1117,10 @@ function rPMine(){const E=$('pMine');if(!E)return;const ee=b=>{const e=eP(b),g=e
   for(const b of st.eb){const e=eP(b);let k='e:'+b.kind+':'+b.mkt,h='';if(seen.has(k))continue;seen.add(k);
     try{if(e&&e.g)h=gameCard(e.g);else if(e&&e.w)h=wxCard(e.w);else if(e&&e.r)h=raceCard(e.r)}catch(x){h=''}all.push([ee(b),h||eCard(b,1)])}
   for(const p of V5.parlays)if(p.status==='open')all.push([9e15,parlayCard(p,1)]);
-  all.sort((a,b)=>a[0]-b[0]);const nOpen=st.bets.length+st.eb.length+V5.parlays.filter(p=>p.status==='open').length;
+  if(gcOpenMine()&&st.pf!=='guess')all.push([Date.parse(GC.end_at),gcMini()]);   // its own page already shows it
+  all.sort((a,b)=>a[0]-b[0]);const nOpen=(gcOpenMine()&&st.pf!=='guess'?1:0)+st.bets.length+st.eb.length+V5.parlays.filter(p=>p.status==='open').length;
   setHTML(E,all.length?`<div class="head" style="margin-top:4px"><h2>Your active predictions</h2><span class="dim" style="font-size:13px">${nOpen} open</span></div>`+all.map(x=>x[1]).join(''):'')}
-function rPredict(){rPF();rPMine();if(st.pf==='parlay'){rParlays();return}if(st.pf!=='price'){rEv();return}setHTML($('pRush'),rushBar());setHTML($('pRL'),rlChips('pRLc'));$('pH').textContent=RL()===BET_MS?'15 minute markets':RL()===3600000?'1 hour markets':'Daily markets';$('pWin').textContent=(RL()>=86400000?'':'Round ')+win(Date.now());
+function rPredict(){rPF();rPMine();if(st.pf==='parlay'){rParlays();return}if(st.pf==='guess'){rGuess();return}if(st.pf!=='price'){rEv();return}setHTML($('pRush'),rushBar());setHTML($('pRL'),rlChips('pRLc'));$('pH').textContent=RL()===BET_MS?'15 minute markets':RL()===3600000?'1 hour markets':'Daily markets';$('pWin').textContent=(RL()>=86400000?'':'Round ')+win(Date.now());
   $('pHot').innerHTML=HOT.map(s=>`<div class="mk" style="margin:0">${mkCard(M[s],1)}</div>`).join('');
   const pq=($('pq').value||'').trim().toLowerCase(),pl=ALL.filter(a=>(pq||!HOT.includes(a[0]))&&matchQ(a,pq)&&shown(a)),pnl=pq?notListed(pq):[];
   setHTML($('pAll'),(pl.length?'':'<p class="empty">No coins or stocks match.</p>')+(pnl.length?`<p class="dim" style="font-size:13px;padding:8px 0">${pnl.map(esc).join(', ')} ${pnl.length>1?'aren’t':'isn’t'} in the game because the free live price feed doesn’t carry ${pnl.length>1?'them':'it'}.</p>`:'')+pl.map(a=>{const c=M[a[0]];if(!c.price)return `<div class="pa"><button class="pn" data-s="${c.s}" data-tf0="1">${ic(c,30)}<b>${c.s}</b></button><span class="dim" style="grid-column:2/4;text-align:end;font-size:13px">Waiting for price…</span></div>`;const k=cents(c);
@@ -1127,10 +1138,11 @@ function rMine(){const w=liveWorth(),pl=w-START;$('reset').hidden=!bankrupt();le
   $('alloc').innerHTML=parts.map(([,v,c])=>`<i style="width:${w>0?v/w*100:0}%;background:${c}"></i>`).join('');
   $('legend').innerHTML=parts.map(([l,v,c])=>`<span class="num" style="--c:${c}">${l} ${money(v,2)}</span>`).join('');
   $('mHold').innerHTML=holdRows()||'<p class="empty" style="padding:8px">You don’t own anything yet.</p>';
-  const F0=localStorage.getItem('cryptoRush.af')||st.af,F=['all','ud','trade','nfl','nba','nhl','cfb','cbb','mlb','soc','wx','race','parlay','duel','slot'].includes(F0)?F0:'all',A=k=>F==='all'||F===k;if($('actSel').value!==F)$('actSel').value=F;
+  const F0=localStorage.getItem('cryptoRush.af')||st.af,F=['all','ud','trade','nfl','nba','nhl','cfb','cbb','mlb','soc','wx','race','parlay','duel','guess','slot'].includes(F0)?F0:'all',A=k=>F==='all'||F===k;if($('actSel').value!==F)$('actSel').value=F;
   const items=[];if(A('trade'))st.hist.forEach(h=>items.push([h.t,actTrade(h)]));if(A('ud'))st.betLog.forEach(b=>items.push([b.end,actBet(b)]));st.ebLog.forEach(b=>{if(A(b.kind))items.push([b.end,actE(b)])});
   if(A('parlay'))V5.parlays.filter(x=>x.status!=='open').forEach(x=>{const net=(+x.pay||0)-x.stake;items.push([Date.parse(x.closed_at||x.placed_at),`<div class="act"><span><b class="${x.status==='win'?'up':x.status==='lose'?'down':''}">${x.status==='win'?'Won':x.status==='lose'?'Lost':'Even'}</b> ${(x.legs||[]).length}-pick parlay<br><span class="dim num" style="font-size:13px">${money(+x.stake,2)} in · ×${(+x.mult).toFixed(2)} · ${when(Date.parse(x.closed_at||x.placed_at))}</span></span><span class="r num ${net>=0?'up':'down'}">${sgn(net)}</span></div>`])});
   if(A('duel'))V5.duels.filter(d=>d.status==='done').forEach(d=>{const t=Date.parse(d.end||d.created);items.push([t,`<div class="act"><span><b class="${d.won===true?'up':d.won===false?'down':''}">${d.won===true?'Won':d.won===false?'Lost':'Tied'}</b> duel vs ${esc(d.them)}<br><span class="dim num" style="font-size:13px">${money(+d.wager,0)} wager · ${when(t)}</span></span><span class="r num ${d.won===true?'up':d.won===false?'down':''}">${d.won===true?'+'+money(+d.wager,2):d.won===false?'-'+money(+d.wager,2):'$0.00'}</span></div>`])});
+  if(A('guess')&&online()&&GC)(GC.log||[]).forEach(x=>items.push([Date.parse(x.at),gcAct(x)]));
   if(A('slot'))slotHist().forEach(x=>items.push(x));
   items.sort((a,b)=>b[0]-a[0]);$('act').innerHTML=items.length?items.slice(0,40).map(i=>i[1]).join(''):'<p class="empty">No activity yet.</p>'}
 function rDetail(){if(!detailOpen)return;document.documentElement.classList.add('lockscroll');const c=M[st.sel],ch=chg(c),h=st.hold[c.s];
@@ -1506,7 +1518,7 @@ function applyState(d){tblState(d);st.cash=num(d.cash);if(d.held){heldSrv=true;h
   st.bets=(d.bets||[]).filter(b=>M[b.sym]).map(b=>({id:b.id,s:b.sym,dir:b.dir,stake:num(b.stake),p0:num(b.target),px:num(b.entry)||num(b.target),t0:Date.parse(b.placed_at),end:Date.parse(b.round_end),len:(+b.secs||900)*1000,rush:!!b.rush,cents:b.cents,n:num(b.shares)}));
   st.betLog=(d.log||[]).map(b=>({id:b.id,s:b.sym,dir:b.dir,stake:num(b.stake),p0:num(b.target),p1:num(b.end_price)||num(b.target),res:b.status,pay:num(b.pay),end:Date.parse(b.closed_at||b.round_end),len:(+b.secs||900)*1000,cents:b.cents,n:num(b.shares)}));
   st.hist=(d.hist||[]).map(h=>({side:h.side,s:h.sym,q:num(h.q),p:num(h.price),usd:num(h.usd),t:Date.parse(h.at)}));
-  st.bonus=d.bonus_ready?'':cDay();st.lday=+d.login_streak||0;whOff=d.wheel_ready===undefined;st.wday=d.wheel_ready===false?cDay():'';st.widx=d.wheel_idx??null;if(+d.welcome>0)setTimeout(()=>toast('Welcome bonus: +$20,000 play money for signing in'),800);{const bb=$('banBar'),su=d.suspended_until&&Date.parse(d.suspended_until)>Date.now();bb.hidden=!(d.banned||su);bb.textContent=d.banned?'Your account is banned, so you can’t trade or bet. Contact the owner if you think this is a mistake.':su?`Your account is suspended until ${new Date(d.suspended_until).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}. You can look around, but trading and betting are off until then.`:''}loadE();setTimeout(()=>loadV5(),0);if(me&&me.nickname)me.requests=+d.requests||0;setTimeout(rBadge);dirty=true;renderAll(true);if(detailOpen)draw();if(sheetMode)rSheet()}
+  st.bonus=d.bonus_ready?'':cDay();st.lday=+d.login_streak||0;whOff=d.wheel_ready===undefined;st.wday=d.wheel_ready===false?cDay():'';st.widx=d.wheel_idx??null;if(+d.welcome>0)setTimeout(()=>toast('Welcome bonus: +$20,000 play money for signing in'),800);{const bb=$('banBar'),su=d.suspended_until&&Date.parse(d.suspended_until)>Date.now();bb.hidden=!(d.banned||su);bb.textContent=d.banned?'Your account is banned, so you can’t trade or bet. Contact the owner if you think this is a mistake.':su?`Your account is suspended until ${new Date(d.suspended_until).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}. You can look around, but trading and betting are off until then.`:''}loadE();setTimeout(()=>{loadV5();loadGC()},0);if(me&&me.nickname)me.requests=+d.requests||0;setTimeout(rBadge);dirty=true;renderAll(true);if(detailOpen)draw();if(sheetMode)rSheet()}
 async function sync(){if(!online())return;try{applyState(await rpc('my_state'))}catch(e){}}
 async function act(fn,args,done){if(busy)return;busy=true;document.body.classList.add('busy');
   try{const r=await rpc(fn,args);await sync();done&&done(r)}catch(e){toast(e.message)}finally{busy=false;document.body.classList.remove('busy')}}
@@ -1581,7 +1593,7 @@ async function spinWheel(){if(whBusy||busy||!whReady())return;const on=online();
   if(on)await sync();else renderAll(true);if(!whReady()&&WHEEL[st.widx]&&Math.abs(((whRot-whAng(st.widx))%360+540)%360-180)>15)whTurn(whAng(st.widx));rWheel();if(slotOn)loadSlot()}
 $('whGo').onclick=spinWheel;
 function srvReset(){act('start_over',{},()=>toast('Fresh $10,000 wallet'))}
-function goGuest(){if(mini)hideMini();held={pk:0,bj:0};heldSrv=false;PK=BJ=null;V5.prog=V5.miss=null;V5.duels=[];V5.side=[];V5.parlays=[];V5.squad={};st.cash=START;st.hold={};st.bets=[];st.betLog=[];st.eb=[];st.ebLog=[];eSrv=null;st.hist=[];st.bonus='';st.wday='';st.widx=null;load();rAcctBtn();renderAll(true)}
+function goGuest(){if(mini)hideMini();held={pk:0,bj:0};heldSrv=false;PK=BJ=null;V5.prog=V5.miss=null;V5.duels=[];V5.side=[];V5.parlays=[];V5.squad={};GC=null;gcVal='';st.cash=START;st.hold={};st.bets=[];st.betLog=[];st.eb=[];st.ebLog=[];eSrv=null;st.hist=[];st.bonus='';st.wday='';st.widx=null;load();rAcctBtn();renderAll(true)}
 function rAcctBtn(){$('acctName').textContent=me&&me.nickname?me.nickname:'Sign in';
   const mc=$('meCard');if(mc)mc.innerHTML=online()?`<span class="pav">${esc(me.nickname[0].toUpperCase())}</span><span style="flex:1"><b>${esc(me.nickname)}</b><br><span class="dim" style="font-size:13px">Saved to your account</span></span><button data-prof="${esc(me.nickname)}">Profile</button>`:`<span style="flex:1"><b>Playing as guest</b><br><span class="dim" style="font-size:13px">This wallet lives on this device only</span></span><button data-acct="1" style="background:var(--acc);color:var(--acc-ink)">Sign in</button>`}
 
@@ -2164,7 +2176,7 @@ function raceCard(m){const mine=st.eb.filter(b=>b.kind==='race'&&b.mkt===m.mkt);
   else{const y=m.sides[0],p=y.p==null?null:+y.p,open=m.live&&p!=null,need=m.cur?(+m.strike/+m.cur-1)*100:null;h=`<div class="wq"><b>${esc(m.sym)} ${m.dir==='U'?'up':'down'} to $${(+m.strike).toLocaleString()} by Friday?</b><span class="dim num">Now $${m.cur==null?'—':(+m.cur).toLocaleString(undefined,{maximumFractionDigits:+m.cur<10?4:2})} · needs ${need==null?'—':(need>0?'+':'')+need.toFixed(1)+'%'} · any time before Fri 6 PM Central</span></div>
     <div class="chance"><span>Chance it gets there</span><b class="num">${p==null?'—':Math.round(p*100)+'%'}</b></div>${open&&!dec(p)?`<div class="ud"><button data-eb="race|${m.mkt}|x|yes">Yes ${buyC(p)}¢</button><button class="dn" data-eb="race|${m.mkt}|x|no">No ${buyC(1-p)}¢</button></div>`:m.result?`<p class="dim" style="margin:6px 0 0">${m.result==='yes'?'It got there. Yes won.':'It didn’t get there. No won.'}</p>`:''}`}
   return `<div class="gm rc"><div class="gh"><span>${m.typ==='MOV'?'Biggest mover':m.typ==='H2H'?'Head to head':'Price target'}</span><span>${m.result?'Ended':m.live?endsIn(m.ends):'Closed'}</span></div>${h}${mine.map(b=>ePos(b)).join('')}</div>`}
-const PF=[['price','Up / Down'],['sports','Sports'],['wx','Weather'],['race','Races'],['parlay','Parlays']];
+const PF=[['price','Up / Down'],['guess','Guess the close'],['sports','Sports'],['wx','Weather'],['race','Races'],['parlay','Parlays']];
 const CITIES=[['CHI','Chicago',41.88,-87.63],['NYC','New York',40.71,-74.01],['LAX','Los Angeles',34.05,-118.24],['MIA','Miami',25.76,-80.19],['DAL','Dallas',32.78,-96.8],['DEN','Denver',39.74,-104.99],['ATL','Atlanta',33.75,-84.39],['BOS','Boston',42.36,-71.06],['SEA','Seattle',47.61,-122.33],['PHX','Phoenix',33.45,-112.07],['HOU','Houston',29.76,-95.37],['PHL','Philadelphia',39.95,-75.17],['SFO','San Francisco',37.77,-122.42],['MSP','Minneapolis',44.98,-93.27],['DET','Detroit',42.33,-83.05],['STL','St. Louis',38.63,-90.2],['MCI','Kansas City',39.1,-94.58],['MSY','New Orleans',29.95,-90.07],['LAS','Las Vegas',36.17,-115.14],['SLC','Salt Lake City',40.76,-111.89],['PDX','Portland',45.52,-122.68],['DCA','Washington DC',38.91,-77.04],['BNA','Nashville',36.16,-86.78],['BUF','Buffalo',42.89,-78.88],['ANC','Anchorage',61.22,-149.9],['HNL','Honolulu',21.31,-157.86],['MSN','Madison',43.07,-89.4]];
 let wxQ='';const wxCity=()=>{const c=localStorage.getItem('cryptoRush.wxc');return CITIES.some(x=>x[0]===c)?c:'MSN'},wxTyp=()=>localStorage.getItem('cryptoRush.wxt')||'ALL';
 const WXK='cryptoRush.wx',FEED={},eLoading={};let WX=[],wxAt=0,wxRaw={},eSrv=null,eSetAt=0;
@@ -2486,7 +2498,7 @@ function sqChip(key){const n=V5.squad&&V5.squad[key];if(!n||!n.length)return '';
 function sqToast(r){if(r&&+r.boost>1&&r.squad&&r.squad.length)setTimeout(()=>toast(`👥 Squad Boost ×${(+r.boost).toFixed(1)} with ${r.squad.join(', ')}`),2600);if(r&&r.rush===true)setTimeout(()=>toast('⚡ Rush Hour bonus: 1.5× profit'),2600)}
 
 /* ---- Home: level, streak, week score, missions, duels ---- */
-function rV5Home(){const H=$('hV5');if(!H)return;if(touching){dirty=true;return}let h=rushBar();
+function rV5Home(){const H=$('hV5');if(!H)return;if(touching){dirty=true;return}let h=rushBar()+gcHome();
   if(!online())h+=SB_ON&&sb?`<div class="card v5"><b>Missions, levels and duels</b><p class="dim" style="margin:6px 0 10px;font-size:14px">Sign in to get daily missions with bonus cash, level up, earn badges, duel friends and play parlays.</p><button class="cta" data-acct="1" style="background:var(--acc);color:var(--acc-ink);min-height:46px;font-size:16px">Sign in or sign up</button></div>`:'';
   else if(V5.off)h+=`<div class="card v5"><p class="dim" style="margin:0;font-size:14px">Missions, levels, duels and parlays turn on as soon as the owner runs the latest database update.</p></div>`;
   else if(V5.prog){const p=V5.prog,pc=Math.max(0,Math.min(100,(p.xp-p.lvl_from)/(p.lvl_to-p.lvl_from)*100)),s=p.streak||{cur:0,best:0};
@@ -2496,6 +2508,65 @@ function rV5Home(){const H=$('hV5');if(!H)return;if(touching){dirty=true;return}
     h+='</div>';
     const act=V5.duels.filter(d=>d.status==='active'||(d.status==='pending'&&!d.mine_sent));if(act.length)h+=act.map(duelRow).map(x=>`<div class="card v5" style="padding:10px 14px">${x}</div>`).join('')}
   setHTML(H,h)}
+
+/* ===== v8.5 Guess the close (JZ): guess Bitcoin's 9 PM price, closest guess wins the pot. Times, entry and pot come from the server. ===== */
+let GC=null,gcAt=0,gcBusy=false,gcErr='',gcOff=0,gcVal='',gcWho='';
+const gcNow=()=>Date.now()+gcOff,gcHeld=()=>gcOpenMine()?+GC.mine.fee:0,gcOpenMine=()=>!!(online()&&GC&&GC.mine&&GC.mine.status==='open');
+const gcT=t=>new Date(t).toLocaleTimeString('en-US',{timeZone:'America/Chicago',hour:'numeric',minute:'2-digit'}).replace(':00','').replace('12 PM','noon');
+/* the screen moves on by the clock, without waiting for the next answer from the server */
+function gcPhase(){if(!GC)return '';const n=gcNow();let p=GC.phase;if(p==='soon'&&n>=Date.parse(GC.open_at))p='open';if(p==='open'&&n>=Date.parse(GC.lock_at))p='locked';if(p==='locked'&&n>=Date.parse(GC.end_at))p=GC.n?'closing':'done';return p}
+async function loadGC(force){if(!sb||gcBusy)return;const who=(me&&me.nickname)||'';if(!force&&who===gcWho&&Date.now()-gcAt<8000)return;gcBusy=true;gcAt=Date.now();gcWho=who;
+  try{const d=await rpc('guess_state');if(who!==((me&&me.nickname)||'')){gcAt=0;gcWho=null;return}GC=d;gcErr='';gcOff=Date.parse(d.now)-Date.now();dirty=true;if(online())gcResult()}
+  catch(e){gcErr=v5err(e)?'update':'err';dirty=true}finally{gcBusy=false}}
+/* your result pops up once, tonight or the next time you open the game */
+function gcResult(){const l=(GC.log||[])[0];if(!l)return;const k='cryptoRush.gc.'+me.nickname;let seen='';try{seen=localStorage.getItem(k)||''}catch(e){}if(seen>=l.day)return;try{localStorage.setItem(k,l.day)}catch(e){}
+  showRC(gcRc(l));sync()}
+const gcRc=l=>({cat:'GUESS',title:l.price==null?'Guess the close':`Bitcoin closed at ${money(+l.price,2)}`,side:money(+l.guess,2),sc:'var(--ink)',col:'#f7931a',ic:'BTC',sub:l.status==='win'?'Closest guess':l.status==='lose'?gcDiff(l.guess,l.price)+' off':'No result, money back',cost:+l.fee,pay:+l.pay,t:Date.parse(l.at),res:l.status==='void'?'push':l.status});
+const gcDiff=(g,p)=>money(Math.abs(g-p),2);
+function gcAct(x){const net=+x.pay-x.fee;return `<div class="act" data-gcl="${x.day}" role="button" tabindex="0"><span><b class="${x.status==='win'?'up':x.status==='lose'?'down':''}">${x.status==='win'?'Won':x.status==='lose'?'Lost':'Even'}</b> Guess the close<br><span class="dim num" style="font-size:13px">Guessed ${money(+x.guess,2)}${x.price==null?'':' · closed '+money(+x.price,2)}</span></span><span class="r num ${net>0?'up':net<0?'down':''}">${x.status==='void'?'$0.00':sgn(net)}</span></div>`}
+function gcMini(){const p=gcPhase(),px=M.BTC.price;return `<div class="bet tapc" data-pfgo="guess" role="button" tabindex="0" aria-label="Open Guess the close"><b>Guess the close · BTC</b><span class="num" style="text-align:end;font-weight:700">${money(+GC.mine.guess,2)}</span><span class="num dim">Pot ${money(+GC.pot,0)} · ${p==='closing'?'getting the result':'result at '+gcT(GC.end_at)+' Central'}</span><span class="num dim" style="text-align:end">${px?gcDiff(GC.mine.guess,px)+' off now':''}</span></div>`}
+function gcHome(){if(!GC||!M.BTC)return '';const p=gcPhase(),l=GC.last,w=l&&l.status==='done'?l.list.filter(x=>x.status==='win'):[];if(gcOpenMine())return '';   // your entry is under Open positions instead
+  const t=p==='open'?`Pot ${money(+GC.pot,0)}. Guess Bitcoin’s ${gcT(GC.end_at)} price by ${gcT(GC.lock_at)} Central.`:p==='soon'?`Opens at ${gcT(GC.open_at)} Central. Closest guess to Bitcoin’s ${gcT(GC.end_at)} price wins the pot.`:p==='done'?(w.length&&l.day===GC.day?`${w.map(x=>esc(x.nickname)).join(', ')} won ${money(+l.pot,0)} tonight.`:'')+` Opens again at ${gcT(GC.next_open)} Central.`:`Guesses are in. Result at ${gcT(GC.end_at)} Central.`;
+  return `<button class="rush${p==='open'?' on':''}" data-pfgo="guess"><b>🎯 Guess the close</b><span>${t.trim()}</span></button>`}
+function gcRows(L,px,done){const A=L.map(x=>({...x,d:px?Math.abs(x.guess-px):0}));if(!done)A.sort((a,b)=>a.d-b.d);let k=0,prev=null;A.forEach((x,i)=>{if(x.d!==prev){k=i+1;prev=x.d}x.k=k});
+  const S=A.filter((x,i)=>i<20||x.me);return S.map(x=>`<div class="gcl${x.me?' me':''}${x.status==='win'?' win':''}"><span class="k num">${x.k}</span><span><b>${esc(x.nickname)}</b>${x.me?' <small class="you">You</small>':''}${+x.pay>0&&x.status==='win'?`<br><small class="up num">Won ${money(+x.pay,2)}</small>`:''}</span><span class="r num"><b>${money(+x.guess,2)}</b><small class="dim">${px?money(x.d,2)+' off':''}</small></span></div>`).join('')+(A.length>S.length?`<p class="dim" style="font-size:13px;margin:8px 0 0">and ${A.length-S.length} more</p>`:'')}
+function rGuess(){const E=$('pEv');if(!E||st.pf!=='guess')return;
+  if(!sb){setHTML(E,'<p class="empty">Guess the close needs the online game. Open the game from its web link to play.</p>');return}
+  if(!GC){loadGC();setHTML(E,gcErr==='update'?'<div class="card"><p class="empty" style="margin:0">Guess the close turns on as soon as the owner runs the latest database update.</p></div>':gcErr?'<p class="empty">Couldn’t load the game right now.</p>':'<p class="empty">Loading…</p>');return}
+  const p=gcPhase(),m=online()&&GC.mine,l=GC.last,end=gcT(GC.end_at),lock=gcT(GC.lock_at),fee=money(+GC.fee,0);
+  let h=`<div class="gcw"><div class="gm"><div class="gh"><span>Every night</span><span>${p==='open'?'Open':p==='soon'?'Opens at '+gcT(GC.open_at):p==='locked'?'Guesses are in':p==='closing'?'Getting the result':'Finished'}</span></div>
+    <div class="wq"><b>${p==='done'?`Bitcoin’s price at ${end}`:`What will Bitcoin’s price be at ${end}?`}</b>${p==='done'?'':'<span class="dim">The closest guess wins the whole pot.</span>'}</div>
+    <div class="gch2"><div class="pot"><small>${p==='done'?'Tonight’s pot':'Pot'}</small><b class="num">${money(+GC.pot,0)}</b><small>${GC.n} ${GC.n===1?'player':'players'} in</small></div><div><small>Bitcoin now</small><b class="num" id="gcPx">—</b><small>Live price</small></div></div>
+    ${p==='closing'?'<p class="dim" style="font-size:14px;margin:10px 0">Checking Bitcoin’s closing price. This takes about half a minute.</p>':`<div class="gct"><span>${p==='open'?'Guesses close in':p==='locked'?'Result in':'Opens again in'}</span><b id="gcCd"${p==='open'||p==='locked'?' class="endt"':''}></b></div>`}`;
+  if(m&&p!=='soon'&&p!=='done')h+=`<div class="gcy">Your guess<br><b class="num">${money(+m.guess,2)}</b> <span class="dim num" id="gcMe"></span></div>`;
+  if(p==='open'){if(!online())h+='<button class="cta" data-acct="1" style="background:var(--acc);color:var(--acc-ink)">Sign in to play</button>';
+    else h+=`<label class="dim" for="gcIn" style="font-size:14px;display:block;margin:0 0 6px">${m?'Change your guess for free':'Your guess, down to the cent'}</label><div class="amt"><span>$</span><input id="gcIn" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="Your guess for Bitcoin’s price"></div>
+      <div class="gcn"><button data-gcn="-100">−100</button><button data-gcn="-10">−10</button><button data-gcn="0">Price now</button><button data-gcn="10">+10</button><button data-gcn="100">+100</button></div>
+      <p class="hint" id="gcH"></p><button class="cta" id="gcGo">${m?'Change my guess':'Enter for '+fee}</button>`}
+  else if(p==='locked'&&online()&&!m)h+=`<p class="dim" style="font-size:14px;margin:0">You’re not in tonight. The next one opens at ${gcT(GC.next_open)} tomorrow.</p>`;
+  h+=`</div><div>`;
+  if(p==='locked'||p==='closing')h+=`<div class="card"><b>${p==='locked'?'Closest right now':'All guesses'}</b><div id="gcL" style="margin-top:8px"></div>${GC.n?'':'<p class="empty" style="margin:0">Nobody entered tonight.</p>'}</div>`;
+  if(l){const tn=l.day===GC.day,dn=tn?'Tonight’s result':'Result for '+new Date(l.day+'T12:00:00').toLocaleDateString([], {weekday:'long',month:'short',day:'numeric'});
+    h+=`<div class="card"><b>${dn}</b>${l.status==='done'?`<p class="dim num" style="font-size:14px;margin:4px 0 8px">Bitcoin closed at <b style="color:var(--ink)">${money(+l.price,2)}</b> · pot ${money(+l.pot,0)}</p>${gcRows(l.list,+l.price,true)}`:'<p class="dim" style="font-size:14px;margin:4px 0 0">No closing price that night, so everyone got their entry back.</p>'}</div>`}
+  h+=`<div class="card hiw"><b>How it works</b><p class="dim">Opens at ${gcT(GC.open_at)} and guesses close at ${lock}, every day, Central time. It costs ${fee} to enter, and all entries go into the pot. The game adds ${money(+GC.house,0)} every night. You can change your guess for free until ${lock}. Other guesses stay hidden until then. The closing price is Bitcoin’s average over the minute before ${end}. If guesses tie, they split the pot.</p></div></div></div>`;
+  setHTML(E,h);gcTick(p,m)}
+/* the parts that move every second, kept out of the page above so typing is never interrupted */
+function gcTick(p,m){const set=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t},px=M.BTC.price;set('gcPx',px?money(px,2):'—');
+  const to=p==='open'?GC.lock_at:p==='locked'?GC.end_at:p==='soon'?GC.open_at:GC.next_open;set('gcCd',dur(Date.parse(to)-gcNow()));
+  if(m)set('gcMe',px?gcDiff(m.guess,px)+(m.guess>=px?' above':' below')+' the price now':'');
+  const i=$('gcIn');if(i){if(document.activeElement!==i&&i.value!==gcVal)i.value=gcVal;const v=amount('gcIn'),f=+GC.fee,poor=!m&&st.cash<f;set('gcH',poor?`You need ${money(f,0)} in cash to enter`:v&&px?`${gcDiff(v,px)} ${v>=px?'above':'below'} the price now`:'Type a price or start from the price now');$('gcGo').disabled=poor||!v||(m&&v===+m.guess)}
+  if($('gcL'))setHTML($('gcL'),gcRows(GC.list||[],px,false))}
+document.addEventListener('input',e=>{if(e.target.id==='gcIn'){gcVal=e.target.value;gcTick(gcPhase(),GC.mine)}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='gcIn'&&!$('gcGo').disabled)$('gcGo').click()});
+document.addEventListener('click',e=>{const t=e.target;
+  const a=t.closest('[data-gcl]');if(a){const l=(GC&&GC.log||[]).find(x=>x.day===a.dataset.gcl);if(l)showRC(gcRc(l));return}
+  const n=t.closest('[data-gcn]');if(n){const s=+n.dataset.gcn,px=M.BTC.price||0,v=s?(amount('gcIn')||px)+s:px;if(v>0){gcVal=v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});$('gcIn').value=gcVal;gcTick(gcPhase(),GC.mine)}return}
+  if(t.closest('#gcGo'))gcGo()});
+function gcGo(){const v=amount('gcIn'),px=M.BTC.price,m=GC.mine;if(!v||busy)return;const go=()=>act('guess_enter',{guess:v},r=>{toast(r.changed?`Guess changed to ${money(+r.guess,2)}`:`You’re in with ${money(+r.guess,2)}`);gcVal='';if($('gcIn')){$('gcIn').value='';$('gcIn').blur()}gcAt=0;loadGC(true).then(()=>renderAll(true))});
+  if(px&&Math.abs(v/px-1)>.1)ask(`${money(v,2)} is ${Math.round(Math.abs(v/px-1)*100)}% ${v>px?'above':'below'} Bitcoin’s price now. Keep that guess?`,m?'Change it':'Enter',go);else go()}
+setInterval(()=>{if(!sb||document.visibilityState!=='visible')return;const on=st.tab==='predict'&&st.pf==='guess';if(on&&!touching)rGuess();
+  const p=GC&&gcPhase(),ago=Date.now()-gcAt;if(gcWho===null||ago>(GC&&(p!==GC.phase||p==='closing')?9000:on?20000:60000))loadGC(true)},1000);
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadGC()});
 
 /* ---- duels ---- */
 function duelRow(d){const n=Date.now(),e=d.end?Date.parse(d.end):0;
@@ -2590,7 +2661,7 @@ function cwPick(e){const W=$('cwW');if(!W)return;const b=W.getBoundingClientRect
 {let cwOn=false;document.addEventListener('pointerdown',e=>{if(e.target.closest('#cwW')){cwOn=true;try{$('cwW').setPointerCapture(e.pointerId)}catch(x){}cwPick(e);e.preventDefault()}});
  document.addEventListener('pointermove',e=>{if(cwOn)cwPick(e)});document.addEventListener('pointerup',()=>cwOn=false);document.addEventListener('pointercancel',()=>cwOn=false);
  new MutationObserver(()=>{if($('cwDot')&&!$('cwDot')._p){$('cwDot')._p=1;requestAnimationFrame(cwDot)}}).observe(document.body,{childList:true,subtree:true})}
-const bankrupt=()=>st.cash<100&&!(tableMoney()+sideHeld()>0)&&!Object.values(st.hold).some(h=>h.q>0)&&!st.bets.length&&!st.eb.length&&!V5.parlays.some(p=>p.status==='open');
+const bankrupt=()=>st.cash<100&&!(tableMoney()+sideHeld()+gcHeld()>0)&&!Object.values(st.hold).some(h=>h.q>0)&&!st.bets.length&&!st.eb.length&&!V5.parlays.some(p=>p.status==='open');
 function profExtra(p,mine){const tr=p.trophies||[];let h='',r='';
   if(p.level)h+=`<div class="v5s" style="margin:4px 0 10px"><span class="lv">Lv ${p.level}</span><span>🔥 best streak <b>${(p.streak&&p.streak.best)||0}</b></span>${tr.length?`<span>🏆 ${tr.map(t=>['','🥇','🥈','🥉'][t.place]).join('')}</span>`:''}</div>`;
   if(p.badges)r+=`<div class="fsec"><b>Badges · ${p.badges.length}/${BADGES.length}</b>${badgeGrid(p.badges)}</div>`;
