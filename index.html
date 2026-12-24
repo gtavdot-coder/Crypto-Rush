@@ -28,12 +28,13 @@ h1,h2,h3{margin:0;line-height:1.15}
 h2{font-size:18px}
 .up{color:var(--up)}.down{color:var(--down)}.dim{color:var(--dim)}
 .num{font-variant-numeric:tabular-nums}
-.wall{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#030805 url(wall-pc.jpg) center/cover no-repeat}
+:root{--wpc:url(wall-pc.jpg);--wph:url(wall-phone.jpg)}html.xmas{--wpc:url(wall-xmas-pc.jpg);--wph:url(wall-xmas-phone.jpg)}
+.wall{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#030805 var(--wpc) center/cover no-repeat}
 .wall::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,color-mix(in srgb,var(--bg) 62%,transparent) 0%,color-mix(in srgb,var(--bg) 80%,transparent) 70%,color-mix(in srgb,var(--bg) 92%,transparent) 100%)}
-@media(max-aspect-ratio:1/1){.wall{background-image:url(wall-phone.jpg)}}
+@media(max-aspect-ratio:1/1){.wall{background-image:var(--wph)}}
 /* JZ: wallpaper behind the slots page too (never inside the machine) */
-.slotv{background:radial-gradient(120% 90% at 50% 40%,color-mix(in srgb,var(--bg) 62%,transparent) 0%,color-mix(in srgb,var(--bg) 80%,transparent) 70%,color-mix(in srgb,var(--bg) 92%,transparent) 100%),#030805 url(wall-pc.jpg) center/cover no-repeat!important}
-@media(max-aspect-ratio:1/1){.slotv{background:radial-gradient(120% 90% at 50% 40%,color-mix(in srgb,var(--bg) 62%,transparent) 0%,color-mix(in srgb,var(--bg) 80%,transparent) 70%,color-mix(in srgb,var(--bg) 92%,transparent) 100%),#030805 url(wall-phone.jpg) center/cover no-repeat!important}}
+.slotv{background:radial-gradient(120% 90% at 50% 40%,color-mix(in srgb,var(--bg) 62%,transparent) 0%,color-mix(in srgb,var(--bg) 80%,transparent) 70%,color-mix(in srgb,var(--bg) 92%,transparent) 100%),#030805 var(--wpc) center/cover no-repeat!important}
+@media(max-aspect-ratio:1/1){.slotv{background:radial-gradient(120% 90% at 50% 40%,color-mix(in srgb,var(--bg) 62%,transparent) 0%,color-mix(in srgb,var(--bg) 80%,transparent) 70%,color-mix(in srgb,var(--bg) 92%,transparent) 100%),#030805 var(--wph) center/cover no-repeat!important}}
 .wrap{max-width:760px;margin:0 auto;padding-left:calc(16px + var(--sl));padding-right:calc(16px + var(--sr))}
 .bar{position:sticky;top:0;z-index:13;background:#140d2bee;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding-top:env(safe-area-inset-top);border-bottom:1px solid #ffffff0d}
 .bar .wrap{display:flex;align-items:center;gap:10px;height:60px}
@@ -212,7 +213,12 @@ html[data-theme]:not([data-theme=default]) #actF span{background:color-mix(in sr
 .adp{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--line)}.adp .top3{display:flex;justify-content:space-between;gap:8px;align-items:center;width:100%;background:none;padding:0;min-height:40px;text-align:start;font-weight:400}
 .adp .acts{display:grid;gap:8px}.adp .acts .btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.adp .acts button{min-height:40px;font-size:13px;padding:0 6px}
 .stag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#ff547033;color:#ff8da0;margin-inline-start:6px}
-#slipm,#duelm,#duelIn,#sbm,#pickm,#tokm{z-index:20}
+#slipm,#duelm,#duelIn,#sbm,#pickm,#tokm,#buym{z-index:20}
+#buym .ebx{position:relative;width:min(440px,100%);background:var(--panel);border-radius:22px;padding:20px;max-height:90vh;overflow-y:auto}
+#buym .bl{font-size:12px;font-weight:700;margin:0 2px 6px}.bchips{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:6px;margin-bottom:12px}.bchips button{min-height:44px;border-radius:12px;border:0;background:var(--bg);color:var(--ink);font-weight:800;font-size:15px}.bchips button[aria-pressed=true]{background:#ffd36a;color:#3a2200}
+.buyp{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--dim)}.buyp b{font-size:22px;color:var(--ink)}
+.bwhat{display:grid;gap:8px;margin-bottom:12px}.bwhat button{text-align:start;min-height:56px;border-radius:14px;border:2px solid transparent;background:var(--bg);color:var(--ink);padding:10px 12px;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}.bwhat button small{display:block;color:var(--dim);font-weight:400;font-size:12px;margin-top:2px}.bwhat button[aria-pressed=true]{border-color:#ffd36a}
+.buyb{width:100%;min-height:46px;margin-top:8px;border-radius:14px;border:1px solid #ffd36a88;background:linear-gradient(180deg,#3a2a08,#241a05);color:#ffd36a;font-weight:800;font-size:15px}
 #tokm .ebx{position:relative;width:min(420px,100%);background:var(--panel);border-radius:22px;padding:20px;max-height:88vh;overflow-y:auto}
 .tokb{display:flex;gap:8px}.tokb button{flex:1;min-height:52px;border-radius:14px;border:0;font-weight:800;font-size:16px;color:#fff}.tokb .up{background:#16a34a}.tokb .dn{background:#dc2626}.tokb .go{background:var(--acc)}
 #pickm .ebx{position:relative;width:min(460px,100%);border-radius:24px;padding:18px 16px;max-height:92vh;overflow-y:auto;color:#fff;text-align:center;background:radial-gradient(120% 70% at 50% 0%,#1d5262 0%,#0b2530 55%,#04121a 100%);box-shadow:0 0 0 2px #ffd36a88 inset,0 0 40px #2fd3c044}
@@ -618,7 +624,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <label class="actsel"><span class="dim">Show</span><select id="actSel" aria-label="Show recent transactions"><option value="all">All transactions</option><option value="ud">Up / Down</option><option value="trade">Stocks &amp; coins</option><option value="nfl">NFL</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cfb">College football</option><option value="cbb">College basketball</option><option value="mlb">MLB</option><option value="soc">Soccer</option><option value="wx">Weather</option><option value="race">Races</option><option value="parlay">Parlays</option><option value="duel">Duels</option><option value="slot">Slots</option></select></label>
     <div class="card" style="padding:4px 14px" id="act"></div>
     </details>
-    <footer>Crypto Rush v7.7.6 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v7.8 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -714,6 +720,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="schips" id="sChips" role="group" aria-label="Bet in credits"><button data-sb="20">20</button><button data-sb="40">40</button><button data-sb="80">80</button><button data-sb="200">200</button><button data-sb="400" class="smax">400<small>MAX</small></button></div>
     <button class="spinb" id="spinB">SPIN</button>
     <div class="mopt"><button id="sFast" aria-pressed="false">⚡ Fast spin</button><button id="sAuto">Auto spin</button></div>
+    <button class="buyb" id="sBuy">🎁 Buy Bonus</button>
     <div class="mauto" id="sAutoM" hidden><span class="dim">Spin</span><button data-auto="10">10</button><button data-auto="25">25</button><button data-auto="50">50</button><button data-auto="100">100</button><span class="dim">times</span></div>
     <div class="mearn" id="sEarn"></div>
     <div class="slast" id="sLast"></div>
@@ -823,6 +830,13 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 <div class="modal" id="pickm" role="dialog" aria-modal="true" aria-labelledby="pickT"><div class="ebx">
   <h3 id="pickT">PICK BONUS</h3><p class="dim" id="pickD">Pick a safe. After you pick, every safe opens so you can see what the others held.</p>
   <div class="safes" id="safes"></div><div class="pickr" id="pickR" role="status"></div><button class="cta gold" id="pickGo" hidden>Collect</button></div></div>
+<div class="modal" id="buym" role="dialog" aria-modal="true" aria-labelledby="buyT"><div class="ebx"><button class="x" id="buyX" aria-label="Close">✕</button>
+  <h3 id="buyT" style="margin:0 40px 4px 0;font-size:18px"></h3><div class="dim" id="buyD" style="font-size:13px;margin-bottom:12px"></div>
+  <div class="dim bl">BONUS</div><div class="bwhat" id="buyW"></div>
+  <div class="dim bl">DENOMINATION</div><div class="bchips" id="buyDen"></div>
+  <div class="dim bl">BET IN CREDITS</div><div class="bchips" id="buyCr"></div>
+  <div class="buyp" id="buyP"></div><div class="dim" id="buyN" style="font-size:13px;min-height:18px;margin:4px 2px 8px;color:#ff8da0"></div>
+  <button class="cta gold" id="buyGo" style="width:100%">Buy</button></div></div>
 <div class="modal" id="tokm" role="dialog" aria-modal="true" aria-labelledby="tokT"><div class="ebx"><button class="x" id="tokX" aria-label="Close">✕</button>
   <h3 id="tokT" style="margin:0 40px 4px 0;font-size:18px"></h3><div class="dim" id="tokD" style="font-size:13px;margin-bottom:10px"></div>
   <div class="dim" style="font-size:12px;font-weight:700;margin:0 2px 6px">COIN OR STOCK</div><select id="tokS" aria-label="Coin or stock" style="width:100%;min-height:46px;border-radius:14px;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:0 12px;font-size:16px;margin-bottom:12px"></select>
@@ -844,6 +858,8 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 <div class="modal" id="modal"><div><p>You’re bankrupt. Reset to a fresh $10,000 wallet? You keep your nickname, friends, level and badges.</p><div class="btns"><button id="mYes" style="background:var(--down);color:#2b0309">Start over</button><button id="mNo">Keep playing</button></div></div></div>
 
 <script>
+/* JZ: Christmas wallpaper through Dec 26 (Central), then the normal one comes back by itself */
+if(new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'})<='2026-12-26')document.documentElement.classList.add('xmas');
 {const d=document.getElementById('actD');if(d){try{d.open=localStorage.getItem('cryptoRush.actOpen')==='1'}catch(e){}d.addEventListener('toggle',()=>{try{localStorage.setItem('cryptoRush.actOpen',d.open?'1':'0')}catch(e){}})}}
 {
 const COINS=[
@@ -1590,14 +1606,17 @@ const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function coins(n){if(reduce())return;const F=$('slFx'),R=$('cab').getBoundingClientRect();for(let i=0;i<n;i++){const c=document.createElement('i');c.style.left=(R.left+R.width*(.15+Math.random()*.7))+'px';c.style.top=(R.top+R.height*.75)+'px';
   c.style.setProperty('--x',(Math.random()*160-80)+'px');c.style.setProperty('--y',-(160+Math.random()*260)+'px');c.style.setProperty('--d',(2.4+Math.random()*1.6)+'s');c.style.animationDelay=(Math.random()*.9)+'s';F.appendChild(c);setTimeout(()=>c.remove(),5000)}}
 function countUp(el,to,ms){if(reduce()||ms<50){el.textContent='+'+money(to,2);return}const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);el.textContent='+'+money(to*e,2);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
-async function spin(useEarned){if(spinning)return;const fl=SL&&SL.free_left>0;const bet=curBet();
-  if(!fl&&!useEarned){if(bet<.2)return toast('Minimum bet is $0.20');if(bet>10000)return toast('Maximum bet is $10,000');if(bet>st.cash+1e-9){autoLeft=0;rSlot();return toast(SL&&SL.earned>0?'Not enough cash. Use an earned free spin below.':'Not enough cash. Claim your daily free spins below.')}}
+async function spin(useEarned,buy){if(spinning)return;const fl=!buy&&SL&&SL.free_left>0;const bet=curBet();
+  if(!fl&&!useEarned&&!buy){if(bet<.2)return toast('Minimum bet is $0.20');if(bet>10000)return toast('Maximum bet is $10,000');if(bet>st.cash+1e-9){autoLeft=0;rSlot();return toast(SL&&SL.earned>0?'Not enough cash. Use an earned free spin below.':'Not enough cash. Claim your daily free spins below.')}}
   if(useEarned&&!(SL&&SL.earned>0))return;
   if(SL&&SL.bonus){autoLeft=0;rSlot();return openPick()}
   spinning=true;{const o=$('lineFx');if(o)o.remove();const h=$('hsBox');if(h)h.remove();document.querySelectorAll('#reels .mstrip').forEach(x=>x.style.visibility='')}clearTimeout(winBT);$('mWinB').hidden=true;document.querySelectorAll('#reels .mcell.hit').forEach(c=>c.classList.remove('hit'));
   $('sRes').className='mres';$('sRes').innerHTML='<span class="d">Good luck…</span>';
-  const kind=fl?'free':useEarned?'earned':'cash',B=kind==='free'?+SL.free_bet:kind==='earned'?SLOT.earnedBet:bet;if(kind==='cash'){st.cash-=bet;rTop()}rSlot();
-  let r;if(online()){try{r=await rpc('spin',kind==='cash'?{bet:B,use_earned:false,den:slDen,mach:slM}:{bet:B,use_earned:kind==='earned',mach:slM});r.grid=r.grid.map(Number)}catch(e){if(kind==='cash')st.cash+=bet;spinning=false;autoLeft=0;rTop();rSlot();$('sRes').innerHTML='';if(/Pick Bonus/.test(e.message))return loadSlot();return toast(e.message)}}
+  const kind=buy?'buy':fl?'free':useEarned?'earned':'cash',B=kind==='free'?+SL.free_bet:kind==='earned'?SLOT.earnedBet:bet;if(kind==='cash'){st.cash-=bet;rTop()}if(kind==='buy'){st.cash-=buyPr(B,'press');rTop()}rSlot();
+  let r;if(online()){try{r=await (kind==='buy'?rpc('buy_bonus',{bet:B,den:slDen,mach:'press'}):rpc('spin',kind==='cash'?{bet:B,use_earned:false,den:slDen,mach:slM}:{bet:B,use_earned:kind==='earned',mach:slM}));r.grid=r.grid.map(Number)}catch(e){if(kind==='cash')st.cash+=bet;if(kind==='buy')st.cash+=buyPr(B,'press');spinning=false;autoLeft=0;rTop();rSlot();$('sRes').innerHTML='';if(/Pick Bonus/.test(e.message))return loadSlot();return toast(e.message)}}
+  else if(kind==='buy'){const g=Array.from({length:15},(_,i)=>(Math.floor(i/3)%2?4:2)+Math.floor(rr()*2)),ix=[...Array(15).keys()].map(i=>[rr(),i]).sort((a,b)=>a[0]-b[0]).slice(0,6).map(a=>a[1]);ix.forEach(i=>g[i]=1);
+    const cv=g.map(z=>z===1?coinV():null),hs=pressFeature(g,cv),s=gSlot(),dn=slDen,pk=dkey(dn);let hsG=0;if(hs.full){hsG=Math.round(s.pools[pk]*Math.min(1,B/(dn*400))*100)/100;s.pools[pk]=SLOT.jpFloor(dn);gSave(s)}
+    r={grid:g,wins:[],coins:6,free_add:0,pay:Math.round(B*hs.x*100)/100+hsG,jackpot:hsG,tier:null,kind,bet:B,cash:null,mult:1,bonus:false,mach:slM,cv,hs}}
   else{const g=Array.from({length:5*SM.rows},(_,i)=>rnd(Math.floor(i/SM.rows))),ev=evalGrid(g,kind==='free'),mult=kind==='free'?rollMult():1,pay=Math.round(B*ev.tm*mult*100)/100,s=gSlot();
     if(kind==='free')s.free_left--;if(kind==='earned')s.earned--;if(ev.free_add){s.free_left+=ev.free_add;if(kind!=='free'){s.free_bet=B;s.free_mach=slM}}
     let cv=null,hs=null,hsG=0;if(SM.hs){cv=g.map(z=>z===1?coinV():null);if(ev.coins>=6){hs=pressFeature(g,cv)}}
@@ -1626,7 +1645,7 @@ async function spin(useEarned){if(spinning)return;const fl=SL&&SL.free_left>0;co
   const net=r.pay-(r.kind==='cash'?r.bet:0);lastSpins.unshift(r.pay>0?r.pay:0);lastSpins=lastSpins.slice(0,8);if(r.pay>0)lastWin=r.pay;
   /* show the win */
   const cells=strips.map(el=>[...el.children]);if(SM.lines)drawLines(r.wins||[],cells);else (r.wins||[]).forEach(w=>{for(let ri=0;ri<+w.n;ri++)for(let k=0;k<RW;k++){const v=grid[ri*RW+k];if(v===+w.s||(v===0&&ri>0))cells[ri][k]&&cells[ri][k].classList.add('hit')}});
-  if(r.coins>=3&&(!SM.hs||r.hs))grid.forEach((s,ix)=>{if(s===1){const c=cells[Math.floor(ix/RW)][ix%RW];c&&c.classList.add('hit')}});{const dn=r.kind==='cash'?slDen:r.kind==='earned'?1:denomOf(+r.bet);$('mWinV').innerHTML=`${Math.round(r.pay/dn).toLocaleString('en-US')} cr<small>${money(r.pay,2)}</small>`}
+  if(r.coins>=3&&(!SM.hs||r.hs))grid.forEach((s,ix)=>{if(s===1){const c=cells[Math.floor(ix/RW)][ix%RW];c&&c.classList.add('hit')}});{const dn=(r.kind==='cash'||r.kind==='buy')?slDen:r.kind==='earned'?1:denomOf(+r.bet);$('mWinV').innerHTML=`${Math.round(r.pay/dn).toLocaleString('en-US')} cr<small>${money(r.pay,2)}</small>`}
   const x=r.pay/(r.bet||1),R=$('sRes');
   if(r.hs&&r.hs.full&&!r.tier)r.tier='GRAND';
   if(r.pay>0){const tier=r.tier?r.tier+' JACKPOT!':x>=50?'MEGA WIN':x>=15?'HUGE WIN':x>=5?'BIG WIN':'WIN';
@@ -1702,6 +1721,27 @@ $('tokX').onclick=()=>$('tokm').classList.remove('on');
 $('tokB').onclick=e=>{const b=e.target.closest('[data-td]');if(!b||!tokCur)return;const s=$('tokS').value,d=b.dataset.td,t=tokCur;
   act('use_token',d==='buy'?{tok_id:+t.id,s}:{tok_id:+t.id,s,dir:d},r=>{$('tokm').classList.remove('on');SL.tokens=r.tokens||[];tokCur=null;
     toast(t.kind==='bet'?`Free bet placed: ${s} ${d==='hi'?'Up':'Down'} at ${r.cents}¢`:`You got ${money(+t.amount,0)} of ${s} free`);rSlot()})};
+let buyW='own';const BUYX={rush:8.2,vault:12.4,press:36,pick:8.6},buyKey=()=>buyW==='pick'?'pick':slM,buyPr=(b,m)=>Math.round(b*BUYX[m]*100)/100,m2=x=>money(x,x%1?2:0);
+const buyName=m=>m==='press'?'Hold & Spin with 6 coins already locked':m==='vault'?'8 free spins, every spin ×1 to ×4':'8 free spins, with ×2 and ×3 multipliers';
+function openBuy(){if(spinning)return;if(SL&&SL.free_left>0)return toast('Finish your free spins first');if(SL&&SL.bonus)return openPick();rBuy();$('buym').classList.add('on')}
+function rBuy(){const bet=curBet(),K=buyKey(),pr=buyPr(bet,K);$('buyT').textContent='Buy Bonus · '+SM.name;$('buyD').textContent=`Pick a bonus and your bet. It starts right away and pays back about 95% on average.`;
+  $('buyW').innerHTML=[['own',SM.hs?'Hold & Spin':'Free spins',buyName(slM),BUYX[slM]],['pick','Pick Bonus','Pick 1 of 12 safes: cash, MINI, MINOR, a free bet or free stock',BUYX.pick]].map(([k,t,d,x])=>`<button data-bw="${k}" aria-pressed="${buyW===k}"><span><b>${t}</b><small>${d}</small></span><b class="num">${x}×</b></button>`).join('');
+  $('buyDen').innerHTML=SLOT.denoms.map(d=>`<button data-bd="${d}" aria-pressed="${d===slDen}">${denL(d)}</button>`).join('');
+  $('buyCr').innerHTML=SLOT.credits.map(c=>`<button data-bc="${c}" aria-pressed="${c===slCr}">${c}</button>`).join('');
+  $('buyP').innerHTML=`<span>Bet ${m2(bet)}<br>${slCr} credits × ${denL(slDen)}</span><b class="num">${m2(pr)}</b>`;
+  const g=$('buyGo');g.textContent=`Buy for ${m2(pr)}`;g.disabled=pr>st.cash+1e-9;$('buyN').textContent=g.disabled?'Not enough cash for this one. Pick a smaller bet.':''}
+$('buyW').onclick=e=>{const b=e.target.closest('[data-bw]');if(b){buyW=b.dataset.bw;rBuy()}};
+$('buyDen').onclick=e=>{const b=e.target.closest('[data-bd]');if(b){setDen(+b.dataset.bd,null);rBuy()}};
+$('buyCr').onclick=e=>{const b=e.target.closest('[data-bc]');if(b){setDen(null,+b.dataset.bc);rBuy()}};
+$('buyX').onclick=()=>$('buym').classList.remove('on');$('sBuy').onclick=openBuy;
+$('buyGo').onclick=async()=>{const bet=curBet(),m=slM,K=buyKey(),pr=buyPr(bet,K);if(pr>st.cash+1e-9||spinning)return;$('buym').classList.remove('on');autoLeft=0;
+  if(K==='pick'){if(online()){let r;try{r=await rpc('buy_bonus',{bet,den:slDen,mach:m,what:'pick'})}catch(e){return toast(e.message)}st.cash=+r.cash;SL.bonus=r.bonus}
+    else{const s=gSlot();const pz=PICKS.map(([k,x])=>({k,x}));for(let i=pz.length-1;i>0;i--){const j=Math.floor(rr()*(i+1));[pz[i],pz[j]]=[pz[j],pz[i]]}s.bonus={mach:m,bet,prizes:pz};gSave(s);st.cash-=pr;save();SL=guestView()}
+    rTop();rSlot();return openPick()}
+  if(m==='press')return spin(false,true);
+  if(online()){let r;try{r=await rpc('buy_bonus',{bet,den:slDen,mach:m})}catch(e){return toast(e.message)}st.cash=+r.cash;SL.free_left=+r.free_left;SL.free_bet=+r.free_bet;SL.free_mach=r.free_mach}
+  else{const s=gSlot();if(s.free_left>0)return toast('Finish your free spins first');s.free_left=8;s.free_bet=bet;s.free_mach=m;gSave(s);st.cash-=pr;save();SL=guestView()}
+  rTop();rSlot();toast('Bonus bought: 8 free spins');setTimeout(()=>{if(slotOn&&!spinning)spin()},600)};
 $('sMach').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||b.disabled||spinning)return;setMach(b.dataset.m)};
 $('spinB').onclick=()=>{if(autoLeft>0&&!(SL&&SL.free_left>0)){autoLeft=0;rSlot();return}spin()};
 addEventListener('keydown',e=>{if(slotOn&&e.code==='Space'&&!/INPUT|TEXTAREA|BUTTON|SUMMARY/.test(document.activeElement?.tagName||'')){e.preventDefault();$('spinB').click()}});
