@@ -684,6 +684,21 @@ create table if not exists public.duels (
   start_at timestamptz, end_at timestamptz,
   a0 numeric, b0 numeric, a1 numeric, b1 numeric, winner uuid
 );
+-- Side bets between friends on any game (v7.4). a offers, b accepts or declines. Both put in the same amount; the winner takes both.
+create table if not exists public.side_bets (
+  id       bigserial primary key,
+  a        uuid not null references public.profiles on delete cascade,   -- offered it, picked a_side
+  b        uuid not null references public.profiles on delete cascade,   -- takes the other side
+  kind     text not null, gid text not null, mdate text not null,
+  a_side   text not null, label text, game text, starts timestamptz,
+  amount   numeric not null check (amount > 0),
+  status   text not null default 'pending' check (status in ('pending','active','done','declined','expired','canceled')),
+  res      text, winner uuid,
+  created_at timestamptz not null default now(), accepted_at timestamptz, closed_at timestamptz
+);
+alter table public.side_bets enable row level security;
+create index if not exists side_bets_a on public.side_bets(a, status);
+create index if not exists side_bets_b on public.side_bets(b, status);
 create table if not exists public.parlays (
   id        bigserial primary key,
   user_id   uuid not null references public.profiles on delete cascade,
@@ -705,7 +720,8 @@ language sql stable security definer set search_path = public, extensions as $$
          + coalesce((select sum(b.stake) from public.bets b where b.user_id = p.id and b.status = 'open'), 0)
          + coalesce((select sum(e.stake) from public.ebets e where e.user_id = p.id and e.status = 'open'), 0)
          + coalesce((select sum(x.stake) from public.parlays x where x.user_id = p.id and x.status = 'open'), 0)
-         + coalesce((select sum(d.wager) from public.duels d where (d.a = p.id and d.status in ('pending','active')) or (d.b = p.id and d.status = 'active')), 0),
+         + coalesce((select sum(d.wager) from public.duels d where (d.a = p.id and d.status in ('pending','active')) or (d.b = p.id and d.status = 'active')), 0)
+         + coalesce((select sum(s.amount) from public.side_bets s where (s.a = p.id and s.status in ('pending','active')) or (s.b = p.id and s.status = 'active')), 0),
          p.created_at, p.hidden or p.banned
   from public.profiles p $$;
 
@@ -2441,3 +2457,118 @@ language sql stable security definer set search_path = public, extensions as $$
         where b.sym = s and b.status = 'cashout' and b.closed_at > greatest(coalesce(since, now() - interval '60 seconds'), now() - interval '2 minutes')
     ) x order by at desc limit 40) y $$;
 grant execute on function public.market_activity(text, timestamptz) to anon, authenticated;
+
+-- ---------- Side bets between friends (v7.4) ----------
+-- Pick a game in any league, a team (or a draw in soccer), a friend and an amount up to 75% of your cash. Your money is held when you offer.
+-- Your friend can accept or decline until the game starts. An offer nobody answers goes away after 24 hours, or when the game starts,
+-- and the money goes back. One open offer between two friends at a time. Results come from the same scores as every other game market.
+create or replace function public._sb_sweep(u uuid) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare s record; g jsonb; r text; w uuid; nm text;
+begin
+  for s in select * from public.side_bets where (a = u or b = u) and status in ('pending','active') order by id for update loop
+    begin
+      if s.status = 'pending' then
+        g := public._game(s.kind, s.mdate, s.gid);
+        if s.created_at < now() - interval '24 hours' or (g is not null and g->>'state' <> 'pre') then
+          update public.side_bets set status = 'expired', closed_at = now() where id = s.id;
+          update public.profiles set cash = cash + s.amount where id = s.a;
+        end if;
+        continue;
+      end if;
+      r := public._eres(s.kind, s.gid, s.mdate, s.a_side, null);
+      if r is null then continue; end if;
+      w := case r when 'win' then s.a when 'lose' then s.b end;
+      update public.side_bets set status = 'done', res = r, winner = w, closed_at = now() where id = s.id;
+      if w is null then
+        update public.profiles set cash = cash + s.amount where id in (s.a, s.b);
+      else
+        update public.profiles set cash = cash + s.amount * 2 where id = w;
+      end if;
+      nm := 'Side bet: ' || coalesce(s.label, s.game, 'game');
+      insert into public.results(user_id, kind, ref, label, stake, pay, res)
+        values (s.a, 'side', s.id, nm, s.amount, case when w is null then s.amount when w = s.a then s.amount * 2 else 0 end, case when w is null then 'push' when w = s.a then 'win' else 'lose' end),
+               (s.b, 'side', s.id, nm, s.amount, case when w is null then s.amount when w = s.b then s.amount * 2 else 0 end, case when w is null then 'push' when w = s.b then 'win' else 'lose' end);
+    exception when others then continue;
+    end;
+  end loop;
+end $$;
+
+create or replace function public.sidebet_offer(friend text, kind text, gid text, mdate text, side text, amount numeric, game text default null, starts timestamptz default null) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._play(); f uuid; g jsonb; c numeric; lbl text; id0 bigint;
+begin
+  perform public._sb_sweep(u);
+  select id into f from public.profiles where lower(nickname::text) = lower(trim(friend));
+  if f is null or f = u then raise exception 'Pick one of your friends'; end if;
+  if not exists (select 1 from public._friend_ids(u) x where x = f) then raise exception 'You can only side bet with friends'; end if;
+  if exists (select 1 from public.side_bets where status = 'pending' and ((a = u and b = f) or (a = f and b = u))) then
+    raise exception 'You already have an open side bet offer with %. Wait for an answer or cancel it first.', friend; end if;
+  g := public._game(kind, mdate, gid);
+  if g is null then raise exception 'Game not found'; end if;
+  if g->>'state' <> 'pre' then raise exception 'Side bets close when the game starts'; end if;
+  if side is null or side not in (g->'home'->>'abbr', g->'away'->>'abbr', case when kind = 'soc' then 'DRAW' end) then raise exception 'Pick a team'; end if;
+  amount := round(amount, 2);
+  select cash into c from public.profiles where id = u for update;
+  if amount is null or amount < 1 then raise exception 'Minimum side bet is $1'; end if;
+  if amount > c * 0.75 then raise exception 'You can bet up to 75%% of your cash (%)', to_char(floor(c * 0.75 * 100) / 100, 'FM$999,999,999,990.00'); end if;
+  if (select cash from public.profiles where id = f) * 0.75 < amount then raise exception '% doesn''t have enough cash for that bet. Try a smaller amount.', friend; end if;
+  lbl := case when side = 'DRAW' then 'Draw: ' || (g->'away'->>'abbr') || ' at ' || (g->'home'->>'abbr')
+              else side || ' beats ' || case when side = g->'home'->>'abbr' then g->'away'->>'abbr' else g->'home'->>'abbr' end end;
+  update public.profiles set cash = cash - amount where id = u;
+  insert into public.side_bets(a, b, kind, gid, mdate, a_side, label, game, starts, amount)
+    values (u, f, kind, gid, mdate, side, lbl, left(game, 80), starts, amount) returning side_bets.id into id0;
+  return jsonb_build_object('id', id0, 'label', lbl);
+end $$;
+
+create or replace function public.sidebet_respond(sb_id bigint, accept boolean) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._play(); s record; c numeric;
+begin
+  perform public._sb_sweep(u);
+  select * into s from public.side_bets where id = sb_id and b = u for update;
+  if not found then raise exception 'Side bet not found'; end if;
+  if s.status <> 'pending' then raise exception 'That offer is no longer open'; end if;
+  if not accept then
+    update public.side_bets set status = 'declined', closed_at = now() where id = s.id;
+    update public.profiles set cash = cash + s.amount where id = s.a;
+    return jsonb_build_object('status', 'declined');
+  end if;
+  select cash into c from public.profiles where id = u for update;
+  if s.amount > c * 0.75 then raise exception 'You can bet up to 75%% of your cash (%)', to_char(floor(c * 0.75 * 100) / 100, 'FM$999,999,999,990.00'); end if;
+  update public.profiles set cash = cash - s.amount where id = u;
+  update public.side_bets set status = 'active', accepted_at = now() where id = s.id;
+  return jsonb_build_object('status', 'active');
+end $$;
+
+create or replace function public.sidebet_cancel(sb_id bigint) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); s record;
+begin
+  select * into s from public.side_bets where id = sb_id and a = u for update;
+  if not found or s.status <> 'pending' then raise exception 'That offer is no longer open'; end if;
+  update public.side_bets set status = 'canceled', closed_at = now() where id = s.id;
+  update public.profiles set cash = cash + s.amount where id = u;
+  return jsonb_build_object('status', 'canceled');
+end $$;
+
+create or replace function public.my_sidebets() returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me();
+begin
+  perform public._sb_sweep(u);
+  return coalesce((select jsonb_agg(x order by (x->>'id')::bigint desc) from (
+    select jsonb_build_object('id', s.id, 'mine', s.a = u, 'them', case when s.a = u then pb.nickname else pa.nickname end::text,
+      'kind', s.kind, 'gid', s.gid, 'mdate', s.mdate, 'my_side', case when s.a = u then s.a_side else 'NOT:' || s.a_side end,
+      'a_side', s.a_side, 'label', s.label, 'game', s.game, 'starts', s.starts, 'amount', s.amount, 'status', s.status, 'res', s.res,
+      'won', case when s.status = 'done' then case when s.winner is null then null else s.winner = u end end,
+      'created', s.created_at, 'expires', s.created_at + interval '24 hours', 'closed', s.closed_at) x
+    from public.side_bets s join public.profiles pa on pa.id = s.a join public.profiles pb on pb.id = s.b
+    where (s.a = u or s.b = u) and (s.status in ('pending','active') or s.closed_at > now() - interval '1 hour')
+    order by s.id desc limit 30) z), '[]');
+end $$;
+grant execute on function public.sidebet_offer(text, text, text, text, text, numeric, text, timestamptz), public.sidebet_respond(bigint, boolean),
+  public.sidebet_cancel(bigint), public.my_sidebets() to authenticated;
+revoke execute on function public.sidebet_offer(text, text, text, text, text, numeric, text, timestamptz), public.sidebet_respond(bigint, boolean),
+  public.sidebet_cancel(bigint), public.my_sidebets() from anon, public;
+revoke execute on function public._sb_sweep(uuid) from public, anon, authenticated;

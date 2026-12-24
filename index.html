@@ -206,7 +206,7 @@ html[data-theme]:not([data-theme=default]) #actF span{background:color-mix(in sr
 .adp{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--line)}.adp .top3{display:flex;justify-content:space-between;gap:8px;align-items:center;width:100%;background:none;padding:0;min-height:40px;text-align:start;font-weight:400}
 .adp .acts{display:grid;gap:8px}.adp .acts .btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.adp .acts button{min-height:40px;font-size:13px;padding:0 6px}
 .stag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#ff547033;color:#ff8da0;margin-inline-start:6px}
-#slipm,#duelm,#duelIn{z-index:20}#duelIn .ebx{position:relative;width:min(400px,100%);background:var(--panel);border-radius:22px;padding:22px}#slipm .ebx,#duelm .ebx{position:relative;width:min(440px,100%);background:var(--panel);border-radius:22px;padding:20px;max-height:88vh;overflow-y:auto}
+#slipm,#duelm,#duelIn,#sbm{z-index:20}#duelIn .ebx{position:relative;width:min(400px,100%);background:var(--panel);border-radius:22px;padding:22px}#slipm .ebx,#duelm .ebx,#sbm .ebx{position:relative;width:min(440px,100%);background:var(--panel);border-radius:22px;padding:20px;max-height:88vh;overflow-y:auto}
 .plb{width:100%;margin-top:8px;background:transparent;border:1.5px solid var(--line);color:var(--ink);min-height:46px}
 .slippill{position:fixed;right:14px;bottom:calc(max(20px, env(safe-area-inset-bottom)) + 76px);z-index:9;border-radius:999px;background:var(--acc);color:var(--acc-ink);box-shadow:0 8px 24px #0008;min-height:46px;padding:0 18px;font-size:15px}
 .leg{display:grid;grid-template-columns:minmax(0,1fr) auto 36px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.leg:first-child{border-top:0}.leg span b{display:block;font-size:14px}.leg small{font-size:12px}
@@ -556,7 +556,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
     <div class="head"><h2>How it works</h2></div>
     <div class="card hiw"><b>15 minute, 1 hour and daily markets</b><p class="dim">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. For coins, the price to beat is the average price over the minute before the round starts, and the result is the average over its last minute, like Kalshi. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p></div>
-    <footer>Crypto Rush v7.3.6 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v7.4 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -726,7 +726,13 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
   <label class="amt"><span>$</span><input id="duelW" type="text" inputmode="decimal" value="100" aria-label="Wager" autocomplete="off"></label>
   <div class="hint" id="duelH"></div><button class="cta gold" id="duelGo">Send challenge</button></div></div>
 <button class="slippill" id="slipPill" hidden></button>
-<div class="modal" id="duelIn" role="alertdialog" aria-modal="true" aria-labelledby="duelInT"><div class="ebx" style="text-align:center"><div style="font-size:40px">⚔️</div>
+<div class="modal" id="sbm" role="dialog" aria-modal="true" aria-labelledby="sbT"><div class="ebx"><button class="x" id="sbX" aria-label="Close">✕</button>
+  <h3 id="sbT" style="margin:0 40px 4px 0;font-size:18px">Side bet a friend</h3><div class="dim" id="sbG" style="font-size:13px;margin-bottom:10px"></div>
+  <div class="dim" style="font-size:12px;font-weight:700;margin:0 2px 6px">FRIEND</div><select id="sbF" aria-label="Friend" style="width:100%;min-height:46px;border-radius:14px;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:0 12px;font-size:16px;margin-bottom:10px"></select>
+  <div class="dim" style="font-size:12px;font-weight:700;margin:0 2px 6px">YOUR PICK</div><div class="cats rl" id="sbS"></div>
+  <label class="amt"><span>$</span><input id="sbA" type="text" inputmode="decimal" value="100" aria-label="Amount" autocomplete="off"></label>
+  <div class="hint" id="sbH"></div><button class="cta gold" id="sbGo">Send side bet</button></div></div>
+<div class="modal" id="duelIn" role="alertdialog" aria-modal="true" aria-labelledby="duelInT"><div class="ebx" style="text-align:center"><div style="font-size:40px" id="duelInI">⚔️</div>
   <h3 id="duelInT" style="margin:6px 0 6px;font-size:20px"></h3><p class="dim" id="duelInP" style="margin:0 0 14px;font-size:14px"></p>
   <div class="btns" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button id="duelInNo">Deny</button><button id="duelInYes" style="background:var(--acc);color:var(--acc-ink)">Accept</button></div>
   <button class="link" id="duelInLater" style="margin-top:8px">Decide later</button></div></div>
@@ -1264,7 +1270,7 @@ function srvSettle(){const now=Date.now();if(busy||now<settling||!st.bets.some(b
   rpc('settle_my_bets').then(async r=>{const ids=(r||[]).map(x=>x.id);(r||[]).forEach(x=>{sqToast(x);const pay=+x.pay;toast(x.res==='win'?`${x.sym} ${x.dir==='hi'?'Up':'Down'} won! +${money(pay,2)}`:x.res==='push'?`${x.sym} ended exactly even, money returned`:`${x.sym} ${x.dir==='hi'?'Up':'Down'} lost ${money(+x.stake,2)}`)});if(r&&r.length){await sync();ids.forEach(id=>{const l=st.betLog.find(x=>x.id===id);if(l)showRC(rcBet(l))})}}).catch(()=>{})}
 function srvBonus(){if(st.bonus===today())return;act('claim_bonus',{},()=>toast('+$500 play money added'))}
 function srvReset(){act('start_over',{},()=>toast('Fresh $10,000 wallet'))}
-function goGuest(){V5.prog=V5.miss=null;V5.duels=[];V5.parlays=[];V5.squad={};st.cash=START;st.hold={};st.bets=[];st.betLog=[];st.eb=[];st.ebLog=[];eSrv=null;st.hist=[];st.bonus='';load();rAcctBtn();renderAll(true)}
+function goGuest(){V5.prog=V5.miss=null;V5.duels=[];V5.side=[];V5.parlays=[];V5.squad={};st.cash=START;st.hold={};st.bets=[];st.betLog=[];st.eb=[];st.ebLog=[];eSrv=null;st.hist=[];st.bonus='';load();rAcctBtn();renderAll(true)}
 function rAcctBtn(){$('acctName').textContent=me&&me.nickname?me.nickname:'Sign in';
   const mc=$('meCard');if(mc)mc.innerHTML=online()?`<span class="pav">${esc(me.nickname[0].toUpperCase())}</span><span style="flex:1"><b>${esc(me.nickname)}</b><br><span class="dim" style="font-size:13px">Saved to your account</span></span><button data-prof="${esc(me.nickname)}">Profile</button>`:`<span style="flex:1"><b>Playing as guest</b><br><span class="dim" style="font-size:13px">This wallet lives on this device only</span></span><button data-acct="1" style="background:var(--acc);color:var(--acc-ink)">Sign in</button>`}
 
@@ -1513,7 +1519,7 @@ async function rFriends(){const L=$('lb');if(!online()){L.innerHTML='<p class="d
   let d;try{d=await rpc('my_friends')}catch(e){L.innerHTML=`<p class="dim" style="padding:10px">${/schema cache|Could not find/i.test(e.message)?'Friends turn on as soon as the owner runs the latest database update.':esc(e.message)}</p>`;return}
   if(lbBoard!=='friends')return;me.requests=d.incoming.length;rBadge();
   const fr=d.board.filter(r=>!r.me).length;
-  L.innerHTML=duelSection()+`${d.board.some(r=>!r.me)&&!V5.off?'<p class="dim" style="font-size:12px;margin:2px 4px 8px">Tap ⚔ Challenge next to a friend to start a duel.</p>':''}<div class="fsearch"><input id="fQ" placeholder="Find players by nickname" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(fq)}"><div id="fRes"></div></div>
+  L.innerHTML=duelSection()+sbSection()+`${d.board.some(r=>!r.me)&&!V5.off?'<p class="dim" style="font-size:12px;margin:2px 4px 8px">Tap ⚔ Challenge next to a friend to start a duel.</p>':''}<div class="fsearch"><input id="fQ" placeholder="Find players by nickname" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(fq)}"><div id="fRes"></div></div>
    ${d.incoming.length?`<div class="fsec"><b>Friend requests</b>${d.incoming.map(n=>`<div class="frow"><button class="fn" data-prof="${esc(n)}">${esc(n)}</button><span class="fbs"><button class="fb hi" data-fa="${esc(n)}">Accept</button><button class="fb" data-fd="${esc(n)}">Deny</button></span></div>`).join('')}</div>`:''}
    <div class="fsec"><b>${fr?'You and your friends':'No friends yet'}</b>${fr?'':'<p class="dim" style="font-size:13px;margin:4px 0">Search a nickname above to send a friend request.</p>'}
    ${d.board.map(r=>`<div class="lbw"><button class="lbr${r.me?' me':''}" data-prof="${esc(r.nickname)}"><span class="rk num" style="color:${['#ffd23f','#d9d9e8','#e59a5b'][r.rank-1]||'var(--dim)'}">${r.rank}</span><span style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(r.nickname)}${r.me?' (you)':''}</b><span class="dim" style="font-size:12px">${r.me?'':ago(r.seen)}${r.in&&r.in.length?(r.me?'':' · ')+'in '+r.in.map(esc).join(', '):''}</span></span><span class="num">${money(+r.score,2)}</span></button>${!r.me&&!V5.off?`<button class="dbtn" data-duel="${esc(r.nickname)}" aria-label="Challenge ${esc(r.nickname)} to a duel">⚔ Challenge</button>`:''}</div>`).join('')}</div>
@@ -1529,7 +1535,7 @@ document.addEventListener('click',e=>{const t=e.target;
   const a=t.closest('[data-fa]');if(a){fAct('friend_respond',{nick:a.dataset.fa,accept:true},'You and '+a.dataset.fa+' are now friends');return}
   const d=t.closest('[data-fd]');if(d){fAct('friend_respond',{nick:d.dataset.fd,accept:false},'Request denied');return}
   const x=t.closest('[data-fx]');if(x){fAct('friend_remove',{nick:x.dataset.fx},'Removed');return}},true);
-function rBadge(){const b=$('rBadge');if(!b)return;const n=online()?(me.requests||0)+V5.duels.filter(d=>d.status==='pending'&&!d.mine_sent).length:0;b.hidden=!n;b.textContent=n}
+function rBadge(){const b=$('rBadge');if(!b)return;const n=online()?(me.requests||0)+V5.duels.filter(d=>d.status==='pending'&&!d.mine_sent).length+V5.side.filter(x=>x.status==='pending'&&!x.mine).length:0;b.hidden=!n;b.textContent=n}
 const D=document,isFs=()=>!!(D.fullscreenElement||D.webkitFullscreenElement),installed=()=>matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches||navigator.standalone;
 function goFs(){const e=D.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f||isFs())return;try{const p=f.call(e,{navigationUI:'hide'});p&&p.catch&&p.catch(()=>{})}catch(x){}}
 function exitFs(){const f=D.exitFullscreen||D.webkitExitFullscreen;try{const p=f&&f.call(D);p&&p.catch&&p.catch(()=>{})}catch(x){}}
@@ -1823,6 +1829,8 @@ function rGame(){if(!gpOpen||!gpSel)return;const g=findGame(gpSel.kind,gpSel.id)
   <div class="gsc">${tm(g.away,1-hp)}<div class="mid">${g.state==='pre'?'':`<span class="s num">${g.away.score}</span>`}<span class="c">${clk}</span>${g.state==='pre'?'':`<span class="s num">${g.home.score}</span>`}</div>${tm(g.home,hp)}</div>
   <div class="glast">${esc(S.last||(g.state==='pre'?[g.venue,g.bc].filter(Boolean).join(' · '):''))}</div>${wpChart(g)}`;
   if(mine.length)h+=`<div class="head"><h2>Your positions</h2></div>`+mine.map(b=>eCard(b)).join('');
+  if(online()&&!V5.off){const sbs=V5.side.filter(x=>x.kind===g.kind&&String(x.gid)===String(g.id)&&(x.status==='pending'||x.status==='active'||x.status==='done'));
+    if(g.state==='pre'||sbs.length)h+=`<div class="head"><h2>Side bets</h2></div><div class="card" style="padding:6px 14px">${sbs.map(sbRow).join('')}${g.state==='pre'?`<button class="cta" data-sbo="1" style="margin:8px 0;background:var(--acc);color:var(--acc-ink)">🤝 Side bet a friend</button>`:''}</div>`}
   h+='</div><div class="gcolR">';
   if(g.kind==='soc'){h+=`<div class="gsec"><h3>Result after 90 minutes</h3>${[[g.away,g.away.abbr,g.away.name+' win'],[null,'DRAW','Draw'],[g.home,g.home.abbr,g.home.name+' win']].map(([t,sd,nm])=>{const x=eP({kind:g.kind,mkt:g.id,side:sd});
     return `<div class="gmk"><span class="nm">${t?lgo(t):'<span class="lg"><i>=</i></span>'}<span>${esc(nm)}</span></span>${x&&x.live&&!dec(x.p)?`<button data-eb="${g.kind}|${g.id}|${g.mdate}|${esc(sd)}">${buyC(x.p)}¢</button><span class="x0">${Math.round(x.p*100)}%</span>`:`<span class="x0">${x&&g.state==='post'?(x.p>=1?'Won':'Lost'):'—'}</span><span class="x0"></span>`}</div>`}).join('')}</div>`}
@@ -1840,7 +1848,7 @@ setInterval(()=>{if(gpOpen&&gpSel&&document.visibilityState==='visible'){const g
 document.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-eb],[data-es]'))return;const gm=t.closest('[data-game]');if(gm){const [k,id]=gm.dataset.game.split('|');openGame(k,id)}});
 
 /* ===== V5: Squad Boost, Rush Hour, duels, parlays, daily missions, streaks, levels, badges, themes, seasons ===== */
-const V5={prog:null,miss:null,duels:[],parlays:[],squad:{},rush:null,season:null,off:false,at:0};
+const V5={prog:null,miss:null,duels:[],side:[],parlays:[],squad:{},rush:null,season:null,off:false,at:0};
 const BADGES=[['tester','🧪','Tester','Given by the owner to game testers'],['first_win','🎯','First Win','Win any pick'],['on_fire','🔥','On Fire','Win 5 in a row'],['diamond','💎','Diamond Hands','Hold a coin or stock 3+ days'],['whale','🐋','Whale','Reach $100,000'],
   ['parlay_king','👑','Parlay King','Win a 3+ pick parlay'],['jackpot','🎰','Jackpot','Hit 100× on the slots'],['squad','👥','Squad Up','Earn a Squad Boost'],['duelist','⚔️','Duelist','Win a duel'],
   ['weatherman','⛅','Weatherman','Win 3 weather picks'],['rush','⚡','Rush Rider','Win during Rush Hour'],['champ','🏆','Champion','Finish #1 in a weekly season']];
@@ -1863,11 +1871,11 @@ const lvl=()=>online()&&V5.prog?V5.prog.level:1;
 const v5err=e=>/schema cache|Could not find|does not exist/i.test(e.message||'');
 async function loadV5(force){if(!online()){V5.prog=V5.miss=null;V5.duels=[];V5.parlays=[];V5.squad={};loadRush();return}
   if(!force&&Date.now()-V5.at<20000)return;V5.at=Date.now();
-  const R=await Promise.allSettled([rpc('my_progress'),rpc('my_missions'),rpc('my_squad'),rpc('my_parlays'),rpc('my_duels')]);
+  const R=await Promise.allSettled([rpc('my_progress'),rpc('my_missions'),rpc('my_squad'),rpc('my_parlays'),rpc('my_duels'),rpc('my_sidebets')]);
   if(R.every(r=>r.status==='rejected'&&v5err(r.reason))){V5.off=true;dirty=true;return}V5.off=false;
   if(R[0].status==='fulfilled'){V5.prog=R[0].value;V5.rush=V5.prog.rush;}
   if(R[1].status==='fulfilled')V5.miss=R[1].value;if(R[2].status==='fulfilled')V5.squad=R[2].value||{};
-  if(R[3].status==='fulfilled')V5.parlays=R[3].value||[];if(R[4].status==='fulfilled'){V5.duels=R[4].value||[];rBadge();const inc=V5.duels.find(d=>d.status==='pending'&&!d.mine_sent&&!duelSeen.has(d.id));if(inc&&!$('duelIn').classList.contains('on'))showDuelIn(inc)}dirty=true;renderAll(true);if(st.tab==='ranks'&&lbBoard==='friends')rFriends()}
+  if(R[3].status==='fulfilled')V5.parlays=R[3].value||[];if(R[4].status==='fulfilled'){V5.duels=R[4].value||[];rBadge();const inc=V5.duels.find(d=>d.status==='pending'&&!d.mine_sent&&!duelSeen.has(d.id));if(inc&&!$('duelIn').classList.contains('on'))showDuelIn(inc)}if(R[5]&&R[5].status==='fulfilled'){V5.side=R[5].value||[];sbCheck()}dirty=true;renderAll(true);if(st.tab==='ranks'&&lbBoard==='friends')rFriends()}
 async function loadRush(){if(!sb)return;if(V5.rush&&Date.parse(V5.rush.end)>Date.now()&&(V5.rush.live||Date.parse(V5.rush.start)>Date.now()))return;try{V5.rush=await rpc('rush_now');dirty=true}catch(e){}}
 const rushSym=()=>{const r=V5.rush;if(!r)return null;const n=Date.now();return n>=Date.parse(r.start)&&n<Date.parse(r.end)?r.sym:null};
 function rushBar(){const r=V5.rush;if(!r||!M[r.sym])return '';const n=Date.now(),s=Date.parse(r.start),e=Date.parse(r.end);if(e<=n)return '';
@@ -1898,6 +1906,34 @@ function duelRow(d){const n=Date.now(),e=d.end?Date.parse(d.end):0;
   return d.status==='done'?`<div class="frow"><span>⚔️ vs ${esc(d.them)} · you ${f(me)}, them ${f(th)}</span>${lab}</div>`:`<div class="frow dim"><span>⚔️ vs ${esc(d.them)} · ${d.status}</span></div>`}
 function duelSection(){if(!V5.duels.length)return '';const live=V5.duels.filter(d=>d.status==='pending'||d.status==='active'),old=V5.duels.filter(d=>{if(d.status==='pending'||d.status==='active')return false;const t=Date.parse(d.end||'')||((Date.parse(d.created||'')||0)+6e5);return Date.now()-t<36e5}).slice(0,5);if(!live.length&&!old.length)return '';/* finished duels drop off 1 hour after they end */
   return `<div class="fsec"><b>Duels</b>${live.map(duelRow).join('')}${old.length?`<div class="dim" style="font-size:12px;margin-top:6px">Recent</div>${old.map(duelRow).join('')}`:''}</div>`}
+/* ---- Side bets between friends (v7.4): any game, any league. Up to 75% of your cash. Offers expire after 24 hours or at kickoff. ---- */
+const sbSeen=new Set();
+function sbPick(x){if(x.mine)return x.label||x.a_side;const m=/^(\S+) beats (\S+)$/.exec(x.label||'');if(m)return x.kind==='soc'?`${m[1]} doesn't win`:`${m[2]} beats ${m[1]}`;return 'No draw'}
+function sbLeft(x){const e=Math.min(Date.parse(x.expires)||Infinity,x.starts?Date.parse(x.starts):Infinity)-Date.now();if(!(e>0))return 'now';const h=Math.floor(e/36e5),m=Math.floor(e%36e5/6e4);return h?`${h}h ${m}m`:`${Math.max(1,m)}m`}
+function sbRow(x){const g=esc(x.game||KN(x.kind)),pk=esc(sbPick(x)),amt=money(+x.amount,+x.amount%1?2:0);
+  if(x.status==='pending')return x.mine?`<div class="frow"><span>🤝 Waiting for <b>${esc(x.them)}</b> · ${pk} · ${amt}<small class="dim" style="display:block">${g} · expires in ${sbLeft(x)}</small></span><button class="fb" data-sbc="${x.id}">Cancel</button></div>`
+    :`<div class="frow"><span>🤝 <b>${esc(x.them)}</b> bets you ${amt}<small class="dim" style="display:block">${g} · you get ${pk} · answer within ${sbLeft(x)}</small></span><span class="fbs"><button class="fb hi" data-sba="${x.id}">Accept</button><button class="fb" data-sbd="${x.id}">Deny</button></span></div>`;
+  if(x.status==='active')return `<div class="frow"><span>🤝 vs <b>${esc(x.them)}</b> · ${pk} · ${amt}<small class="dim" style="display:block">${g} · winner takes ${money(2*x.amount,0)}</small></span><span class="dim" style="font-size:12px">Live</span></div>`;
+  const lab=x.status==='done'?(x.won===true?'<b class="up">Won</b>':x.won===false?'<b class="down">Lost</b>':'<b class="dim">Push</b>'):`<span class="dim">${x.status==='expired'?'Expired':x.status==='declined'?'Declined':'Canceled'}</span>`;
+  return `<div class="frow"><span>🤝 vs ${esc(x.them)} · ${pk}</span>${lab}</div>`}
+function sbSection(){const L=V5.side.filter(x=>x.status==='pending'||x.status==='active'),O=V5.side.filter(x=>x.status!=='pending'&&x.status!=='active').slice(0,5);if(!L.length&&!O.length)return '';
+  return `<div class="fsec"><b>Side bets</b>${L.map(sbRow).join('')}${O.length?`<div class="dim" style="font-size:12px;margin-top:6px">Recent</div>${O.map(sbRow).join('')}`:''}</div>`}
+function sbCheck(){const inc=V5.side.find(x=>x.status==='pending'&&!x.mine&&!sbSeen.has(x.id));if(!inc||$('duelIn').classList.contains('on'))return;sbSeen.add(inc.id);inMode='side';duelInId=inc.id;$('duelInI').textContent='🤝';
+  $('duelInT').textContent=`${inc.them} wants a side bet`;$('duelInP').textContent=`${inc.game||KN(inc.kind)}: they pick ${inc.label}. You get ${sbPick(inc)}. You each put in ${money(+inc.amount,2)} and the winner takes ${money(2*inc.amount,2)}. Answer within ${sbLeft(inc)}.`;$('duelIn').classList.add('on')}
+async function sbAct(fn,args,msg){try{await rpc(fn,args);if(msg)toast(msg)}catch(e){toast(e.message)}await sync();try{V5.side=await rpc('my_sidebets')||[]}catch(x){}rBadge();dirty=true;renderAll(true);if(st.tab==='ranks'&&lbBoard==='friends')rFriends();if(gpOpen)rGame()}
+let sbSide=null;
+async function openSB(){const g=gpSel&&findGame(gpSel.kind,gpSel.id);if(!g)return;sbSide=g.away.abbr;$('sbG').textContent=`${g.away.name} at ${g.home.name} · ${new Date(g.t).toLocaleString([], {weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`;
+  $('sbS').innerHTML=[g.away,...(g.kind==='soc'?[{abbr:'DRAW',name:'Draw'}]:[]),g.home].map(t=>`<button data-sbs="${esc(t.abbr)}">${esc(t.name||t.abbr)}</button>`).join('');
+  $('sbF').innerHTML='<option value="">Loading friends…</option>';$('sbA').value=String(Math.min(100,Math.floor(st.cash*.75)));rSB();$('sbm').classList.add('on');
+  try{const d=await rpc('my_friends');const fr=d.board.filter(r=>!r.me).map(r=>r.nickname);$('sbF').innerHTML=fr.length?fr.map(n=>`<option>${esc(n)}</option>`).join(''):'<option value="">No friends yet. Add some in Ranks → Friends.</option>'}catch(e){$('sbF').innerHTML=`<option value="">${esc(e.message)}</option>`}rSB()}
+function rSB(){document.querySelectorAll('#sbS button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sbs===sbSide));const a=amount('sbA'),mx=Math.floor(st.cash*75)/100,f=$('sbF').value;
+  $('sbH').className='hint'+(a>mx?' down':'');$('sbH').textContent=a>mx?`You can bet up to 75% of your cash: ${money(mx,2)}`:a>0?`You each put in ${money(a,2)}. Whoever picked right takes ${money(2*a,2)}${sbSide&&sbSide!=='DRAW'?' (a tie gives both back'+(gpSel&&gpSel.kind==='soc'?'; in soccer a draw goes to your friend':'')+')':''}. Your friend can answer until the game starts, up to 24 hours. Max ${money(mx,2)}.`:'Enter an amount';
+  $('sbGo').disabled=!(a>=1&&a<=mx&&f&&sbSide)}
+$('sbX').onclick=()=>$('sbm').classList.remove('on');$('sbm').onclick=e=>{if(e.target.id==='sbm')$('sbm').classList.remove('on')};
+$('sbS').onclick=e=>{const b=e.target.closest('[data-sbs]');if(b){sbSide=b.dataset.sbs;rSB()}};$('sbA').addEventListener('input',rSB);$('sbF').onchange=rSB;
+$('sbGo').onclick=async()=>{const g=gpSel&&findGame(gpSel.kind,gpSel.id);if(!g)return;const a=amount('sbA'),f=$('sbF').value;$('sbGo').disabled=true;
+  try{const gid=g.kind==='soc'?g.id:String(g.id);await rpc('sidebet_offer',{friend:f,kind:g.kind,gid,mdate:g.mdate,side:sbSide,amount:a,game:`${g.away.name} at ${g.home.name}`,starts:new Date(g.t).toISOString()});$('sbm').classList.remove('on');toast(`Side bet sent to ${f}`)}
+  catch(e){$('sbH').className='hint down';$('sbH').textContent=e.message;$('sbGo').disabled=false;return}await sync();try{V5.side=await rpc('my_sidebets')||[]}catch(x){}dirty=true;renderAll(true);if(gpOpen)rGame()};
 let duelNick=null,duelMins=15;
 function openDuel(nick){duelNick=nick;duelMins=15;$('duelT').textContent='Duel '+nick;$('duelW').value='100';rDuel();$('duelm').classList.add('on')}
 function rDuel(){document.querySelectorAll('#duelL button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.dm===duelMins));const w=amount('duelW');$('duelH').textContent=w>st.cash?'Not enough cash':`You both put in ${money(w,0)}. Whoever gains the bigger % of their total value in ${duelMins===60?'1 hour':'15 minutes'} wins ${money(2*w,0)}. They have 10 minutes to accept.`;$('duelGo').disabled=w>st.cash}
@@ -1971,6 +2007,10 @@ document.addEventListener('click',async e=>{const t=e.target;
   const du=t.closest('[data-duel]');if(du){e.stopPropagation();closeAcct();openDuel(du.dataset.duel);return}
   const da=t.closest('[data-da]');if(da){duelAct('duel_respond',{duel_id:+da.dataset.da,accept:true},'Duel on! Best % gain wins.');return}
   const dd=t.closest('[data-dd]');if(dd){duelAct('duel_respond',{duel_id:+dd.dataset.dd,accept:false},'Duel declined');return}
+  const sba=t.closest('[data-sba]');if(sba){sbAct('sidebet_respond',{sb_id:+sba.dataset.sba,accept:true},'Side bet on! Good luck.');return}
+  const sbd=t.closest('[data-sbd]');if(sbd){sbAct('sidebet_respond',{sb_id:+sbd.dataset.sbd,accept:false},'Side bet declined');return}
+  const sbc=t.closest('[data-sbc]');if(sbc){sbAct('sidebet_cancel',{sb_id:+sbc.dataset.sbc},'Side bet canceled, your money is back');return}
+  const sbo=t.closest('[data-sbo]');if(sbo){openSB();return}
   const dc=t.closest('[data-dc]');if(dc){duelAct('duel_cancel',{duel_id:+dc.dataset.dc},'Challenge canceled');return}
   const th=t.closest('[data-thp]');if(th){const T=THEMES.find(x=>x[0]===th.dataset.thp);try{localStorage.setItem(CKEY,JSON.stringify({acc:T[3]['--acc']||'#ffd23f',bg:T[3]['--bg']||'#140d2b'}))}catch(x){}applyTheme(T[0]);document.querySelectorAll('[data-thp]').forEach(b=>b.setAttribute('aria-pressed',b===th));document.querySelectorAll('[data-cwt]').forEach(x=>x.querySelector('i').style.background=getCust()[x.dataset.cwt]);cwDot();return}
   const cwt=t.closest('[data-cwt]');if(cwt){cwT=cwt.dataset.cwt;document.querySelectorAll('[data-cwt]').forEach(b=>b.setAttribute('aria-pressed',b===cwt));cwDot();return}
@@ -1992,12 +2032,13 @@ setInterval(()=>{if(document.visibilityState!=='visible')return;if(online()){con
 /* Duel challenges reach the other player fast: check every 10 s (and right away when the game comes back on screen), pop up on any screen, badge on Ranks. */
 const duelSeen=new Set();let duelInId=null,duelPolling=false;
 async function pollDuels(){if(!online()||V5.off||duelPolling||document.visibilityState!=='visible')return;duelPolling=true;
-  try{V5.duels=await rpc('my_duels')||[];rBadge();const inc=V5.duels.find(d=>d.status==='pending'&&!d.mine_sent&&!duelSeen.has(d.id));if(inc&&!$('duelIn').classList.contains('on'))showDuelIn(inc);
+  try{V5.duels=await rpc('my_duels')||[];try{V5.side=await rpc('my_sidebets')||[];sbCheck()}catch(x){}rBadge();const inc=V5.duels.find(d=>d.status==='pending'&&!d.mine_sent&&!duelSeen.has(d.id));if(inc&&!$('duelIn').classList.contains('on'))showDuelIn(inc);
     if(st.tab==='home')rV5Home();if(st.tab==='ranks'&&lbBoard==='friends')rFriends()}catch(e){if(v5err(e))V5.off=true}finally{duelPolling=false}}
-function showDuelIn(d){duelSeen.add(d.id);duelInId=d.id;$('duelInT').textContent=`${d.them} challenged you to a duel`;
+let inMode='duel';
+function showDuelIn(d){inMode='duel';$('duelInI').textContent='⚔️';duelSeen.add(d.id);duelInId=d.id;$('duelInT').textContent=`${d.them} challenged you to a duel`;
   $('duelInP').textContent=`You each put in ${money(+d.wager,0)}. Whoever gains the bigger % of their total value in ${d.mins===60?'1 hour':'15 minutes'} wins ${money(2*d.wager,0)}.`;$('duelIn').classList.add('on')}
-$('duelInYes').onclick=()=>{$('duelIn').classList.remove('on');duelAct('duel_respond',{duel_id:duelInId,accept:true},'Duel on! Best % gain wins.')};
-$('duelInNo').onclick=()=>{$('duelIn').classList.remove('on');duelAct('duel_respond',{duel_id:duelInId,accept:false},'Duel declined')};
+$('duelInYes').onclick=()=>{$('duelIn').classList.remove('on');if(inMode==='side')return sbAct('sidebet_respond',{sb_id:duelInId,accept:true},'Side bet on! Good luck.');duelAct('duel_respond',{duel_id:duelInId,accept:true},'Duel on! Best % gain wins.')};
+$('duelInNo').onclick=()=>{$('duelIn').classList.remove('on');if(inMode==='side')return sbAct('sidebet_respond',{sb_id:duelInId,accept:false},'Side bet declined');duelAct('duel_respond',{duel_id:duelInId,accept:false},'Duel declined')};
 $('duelInLater').onclick=()=>{$('duelIn').classList.remove('on');toast('You can answer it on Home or the Friends board for 10 minutes')};
 /* Reopening the game on a phone after 10 s or more away reloads it, so it shows the newest version with fresh prices. Not inside an embedded frame. */
 (()=>{let away=0;const MOB=matchMedia('(pointer:coarse)').matches,top=(()=>{try{return window.top===window}catch(e){return false}})();
