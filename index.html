@@ -19,7 +19,7 @@
 :root{color-scheme:dark;--bg:#140d2b;--panel:#1f1640;--panel2:#2a1f55;--ink:#f3efff;--dim:#a99fcc;--line:#3a2e6b;--up:#21d07a;--down:#ff5470;--acc:#ffd23f;--acc-ink:#1a1200;--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right)}
 *{box-sizing:border-box;min-width:0}
 html,body{overscroll-behavior-y:none}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Sora,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:110px}
+html{background:var(--bg)}body{margin:0;background:transparent;color:var(--ink);font:16px/1.5 Sora,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:110px}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:0 16px;background:var(--panel2);font-weight:600}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -28,6 +28,9 @@ h1,h2,h3{margin:0;line-height:1.15}
 h2{font-size:18px}
 .up{color:var(--up)}.down{color:var(--down)}.dim{color:var(--dim)}
 .num{font-variant-numeric:tabular-nums}
+.wall{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#030805 url(wall-pc.jpg) center/cover no-repeat}
+.wall::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,color-mix(in srgb,var(--bg) 62%,transparent) 0%,color-mix(in srgb,var(--bg) 80%,transparent) 70%,color-mix(in srgb,var(--bg) 92%,transparent) 100%)}
+@media(max-aspect-ratio:1/1){.wall{background-image:url(wall-phone.jpg)}}
 .wrap{max-width:760px;margin:0 auto;padding-left:calc(16px + var(--sl));padding-right:calc(16px + var(--sr))}
 .bar{position:sticky;top:0;z-index:13;background:#140d2bee;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding-top:env(safe-area-inset-top);border-bottom:1px solid #ffffff0d}
 .bar .wrap{display:flex;align-items:center;gap:10px;height:60px}
@@ -78,7 +81,7 @@ body[data-tab=home] #v-home,body[data-tab=markets] #v-markets,body[data-tab=pred
 .mv{flex:none;width:150px;scroll-snap-align:start;background:var(--panel);border-radius:18px;padding:12px;display:grid;gap:2px;text-align:start;font-weight:400;min-height:0}
 .mv b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mv svg.sp{width:100%;height:34px;margin-top:4px}
 .ic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff;flex:none;letter-spacing:-.02em}
-.rows{display:grid;gap:2px}
+.rows{display:grid;gap:2px;background:color-mix(in srgb,var(--bg) 88%,transparent);border-radius:18px;padding:4px 8px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)}.rows:empty{display:none}
 .endt,.dstrip .cd{color:#ff4d5e!important}
 #wIn{font-style:normal;font-weight:700;font-size:12px;opacity:.75;margin-left:4px;white-space:nowrap}
 #pRush:not(:empty){margin-bottom:12px}
@@ -526,7 +529,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 .lbr .dim{display:block}
 </style>
 </head>
-<body data-tab="home" class="noacct">
+<body data-tab="home" class="noacct"><div class="wall" aria-hidden="true"></div>
 
 <header class="bar"><div class="wrap">
   <div class="logo"><img class="lgb" src="banner.png" alt="Crypto Rush" width="111" height="36"><img class="lgc" src="logo.png" alt="Crypto Rush" width="37" height="32"></div>
@@ -604,7 +607,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
     <div class="head"><h2>How it works</h2></div>
     <div class="card hiw"><b>15 minute, 1 hour and daily markets</b><p class="dim">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. For coins, the price to beat is the average price over the minute before the round starts, and the result is the average over its last minute, like Kalshi. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p></div>
-    <footer>Crypto Rush v7.6 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v7.7 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
