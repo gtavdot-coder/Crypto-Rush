@@ -280,7 +280,7 @@ html[data-theme]:not([data-theme=default]) #actF span{background:color-mix(in sr
 .x0b{min-height:32px;min-width:32px;padding:0;border-radius:10px;background:#ffffff10}
 .legs{grid-column:1/-1;display:grid;gap:4px;margin-top:8px;font-size:13px}.legs div{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:6px}
 .rush{display:grid;gap:2px;width:100%;text-align:start;background:linear-gradient(90deg,#ffd23f22,#ff9f4322);border:1px solid #ffd23f55;border-radius:18px;padding:10px 14px;margin:12px 0 0;font-weight:400;font-size:13px;min-height:0}
-.rush b{font-size:15px}.rush.on{border-color:var(--acc);box-shadow:0 0 0 3px #ffd23f22}.rush.on>b{color:var(--acc)}
+.rush{position:relative;padding-inline-end:38px;color:var(--ink)}.rush::after{content:"›";position:absolute;inset-inline-end:15px;top:50%;transform:translateY(-54%);font-size:26px;color:var(--acc)}.rush:active{transform:scale(.99)}.rush b{font-size:15px}.rush.on{border-color:var(--acc);box-shadow:0 0 0 3px #ffd23f22}.rush.on>b{color:var(--acc)}
 .sqchip,.rushchip{display:inline-block;margin-inline-start:6px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#5ab0ff22;color:#8cc8ff;vertical-align:middle}.rushchip{background:#ffd23f22;color:var(--acc)}
 .v5{margin-top:12px}.lvl{display:flex;align-items:center;gap:12px}.lv{background:var(--acc);color:var(--acc-ink);font-weight:800;border-radius:12px;padding:6px 10px;font-size:14px}
 .v5 .prog{height:6px;border-radius:6px;background:#ffffff14;overflow:hidden}.v5 .prog i{display:block;height:100%;background:var(--acc)}
@@ -706,7 +706,7 @@ html body .hero{background:linear-gradient(115deg,transparent 30%,#ffffff1a 44%,
     <label class="actsel"><span class="dim">Show</span><select id="actSel" aria-label="Show recent transactions"><option value="all">All transactions</option><option value="ud">Up / Down</option><option value="trade">Stocks &amp; coins</option><option value="nfl">NFL</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cfb">College football</option><option value="cbb">College basketball</option><option value="mlb">MLB</option><option value="soc">Soccer</option><option value="wx">Weather</option><option value="race">Races</option><option value="parlay">Parlays</option><option value="duel">Duels</option><option value="slot">Slots</option></select></label>
     <div class="card" style="padding:4px 14px" id="act"></div>
     </details>
-    <footer>Crypto Rush v8.2.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v8.2.2 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -2351,12 +2351,12 @@ async function loadRush(){if(!sb)return;if(V5.rush&&Date.parse(V5.rush.end)>Date
 const rushSym=()=>{const r=V5.rush;if(!r)return null;const n=Date.now();return n>=Date.parse(r.start)&&n<Date.parse(r.end)?r.sym:null};
 function rushBar(){const r=V5.rush;if(!r||!M[r.sym])return '';const n=Date.now(),s=Date.parse(r.start),e=Date.parse(r.end);if(e<=n)return '';
   if(n>=s)return `<button class="rush on" data-s="${r.sym}" data-tf0="1"><b>⚡ Rush Hour: ${r.sym}</b><span>Up/Down wins on ${r.sym} pay 1.5× profit${online()?'':' (sign in to keep it)'} · <b class="num">${dur(e-n)}</b> left</span></button>`;
-  return `<div class="rush"><b>⚡ Next Rush Hour</b><span>${r.sym} at ${clock(s)}. Up/Down wins on it pay 1.5× profit for one hour.</span></div>`}
+  return `<button class="rush" data-s="${r.sym}" data-tf0="1"><b>⚡ Next Rush Hour: ${r.sym}</b><span>Starts at ${clock(s)}. Up/Down wins on ${r.sym} pay 1.5× profit for one hour.</span></button>`}
 function sqChip(key){const n=V5.squad&&V5.squad[key];if(!n||!n.length)return '';const k=Math.min(n.length,5);return `<span class="sqchip" title="Squad Boost">👥 ×${(1+k/10).toFixed(1)} with ${n.slice(0,3).map(esc).join(', ')}${n.length>3?' +'+(n.length-3):''}</span>`}
 function sqToast(r){if(r&&+r.boost>1&&r.squad&&r.squad.length)setTimeout(()=>toast(`👥 Squad Boost ×${(+r.boost).toFixed(1)} with ${r.squad.join(', ')}`),2600);if(r&&r.rush===true)setTimeout(()=>toast('⚡ Rush Hour bonus: 1.5× profit'),2600)}
 
 /* ---- Home: level, streak, week score, missions, duels ---- */
-function rV5Home(){const H=$('hV5');if(!H)return;let h=rushBar();
+function rV5Home(){const H=$('hV5');if(!H)return;if(touching){dirty=true;return}let h=rushBar();
   if(!online())h+=SB_ON&&sb?`<div class="card v5"><b>Missions, levels and duels</b><p class="dim" style="margin:6px 0 10px;font-size:14px">Sign in to get daily missions with bonus cash, level up, earn badges, duel friends and play parlays.</p><button class="cta" data-acct="1" style="background:var(--acc);color:var(--acc-ink);min-height:46px;font-size:16px">Sign in or sign up</button></div>`:'';
   else if(V5.off)h+=`<div class="card v5"><p class="dim" style="margin:0;font-size:14px">Missions, levels, duels and parlays turn on as soon as the owner runs the latest database update.</p></div>`;
   else if(V5.prog){const p=V5.prog,pc=Math.max(0,Math.min(100,(p.xp-p.lvl_from)/(p.lvl_to-p.lvl_from)*100)),s=p.streak||{cur:0,best:0};
