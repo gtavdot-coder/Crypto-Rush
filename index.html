@@ -181,7 +181,8 @@ html[data-theme]:not([data-theme=default]) #actF span{background:color-mix(in sr
 *{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
 #acc>div,.modal .ebx{scrollbar-gutter:stable;overscroll-behavior:contain}
-#rc{z-index:22;background:radial-gradient(120% 70% at 50% 20%,color-mix(in srgb,var(--rcc,#ffd23f) 45%,transparent),#000d 70%)}
+#rc{z-index:22;background:radial-gradient(120% 70% at 50% 20%,color-mix(in srgb,var(--rcc,#ffd23f) 30%,transparent),#000b 75%),linear-gradient(#0008,#0008),#030805 var(--wpc) center/cover no-repeat}
+@media(max-aspect-ratio:1/1){#rc{background:radial-gradient(120% 70% at 50% 20%,color-mix(in srgb,var(--rcc,#ffd23f) 30%,transparent),#000b 75%),linear-gradient(#0008,#0008),#030805 var(--wph) center/cover no-repeat}}
 #rc .rcw{width:min(400px,100%);max-width:400px;display:grid;gap:14px;background:none;padding:0;border-radius:0}
 .rcard{position:relative;border-radius:26px;background:linear-gradient(160deg,#1f1640,#0d0820 70%);border:1px solid #ffffff22;overflow:hidden;box-shadow:0 20px 60px #0009;animation:rcIn .35s cubic-bezier(.2,1.3,.4,1)}
 @keyframes rcIn{from{transform:scale(.85) translateY(20px);opacity:0}}
@@ -191,7 +192,7 @@ html[data-theme]:not([data-theme=default]) #actF span{background:color-mix(in sr
 .rcard .rs{display:flex;align-items:center;gap:14px;padding:8px 20px 18px}.rcard .rs .ic{width:58px;height:58px;border-radius:16px;font-size:15px}
 .rcard .rs b{display:block;font-size:28px;line-height:1.1}.rcard .rs span{color:var(--dim);font-size:15px}
 .rcard .rst{background:color-mix(in srgb,var(--rcc,#ffd23f) 22%,#0d0820);color:var(--rcc,#ffd23f);font:700 13px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;padding:12px 0;white-space:nowrap;overflow:hidden;text-align:center}
-.rcard .rn{display:grid;grid-template-columns:1fr 1fr;padding:18px 20px 6px;gap:4px}.rcard .rn small{font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--dim)}.rcard .rn b{font-size:30px;display:block}
+.rcard .rn{display:grid;grid-template-columns:1fr 1fr;padding:18px 20px 6px;gap:4px}.rcard .rn small{font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--dim)}.rcard .rn b{font-size:clamp(18px,6.5vw,30px);display:block;overflow-wrap:anywhere;line-height:1.15}.rcard .rn>div{min-width:0}.rcard .rn>div+div{text-align:end}
 .rcard .rp{display:flex;justify-content:space-between;padding:10px 20px;font-size:16px}.rcard .rp span{color:var(--dim)}
 .rcard .rf{display:flex;justify-content:space-between;padding:12px 20px 18px;font:12px ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
 .rcb{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rcb button{min-height:52px;border-radius:999px;font-size:16px}
@@ -351,6 +352,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 @media(min-width:1000px){
   .wrap{max-width:min(1880px,calc(100vw - 48px))}
   main.wrap{max-width:min(1880px,calc(100vw - 48px))}
+  #hBets[hidden],#pMine[hidden],#pHot[hidden],#pEv[hidden]{display:none}
   #hBets,#pMine,#pHot,#pEv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:start}
   #pHot{gap:14px}#pHot .mk{height:100%}
   #pMine>.head,#hBets>.link,#hBets>.card,#pEv>:not(.gm){grid-column:1/-1}
@@ -549,6 +551,27 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 @media(prefers-reduced-motion:reduce){#bjv .cd.nw{animation:none}}#bjv .bjv{display:inline-block;min-width:28px;padding:2px 8px;border-radius:999px;background:#000a;color:#fff;font:800 13px/1.4 inherit;margin-left:6px;vertical-align:middle}#bjv .bjs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}#bjv .seat{border-radius:16px;background:#0006;padding:7px 4px 8px;text-align:center;min-height:118px;border:2px solid transparent;transition:border-color .5s ease,box-shadow .5s ease}#bjv .seat.me{border-color:#ffd36a88;background:#2a1d0566}#bjv .seat.turn{border-color:#ffd36a;box-shadow:0 0 16px #ffd36a55}#bjv .seat .sn{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#bjv .seat .sh{min-height:52px;margin-top:6px}#bjv .seat .hv{font-size:11px;font-weight:800;margin-top:2px}#bjv .seat .sb{font-size:11px;color:#ffe9a8;margin-top:4px}#bjv .rt{display:inline-block;font-size:10.5px;font-weight:900;padding:1px 6px;border-radius:999px;background:#0009;margin-top:3px}#bjv .rt.w{background:#16a34a}#bjv .rt.l{background:#7f1d1d}#bjv .rt.p{background:#475569}#bjv .rt.b{background:#ffd36a;color:#3a2200}#bjv .bjme{margin-top:12px;text-align:center;border-radius:20px;background:#00000040;padding:10px 6px}#bjv .bjme .hh{display:inline-block;margin:0 8px;vertical-align:top;padding:6px;border-radius:14px;border:2px solid transparent}#bjv .bjme .hh.on{border-color:#ffd36a}#bjv .bjmsg{text-align:center;font-weight:900;font-size:20px;margin:10px 0 2px;min-height:26px}#bjv .bjsub{text-align:center;font-size:13px;color:#d9f2e3;min-height:18px}#bjv .bjc{margin-top:12px;display:grid;gap:8px}#bjv .bjacts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#bjv .bjacts button,#bjv .bjgo{min-height:52px;border-radius:14px;border:0;font-weight:900;font-size:16px;color:#fff;background:#1f2937}#bjv .bjacts .h{background:#16a34a}#bjv .bjacts .s{background:#dc2626}#bjv .bjacts .d{background:#2563eb}#bjv .bjacts .p{background:#7c3aed}#bjv .bjacts button:disabled{opacity:.35}#bjv .bjgo{background:linear-gradient(180deg,#ffd36a,#f0a830);color:#3a2200}#bjv .bjgo:disabled{opacity:.45}#bjv .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#bjv .chip{width:62px;height:62px;border-radius:50%;border:0;padding:0;background:center/contain no-repeat;filter:drop-shadow(0 4px 6px #0008);transition:transform .2s ease}#bjv .chip:active{transform:translateY(2px) scale(.96)}#bjv .bjbet{display:flex;justify-content:center;align-items:center;gap:10px;font-weight:900;font-size:18px}#bjv .bjbet button{min-height:40px;border-radius:12px;border:0;background:#0007;color:#fff;font-weight:800;padding:0 14px}#bjv .bjfoot{max-width:1100px;margin:14px auto 0;display:grid;gap:10px}#bjv .bjfoot .card{padding:12px 14px}#bjv .bjfr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}#bjv .bjfr button,#bjv .bjlv{min-height:40px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:800;padding:0 14px}#bjv .bjlv{background:var(--panel2);color:var(--ink)}
 @media(min-width:900px){#bjv .cds.mini{--cw:44px}#bjv .cds.big{--cw:84px}#bjv .cds{--cw:70px}#bjv .seat{min-height:150px}#bjv .seat .sn{font-size:13px}}
 @media(max-width:560px){#bjv .cds{--cw:48px}#bjv .cds.big{--cw:58px}#bjv .cds.mini{--cw:22px}#bjv .bjs{gap:4px}#bjv .seat{min-height:104px;padding:6px 2px}#bjv .seat .sn{font-size:10.5px}#bjv .chip{width:52px;height:52px}#bjv .bjt{padding:12px 8px;border-radius:24px}}
+
+/* payout card styled like a credit card (JZ) */
+#rcCard{min-height:252px;padding:18px 20px 16px;display:flex;flex-direction:column;gap:6px;color:#fff;border:1px solid #ffffff33;border-radius:22px;
+  background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--rcc,#ffd23f) 55%,transparent) 0%,transparent 55%),radial-gradient(90% 120% at 0% 100%,#ffffff14,transparent 60%),linear-gradient(135deg,color-mix(in srgb,var(--rcc,#ffd23f) 35%,#141026) 0%,#0b0916 70%);
+  box-shadow:0 24px 60px #000b,inset 0 1px 0 #ffffff40,inset 0 -1px 0 #0006}
+#rcCard .cc-sheen{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#ffffff1c 45%,transparent 60%);pointer-events:none}
+#rcCard .cc-top{display:flex;justify-content:space-between;align-items:center}
+#rcCard .cc-br{display:flex;align-items:center;gap:8px;font-weight:900;letter-spacing:.08em;font-size:15px;color:#ffe08a}
+#rcCard .cc-cat{font:700 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;padding:5px 8px;border:1px solid #ffffff40;border-radius:999px;color:#ffffffcc}
+#rcCard .cc-mid{display:flex;align-items:center;gap:10px;margin-top:2px}
+#rcCard .cc-chip{width:50px;height:38px;filter:drop-shadow(0 2px 2px #0006)}#rcCard .cc-nfc{width:24px;height:24px;color:#ffffffaa}
+#rcCard .cc-ic{margin-left:auto;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:13px;overflow:hidden}#rcCard .cc-ic img{width:36px;height:36px;object-fit:contain}
+#rcCard .cc-num{display:flex;align-items:baseline;gap:10px;margin-top:4px;font:800 26px/1.1 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-shadow:0 1px 0 #0009,0 -1px 0 #ffffff26}
+#rcCard .cc-num span{font-size:.5em;letter-spacing:.2em;color:#ffffffb0}
+#rcCard .cc-title{font-size:13px;color:#ffffffc0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rcCard .cc-amt{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px;margin-top:8px}#rcCard .cc-amt>div:last-child{text-align:end}
+#rcCard .cc-amt small,#rcCard .cc-bot small{display:block;font:700 10px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.16em;color:#ffffff90}
+#rcCard .cc-amt b{display:block;font:800 14px/1.25 ui-monospace,Menlo,monospace;white-space:nowrap;text-shadow:0 1px 0 #0009}
+#rcCard .cc-amt i{font-style:normal;font:700 11px ui-monospace,Menlo,monospace}
+#rcCard .cc-bot{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #ffffff22;padding-top:8px}
+#rcCard .cc-bot span{font:700 13px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase}#rcCard .cc-bot div+div{text-align:end}
 </style>
 </head>
 <body data-tab="home" class="noacct"><div class="wall" aria-hidden="true"></div><link rel="preload" as="image" href="logo-coin.png">
@@ -630,7 +653,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <label class="actsel"><span class="dim">Show</span><select id="actSel" aria-label="Show recent transactions"><option value="all">All transactions</option><option value="ud">Up / Down</option><option value="trade">Stocks &amp; coins</option><option value="nfl">NFL</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cfb">College football</option><option value="cbb">College basketball</option><option value="mlb">MLB</option><option value="soc">Soccer</option><option value="wx">Weather</option><option value="race">Races</option><option value="parlay">Parlays</option><option value="duel">Duels</option><option value="slot">Slots</option></select></label>
     <div class="card" style="padding:4px 14px" id="act"></div>
     </details>
-    <footer>Crypto Rush v7.9.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v7.9.2 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -2100,13 +2123,15 @@ function showRC(o){if(!o)return;rcQ.push(o);if(!rcCur)nextRC()}
 function nextRC(){rcCur=rcQ.shift()||null;const R=$('rc');if(!rcCur){R.classList.remove('on');return}const o=rcCur,pr=o.pay-o.cost,pc=o.cost?pr/o.cost*100:0,up=pr>=0;
   R.style.setProperty('--rcc',o.res==='lose'?'#ff5470':o.col);
   const strip=Array(6).fill(`CRYPTO RUSH · ${o.res==='win'?'WINNER':o.res==='lose'?'BETTER LUCK NEXT TIME':o.res==='push'?'EVEN':'CASHED OUT'}`).join('   ·   ');
-  $('rcCard').innerHTML=`<div class="rh"><span>${esc(o.cat)}</span><span class="br"><img src="logo.png" alt="" width="23" height="20" style="display:block">Crypto Rush</span></div>
-  <div class="rt">${esc(o.title)}</div>
-  <div class="rs"><span class="ic" style="background:${o.col};color:${inkOn(o.col)};font-weight:800${o.ic.length<2||o.ic==='☀'?';font-size:30px':''}">${o.logo?`<img src="${esc(o.logo)}" alt="" style="width:46px;height:46px;object-fit:contain" onerror="this.replaceWith(document.createTextNode('${esc(o.ic)}'))">`:esc(o.ic)}</span><div><b style="color:${o.sc}">${esc(o.side)}</b><span>${esc(o.sub)}</span></div></div>
-  <div class="rst">${strip}</div>
-  <div class="rn"><div><small>COST</small><b class="num">${money(o.cost,2)}</b></div><div><small style="color:${up?'var(--up)':'var(--down)'}">PAID OUT</small><b class="num" style="color:${up?'var(--up)':'var(--down)'}">${money(o.pay,2)}</b></div></div>
-  <div class="rp"><span>${up?'Profit':'Loss'}</span><b class="num ${up?'up':'down'}">${sgn(pr)} (${pc>=0?'+':''}${pc.toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:2})}%)</b></div>
-  <div class="rf"><span>${esc(when(o.t||Date.now()))}</span><span>Closed position</span></div>`;
+  const res=o.res==='win'?'WINNER':o.res==='lose'?'LOST':o.res==='push'?'EVEN':'CASHED OUT',nick=(me&&me.nickname)||'Guest player',pcT=`${pc>=0?'+':''}${pc.toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:2})}%`;
+  $('rcCard').innerHTML=`<div class="cc-sheen"></div><div class="cc-top"><span class="cc-br"><img src="logo.png" alt="" width="26" height="23">CRYPTO RUSH</span><span class="cc-cat">${esc(o.cat)}</span></div>
+  <div class="cc-mid"><svg class="cc-chip" viewBox="0 0 52 40" aria-hidden="true"><defs><linearGradient id="ccg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#d9a93b"/><stop offset="1" stop-color="#a8761b"/></linearGradient></defs><rect x="1" y="1" width="50" height="38" rx="7" fill="url(#ccg)" stroke="#7a5410" stroke-width="1"/><path d="M1 14h15m20 0h15M1 26h15m20 0h15M16 1v38M36 1v38M16 14h20v12H16z" fill="none" stroke="#7a5410" stroke-width="1.2" opacity=".7"/></svg>
+    <svg class="cc-nfc" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6a8 8 0 0 1 0 12M12 4a11 11 0 0 1 0 16M16 2a14 14 0 0 1 0 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="cc-ic" style="background:${o.col};color:${inkOn(o.col)}${o.ic.length<2||o.ic==='☀'?';font-size:22px':''}">${o.logo?`<img src="${esc(o.logo)}" alt="" onerror="this.replaceWith(document.createTextNode('${esc(o.ic)}'))">`:esc(o.ic)}</span></div>
+  <div class="cc-num"><b style="color:${o.sc}">${esc(o.side.toUpperCase())}</b><span>${res}</span></div>
+  <div class="cc-title">${esc(o.title)} · ${esc(o.sub)}</div>
+  <div class="cc-amt"><div><small>COST</small><b class="num">${money(o.cost,2)}</b></div><div><small>PAID OUT</small><b class="num" style="color:${up?'var(--up)':'var(--down)'}">${money(o.pay,2)}</b></div><div><small>${up?'PROFIT':'LOSS'}</small><b class="num ${up?'up':'down'}">${sgn(pr)}</b><i class="${up?'up':'down'}">${pcT}</i></div></div>
+  <div class="cc-bot"><div><small>PLAYER</small><span>${esc(nick)}</span></div><div><small>CLOSED</small><span>${esc(when(o.t||Date.now()))}</span></div></div>`;
   $('rcShare').textContent=navigator.share?'Share':'Copy';R.classList.add('on')}
 $('rcClose').onclick=nextRC;$('rc').onclick=e=>{if(e.target.id==='rc')nextRC()};
 $('rcShare').onclick=async()=>{const o=rcCur;if(!o)return;const pr=o.pay-o.cost,t=`${o.title} · ${o.side}: cost ${money(o.cost,2)}, paid out ${money(o.pay,2)} (${sgn(pr)}) on Crypto Rush, play money`+(location.protocol==='https:'?'\n'+location.origin+location.pathname:'');
