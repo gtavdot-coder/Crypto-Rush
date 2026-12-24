@@ -555,7 +555,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
     <div class="head"><h2>How it works</h2></div>
     <div class="card hiw"><b>15 minute, 1 hour and daily markets</b><p class="dim">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. For coins, the price to beat is the average price over the minute before the round starts, and the result is the average over its last minute, like Kalshi. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p></div>
-    <footer>Crypto Rush v7.3.4 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v7.3.5 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -1293,15 +1293,16 @@ function rAcc(){const B=$('accBox');B.classList.toggle('wide',accView==='admin')
     <div class="pcols"><div><div class="pst num" style="grid-template-columns:1fr;margin:0 0 12px"><div><small>Your cash</small><b id="admCash">${money(st.cash,2)}</b></div></div>
     <div class="schips" style="grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 8px">${[1000,10000,100000,1000000].map(v=>`<button data-adm="${v}" class="hi">+${v>=1e6?v/1e6+'M':v/1e3+'K'}</button>`).join('')}${[1000,10000,100000,1000000].map(v=>`<button data-adm="${-v}" class="lo">−${v>=1e6?v/1e6+'M':v/1e3+'K'}</button>`).join('')}</div>
     <form class="fm" id="admF" style="margin-top:12px"><input id="admV" inputmode="decimal" placeholder="Amount, like 2500"><div class="btns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><button type="button" data-admf="add">Add</button><button type="button" data-admf="sub">Remove</button><button type="button" data-admf="set">Set to</button></div><div class="hint" id="admH"></div></form>
-    </div><div><div class="fsec" style="margin-top:16px"><b>Players</b><p class="dim" style="font-size:13px;margin:4px 0 8px">Give or take money, suspend for a while, or ban. Everything can be undone, and nothing is deleted. Banned players can’t play and are hidden from the leaderboards.</p>
+    </div><div><div class="fsec" style="margin-top:16px"><b>Players</b><p class="dim" style="font-size:13px;margin:4px 0 8px">Give or take money, give the Tester badge, suspend for a while, or ban. Everything can be undone, and nothing is deleted. Banned players can’t play and are hidden from the leaderboards.</p>
     <input id="admQ" type="search" placeholder="Search nickname" autocomplete="off" style="width:100%"><div class="hint" id="admPH"></div><div id="admPL"><p class="dim">Loading…</p></div></div>
     </div></div><button class="link" id="admBack">Back to profile</button>`;
     let admOpen=null,admT=0;
-    const pStat=p=>p.banned?'<span class="stag">Banned</span>':p.suspended_until?`<span class="stag">Suspended until ${new Date(p.suspended_until).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}</span>`:'';
+    const pStat=p=>(p.tester?'<span class="stag" style="background:#3fd5ff22;color:#3fd5ff">🧪 Tester</span>':'')+(p.banned?'<span class="stag">Banned</span>':p.suspended_until?`<span class="stag">Suspended until ${new Date(p.suspended_until).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}</span>`:'');
     const loadPl=async()=>{try{const L=await rpc('admin_players',{q:$('admQ').value.trim()});const E=$('admPL');if(!E)return;
       E.innerHTML=L.length?L.map(p=>`<div class="adp"><button class="top3" data-ap="${esc(p.nickname)}"><span><b>${esc(p.nickname)}</b>${pStat(p)}<small class="dim" style="display:block">Cash ${money(+p.cash,2)} · worth ${money(+p.value,2)}</small></span><span class="dim">${admOpen===p.nickname?'▲':'▼'}</span></button>${admOpen===p.nickname?`<div class="acts">
         <input id="apAmt" inputmode="decimal" placeholder="Amount, like 5000"><div class="btns" style="grid-template-columns:1fr 1fr"><button data-aa="give" class="hi">Give money</button><button data-aa="take">Remove money</button></div>
         <div class="dim" style="font-size:12px">Suspend for</div><div class="btns"><button data-as="1">1 hour</button><button data-as="24">1 day</button><button data-as="168">7 days</button><button data-as="0" ${p.suspended_until?'':'disabled'}>Lift</button></div>
+        <div class="btns" style="grid-template-columns:1fr">${p.tester?'<button data-at="0">🧪 Take Tester badge</button>':'<button data-at="1" class="hi">🧪 Give Tester badge</button>'}</div>
         <div class="btns" style="grid-template-columns:1fr">${p.banned?'<button data-ab="0">Unban</button>':'<button data-ab="1" style="background:#ff5470;color:#fff">Ban</button>'}</div></div>`:''}</div>`).join(''):'<p class="dim">No players found.</p>'}catch(x){$('admPH').className='hint down';$('admPH').textContent=x.message}};
     const pAct=async(fn,args,msg)=>{try{await rpc(fn,args);$('admPH').className='hint up';$('admPH').textContent=msg;loadPl()}catch(x){$('admPH').className='hint down';$('admPH').textContent=x.message}};
     $('admQ').addEventListener('input',()=>{clearTimeout(admT);admT=setTimeout(loadPl,300)});
@@ -1309,6 +1310,7 @@ function rAcc(){const B=$('accBox');B.classList.toggle('wide',accView==='admin')
       const aa=t.closest('[data-aa]');if(aa){const v=parseFloat(($('apAmt').value||'').replace(/[^0-9.]/g,''));if(!(v>0)){$('admPH').className='hint down';$('admPH').textContent='Type an amount first';return}
         pAct('admin_player_cash',{nick:n,amount:aa.dataset.aa==='give'?v:-v},(aa.dataset.aa==='give'?'Gave ':'Removed ')+money(v,2)+(aa.dataset.aa==='give'?' to ':' from ')+n);return}
       const as=t.closest('[data-as]');if(as){const h=+as.dataset.as;pAct('admin_suspend',{nick:n,hours:h},h?`${n} is suspended for ${h===1?'1 hour':h===24?'1 day':'7 days'}`:`${n} is no longer suspended`);return}
+      const at=t.closest('[data-at]');if(at){const on=at.dataset.at==='1';pAct('admin_tester',{nick:n,give:on},on?`${n} now has the Tester badge`:`Took the Tester badge from ${n}`);return}
       const ab=t.closest('[data-ab]');if(ab){const on=ab.dataset.ab==='1';if(on&&!confirm(`Ban ${n}? They won’t be able to play until you unban them.`))return;pAct('admin_ban',{nick:n,ban:on},on?`${n} is banned`:`${n} is unbanned`)}});
     loadPl();
     const run=async(args,msg)=>{try{const r=await rpc('admin_cash',args);await sync();$('admCash').textContent=money(+r.cash,2);$('admH').className='hint up';$('admH').textContent=msg}catch(x){$('admH').className='hint down';$('admH').textContent=x.message}};
@@ -1837,7 +1839,7 @@ document.addEventListener('click',e=>{const t=e.target;if(t.closest('[data-eb],[
 
 /* ===== V5: Squad Boost, Rush Hour, duels, parlays, daily missions, streaks, levels, badges, themes, seasons ===== */
 const V5={prog:null,miss:null,duels:[],parlays:[],squad:{},rush:null,season:null,off:false,at:0};
-const BADGES=[['first_win','🎯','First Win','Win any pick'],['on_fire','🔥','On Fire','Win 5 in a row'],['diamond','💎','Diamond Hands','Hold a coin or stock 3+ days'],['whale','🐋','Whale','Reach $100,000'],
+const BADGES=[['tester','🧪','Tester','Given by the owner to game testers'],['first_win','🎯','First Win','Win any pick'],['on_fire','🔥','On Fire','Win 5 in a row'],['diamond','💎','Diamond Hands','Hold a coin or stock 3+ days'],['whale','🐋','Whale','Reach $100,000'],
   ['parlay_king','👑','Parlay King','Win a 3+ pick parlay'],['jackpot','🎰','Jackpot','Hit 100× on the slots'],['squad','👥','Squad Up','Earn a Squad Boost'],['duelist','⚔️','Duelist','Win a duel'],
   ['weatherman','⛅','Weatherman','Win 3 weather picks'],['rush','⚡','Rush Rider','Win during Rush Hour'],['champ','🏆','Champion','Finish #1 in a weekly season']];
 const THEMES=[['default','Purple',1,{}],['ocean','Ocean',2,{'--bg':'#06141f','--panel':'#0c2233','--panel2':'#123049','--line':'#1f4766','--acc':'#3fd5ff','--acc-ink':'#00202b','--ink':'#eef8ff','--dim':'#93b4c8'}],

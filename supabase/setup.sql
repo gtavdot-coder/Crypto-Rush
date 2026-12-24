@@ -1070,7 +1070,7 @@ language plpgsql security definer set search_path = public, extensions as $$
 begin
   perform public._owner();
   return coalesce((select jsonb_agg(x order by x->>'nickname') from (
-    select jsonb_build_object('nickname', p.nickname::text, 'cash', p.cash, 'value', round(v.value, 2), 'banned', p.banned,
+    select jsonb_build_object('nickname', p.nickname::text, 'cash', p.cash, 'value', round(v.value, 2), 'banned', p.banned, 'tester', p.tester,
              'suspended_until', case when p.suspended_until > now() then p.suspended_until end, 'last_seen', p.last_seen, 'since', p.created_at) x
     from public.profiles p join public._values() v on v.id = p.id
     where not p.is_admin and (coalesce(q, '') = '' or p.nickname::text ilike '%' || q || '%')
@@ -1095,6 +1095,18 @@ begin
   update public.profiles set suspended_until = un where id = t;
   return jsonb_build_object('nickname', nick, 'suspended_until', un);
 end $$;
+-- Tester badge (v7.3.5): only the owner can give or take it, from the admin menu.
+alter table public.profiles add column if not exists tester boolean not null default false;
+create or replace function public.admin_tester(nick text, give boolean) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare t uuid;
+begin
+  perform public._owner(); t := public._target_player(nick);
+  update public.profiles set tester = coalesce(give, false) where id = t;
+  return jsonb_build_object('nickname', nick, 'tester', coalesce(give, false));
+end $$;
+grant execute on function public.admin_tester(text, boolean) to authenticated;
+revoke execute on function public.admin_tester(text, boolean) from anon, public;
 create or replace function public.admin_ban(nick text, ban boolean) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 declare t uuid;
@@ -2336,7 +2348,8 @@ create or replace function public._plevel(uid uuid) returns int language sql sta
 create or replace function public._badges(u uuid) returns jsonb
 language sql stable security definer set search_path = public, extensions as $$
   select coalesce(jsonb_agg(b), '[]') from (
-    select 'first_win' b where exists (select 1 from public.results where user_id = u and res = 'win')
+    select 'tester' b where exists (select 1 from public.profiles where id = u and tester)   -- only the owner gives this one
+    union all select 'first_win' where exists (select 1 from public.results where user_id = u and res = 'win')
     union all select 'on_fire' where (public._streak(u)->>'best')::int >= 5
     union all select 'diamond' where exists (select 1 from public.holdings where user_id = u and q > 0 and opened_at < now() - interval '3 days')
     union all select 'whale' where coalesce(public._val(u), 0) >= 100000
