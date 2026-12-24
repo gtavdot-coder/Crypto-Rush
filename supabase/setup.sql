@@ -910,7 +910,8 @@ drop function if exists public._reel();
 drop function if exists public._reel(int);
 create or replace function public._reel(reel int, mach text default 'rush') returns int
 language plpgsql volatile as $$
-declare w int[] := case when mach = 'vault' then case when reel in (0, 4) then '{0,2,2,3,5,6,10,10,12,12,13}'::int[] else '{3,2,2,3,5,6,10,10,12,12,13}'::int[] end
+declare w int[] := case when mach = 'press' then case when reel in (0, 4) then '{0,11,2,3,5,6,10,10,12,12,13}'::int[] else '{3,11,2,3,5,6,10,10,12,12,13}'::int[] end
+                        when mach = 'vault' then case when reel in (0, 4) then '{0,2,2,3,5,6,10,10,12,12,13}'::int[] else '{3,2,2,3,5,6,10,10,12,12,13}'::int[] end
                         when reel in (0, 4) then '{0,3,2,3,6,6,8,8,13,13,13}'::int[] else '{4,3,2,3,6,6,8,8,13,13,13}'::int[] end;
         tot int := (select sum(x) from unnest(w) x); r int; i int;
 begin
@@ -1024,7 +1025,7 @@ create or replace function public.spin(bet numeric, use_earned boolean default f
 language plpgsql security definer set search_path = public, extensions as $$
 declare u uuid := public._play(); s record; g int[] := '{}'; kind text := 'cash'; i int; r int; sy int; c int; ways int; len int; tm numeric := 0;
         w jsonb := '[]'; k int; fs int := 0; won numeric; left_cash numeric; jpool numeric; jamt numeric := 0; tier text; x float8; dn numeric;
-        rows int; mult int := 1; bon boolean := false; pz jsonb; ln text;
+        rows int; mult int := 1; bon boolean := false; pz jsonb; ln text; cv jsonb := null; hs jsonb := null;
         lines text[] := '{11111,22222,00000,33333,01210,21012,12321,32123,01010,10101,12121,21212,23232,32323,00100,11011,22122,33233,11211,22322,01233,32100,00123,33210,01221,32112,10012,23321,01110,32223,10001,23332,12221,21112,00110,33223,02020,31313,13131,20202}';
         pay numeric[];
 begin
@@ -1043,9 +1044,10 @@ begin
     perform 1 from public.profiles where id = u and cash >= bet for update;
     if not found then raise exception 'Not enough cash'; end if;
   end if;
-  if mach is null or mach not in ('rush', 'vault') then mach := 'rush'; end if;
+  if mach is null or mach not in ('rush', 'vault', 'press') then mach := 'rush'; end if;
   rows := case when mach = 'vault' then 4 else 3 end;
-  pay := case when mach = 'vault' then '{0,0,1.5,7.5,37.5,1.25,5,20,1,3,12.5,0.75,2.5,10,0.5,1.25,5,0.5,1.25,5,0.3,1,3.75,0.3,1,3.75,0.25,0.75,3}'::numeric[]
+  pay := case when mach = 'press' then '{0,0,1.5,7.5,37.5,1.2,4.5,15,1,3,10,0.75,2.5,7.5,0.4,1,3.5,0.4,1,3.5,0.3,0.8,2.5,0.25,0.75,2.5,0.25,0.75,2.5}'::numeric[]
+              when mach = 'vault' then '{0,0,1.5,7.5,37.5,1.25,5,20,1,3,12.5,0.75,2.5,10,0.5,1.25,5,0.5,1.25,5,0.3,1,3.75,0.3,1,3.75,0.25,0.75,3}'::numeric[]
               else '{0,0,1,5,25,0.8,3,10,0.6,2,6,0.5,1.5,5,0.25,0.6,2,0.25,0.6,2,0.2,0.5,1.5,0.2,0.5,1.5,0.2,0.5,1.5}'::numeric[] end;
   for r in 0 .. 4 loop for i in 1 .. rows loop g := g || public._reel(r, mach); end loop; end loop;   -- g[reel*rows + row + 1]
   if mach = 'vault' then   -- 40 paylines
@@ -1083,18 +1085,31 @@ begin
     tm := tm * mult;
   end if;
   k := (select count(*) from unnest(g) v(z) where z = 1);
-  if k >= 3 then fs := case when kind = 'free' and mach = 'vault' then 5 else 8 end; end if;
+  if k >= 3 and mach <> 'press' then fs := case when kind = 'free' and mach = 'vault' then 5 else 8 end; end if;
   dn := coalesce(den, public._denom(bet));
   select j.pool into jpool from public.slot_pools j where j.denom = dn for update;
   if kind = 'cash' then jpool := jpool + bet * 0.007; end if;
+  if mach = 'press' then   -- every coin carries a value; 6 or more start Hold & Spin, played out here on the server
+    select jsonb_agg(case when z = 1 then public._coinv() end order by n) into cv from unnest(g) with ordinality v(z, n);
+    if k >= 6 then
+      hs := public._press_feature(g, cv);
+      tm := tm + (hs->>'x')::numeric;
+      if (hs->>'full')::boolean then   -- filled the screen: the GRAND (shared with the other machines)
+        jamt := jamt + round(jpool * least(1, bet / (dn * 400)), 2);
+        update public.slot_pools set last_amount = round(jpool * least(1, bet / (dn * 400)), 2), last_at = now(), last_nick = (select nickname from public.profiles where id = u) where denom = dn;
+        jpool := dn * 200000;
+      end if;
+    end if;
+  end if;
   if kind <> 'free' then
     x := random();
     tier := case when x < 1 / 150000.0 then 'GRAND' when x < 1 / 150000.0 + 1 / 20000.0 then 'MAJOR'
                  when x < 1 / 150000.0 + 1 / 20000.0 + 1 / 1500.0 then 'MINOR' when x < 1 / 150000.0 + 1 / 20000.0 + 1 / 1500.0 + 1 / 150.0 then 'MINI' end;
+    if tier = 'GRAND' and mach = 'press' then tier := null; end if;   -- Coin Press pays its GRAND only for a full screen
     if tier = 'GRAND' then   -- shared by both machines: whoever hits it resets it for everyone
       jamt := round(jpool * least(1, bet / (dn * 400)), 2); jpool := dn * 200000;
       update public.slot_pools set last_amount = jamt, last_at = now(), last_nick = (select nickname from public.profiles where id = u) where denom = dn;
-    elsif tier is not null then jamt := bet * case tier when 'MAJOR' then 100 when 'MINOR' then 20 else 5 end;
+    elsif tier is not null then jamt := jamt + bet * case tier when 'MAJOR' then 100 when 'MINOR' then 20 else 5 end;
     end if;
     -- Pick Bonus: the 12 prizes are shuffled here, before the player picks
     if random() < (case when mach = 'vault' then 1 / 250.0 else 1 / 275.0 end) then
@@ -1114,8 +1129,61 @@ begin
     earned = earned - (kind = 'earned')::int
   where user_id = u returning * into s;
   insert into public.spins(user_id, bet, reels, pay, kind, mach, mult) values (u, bet, g, won, kind, mach, mult);
-  return jsonb_build_object('grid', to_jsonb(g), 'wins', w, 'coins', k, 'free_add', fs, 'kind', kind, 'bet', bet, 'jackpot', jamt, 'tier', tier, 'mach', mach, 'mult', mult, 'bonus', bon,
+  return jsonb_build_object('grid', to_jsonb(g), 'wins', w, 'coins', k, 'free_add', fs, 'kind', kind, 'bet', bet, 'jackpot', jamt, 'tier', tier, 'mach', mach, 'mult', mult, 'bonus', bon, 'cv', cv, 'hs', hs,
     'pool', greatest(dn * 200000, round(jpool, 2)), 'denom', dn, 'pools', public._pools(), 'pay', won, 'cash', left_cash, 'free_left', s.free_left, 'free_bet', s.free_bet, 'free_mach', s.free_mach, 'earned', s.earned);
+end $$;
+
+-- Coin Press (v7.6, third machine, hold and spin). 5 reels x 3 rows, 243 ways. Symbol 1 is a cash coin that carries a value.
+-- 6 or more coins start Hold & Spin: the coins lock, you get 3 respins, and every new coin (5% per empty spot) puts you back to 3.
+-- A Press Up (0.8% per empty spot, up to 3 times) doubles every locked cash coin. Fill all 15 spots to win the GRAND.
+-- Coin values x bet: 0.5 (20), 1 (30), 2 (22), 3 (12), 5 (8), 10 (4), 15 (1.5), MINI 5x (3), MINOR 20x (1), MAJOR 100x (0.25).
+-- Weights reels 1/5 = 0,11,2,3,5,6,10,10,12,12,13; reels 2-4 wild 3. Pays x total bet: Bitcoin 1.5/7.5/37.5, Ether 1.2/4.5/15, gold 1/3/10,
+-- cash 0.75/2.5/7.5, A and K 0.4/1/3.5, Q 0.3/0.8/2.5, J and 10 0.25/0.75/2.5. No free spins; random MINI/MINOR/MAJOR and the Pick Bonus as usual,
+-- the GRAND only by filling the screen. Payback 94.9%: ways 60.2%, Hold & Spin 25.5% (1 in 127, simulated), GRAND fill ~1.1%, jackpots 5.17%, pick 2.97%.
+create or replace function public._coinv() returns jsonb language plpgsql volatile as $$
+declare x float8 := random() * 101.75;
+begin
+  if x < 20 then return '0.5'; end if; x := x - 20;
+  if x < 30 then return '1'; end if; x := x - 30;
+  if x < 22 then return '2'; end if; x := x - 22;
+  if x < 12 then return '3'; end if; x := x - 12;
+  if x < 8 then return '5'; end if; x := x - 8;
+  if x < 4 then return '10'; end if; x := x - 4;
+  if x < 1.5 then return '15'; end if; x := x - 1.5;
+  if x < 3 then return '"MINI"'; end if; x := x - 3;
+  if x < 1 then return '"MINOR"'; end if;
+  return '"MAJOR"';
+end $$;
+create or replace function public._press_feature(g int[], cv jsonb) returns jsonb
+language plpgsql volatile as $$
+declare val jsonb[] := array_fill(null::jsonb, array[15]); lv int[] := array_fill(0, array[15]); i int; j int; left_n int := 3; ups int := 0;
+        newc boolean; nl jsonb; up int; steps jsonb := '[]'; st jsonb := '[]'; r float8; tot numeric := 0; isfull boolean;
+begin
+  for i in 1 .. 15 loop if g[i] = 1 then val[i] := cv -> (i - 1); st := st || jsonb_build_object('i', i - 1, 'v', val[i]); end if; end loop;
+  while left_n > 0 loop
+    newc := false; nl := '[]'; up := 0;
+    for i in 1 .. 15 loop
+      if val[i] is null then
+        r := random();
+        if r < 0.05 then val[i] := public._coinv(); newc := true; nl := nl || jsonb_build_object('i', i - 1, 'v', val[i]);
+        elsif r < 0.058 and ups < 3 then
+          ups := ups + 1; up := up + 1; newc := true;
+          for j in 1 .. 15 loop if val[j] is not null and jsonb_typeof(val[j]) = 'number' then lv[j] := least(3, lv[j] + 1); end if; end loop;
+        end if;
+      end if;
+    end loop;
+    left_n := case when newc then 3 else left_n - 1 end;
+    isfull := (select count(*) from unnest(val) z where z is not null) = 15;
+    steps := steps || jsonb_build_object('n', nl, 'up', up, 'left', case when isfull then 0 else left_n end);
+    exit when isfull;
+  end loop;
+  for i in 1 .. 15 loop
+    if val[i] is not null then
+      tot := tot + case when jsonb_typeof(val[i]) = 'string' then case val[i] #>> '{}' when 'MAJOR' then 100 when 'MINOR' then 20 else 5 end
+                        else (val[i] #>> '{}')::numeric * power(2, lv[i]) end;
+    end if;
+  end loop;
+  return jsonb_build_object('start', st, 'steps', steps, 'x', tot, 'full', isfull);
 end $$;
 
 -- Pick Bonus: pick 1 of 12 safes (0-11). Every safe is shown after, so the pick is real.
@@ -1165,7 +1233,7 @@ begin
   return r || jsonb_build_object('kind', t.kind, 'amount', t.amount, 'cash', (select cash from public.profiles where id = u), 'tokens', public._tokens(u));
 end $$;
 
-revoke all on function public._reel(int, text), public._slot_earn(uuid), public._guess_settle(uuid), public._tokens(uuid) from public, anon, authenticated;
+revoke all on function public._coinv(), public._press_feature(int[], jsonb), public._reel(int, text), public._slot_earn(uuid), public._guess_settle(uuid), public._tokens(uuid) from public, anon, authenticated;
 grant execute on function public.spin(numeric, boolean, numeric, text), public.my_slot(), public.claim_spins(), public.free_guess(text), public.slot_pick(int), public.use_token(bigint, text, text) to authenticated;
 revoke execute on function public.spin(numeric, boolean, numeric, text), public.my_slot(), public.claim_spins(), public.free_guess(text), public.slot_pick(int), public.use_token(bigint, text, text) from anon, public;
 grant execute on function public.jackpot_pool() to anon, authenticated;
