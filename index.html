@@ -620,6 +620,11 @@ html body .hero{background:linear-gradient(115deg,transparent 30%,#ffffff1a 44%,
 #bjv .pkbl{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
 @media(min-width:900px){#bjv .pkseats{grid-template-columns:repeat(6,minmax(0,1fr))}#bjv .pkboard{--cw:76px}#bjv .pkmid{margin:18px 0 6px}}
 @media(max-width:480px){#bjv .pkboard{--cw:50px}#bjv .pkboard .cd+.cd{margin-left:4px}#bjv .pks .sn{font-size:10.5px}}
+
+/* Coin page: wallpaper behind it (JZ), but never inside the chart box */
+#detail{background:linear-gradient(color-mix(in srgb,var(--bg) 80%,transparent),color-mix(in srgb,var(--bg) 80%,transparent)),#030805 var(--wpc) center/cover no-repeat fixed}
+@media(max-aspect-ratio:1/1){#detail{background-image:linear-gradient(color-mix(in srgb,var(--bg) 80%,transparent),color-mix(in srgb,var(--bg) 80%,transparent)),var(--wph)}}
+#detail .cwrap{background:var(--bg);border-radius:16px;box-shadow:0 0 0 1px #ffffff14,0 8px 22px #0006;padding:4px 0}
 </style>
 </head>
 <body data-tab="home" class="noacct"><div class="wall" aria-hidden="true"></div><link rel="preload" as="image" href="logo-coin.png">
@@ -701,7 +706,7 @@ html body .hero{background:linear-gradient(115deg,transparent 30%,#ffffff1a 44%,
     <label class="actsel"><span class="dim">Show</span><select id="actSel" aria-label="Show recent transactions"><option value="all">All transactions</option><option value="ud">Up / Down</option><option value="trade">Stocks &amp; coins</option><option value="nfl">NFL</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cfb">College football</option><option value="cbb">College basketball</option><option value="mlb">MLB</option><option value="soc">Soccer</option><option value="wx">Weather</option><option value="race">Races</option><option value="parlay">Parlays</option><option value="duel">Duels</option><option value="slot">Slots</option></select></label>
     <div class="card" style="padding:4px 14px" id="act"></div>
     </details>
-    <footer>Crypto Rush v8.2 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v8.2.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
