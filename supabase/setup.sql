@@ -574,6 +574,7 @@ begin
   select * into b from public.bets where id = bet_id and user_id = u and status = 'open' for update;
   if not found then raise exception 'That position is already closed'; end if;
   if b.round_end <= now() then raise exception 'This round has ended'; end if;
+  if b.free then raise exception 'Free bets from the slots play to the end. They can''t be sold early.'; end if;
   cur := public._price(b.sym);
   p := public._chance_up(b.sym, b.target, b.round_end, cur);
   if b.dir = 'lo' then p := 1 - p; end if;
@@ -599,7 +600,8 @@ begin
       if not bar.fin and now() < b.round_end + interval '2 minutes' then continue; end if;
       res := case when bar.c = b.target then 'push'
                   when (b.dir = 'hi') = (bar.c > b.target) then 'win' else 'lose' end;
-      amt := case res when 'win' then b.shares when 'push' then b.stake else 0 end;
+      amt := case res when 'win' then b.shares when 'push' then case when b.free then 0 else b.stake end else 0 end;
+      if res = 'push' and b.free then insert into public.slot_tokens(user_id, kind, amount) values (u, 'bet', b.stake); end if;   -- a tie gives the free bet back
       r := public._close(u, 'bet', b.id, b.sym || ' ' || case when b.dir = 'hi' then 'Up' else 'Down' end, b.stake, amt, res, 'sym', b.sym, b.placed_at, b.rush);
       amt := (r->>'pay')::numeric;
       update public.bets set status = res, pay = amt, end_price = bar.c, closed_at = now() where id = b.id;
@@ -628,6 +630,7 @@ begin
   if (select cash from public.profiles where id = u) >= 100
      or exists (select 1 from public.holdings where user_id = u and q > 0)
      or exists (select 1 from public.bets where user_id = u and status = 'open')
+     or exists (select 1 from public.slot_tokens where user_id = u and status = 'ready')
      or exists (select 1 from public.ebets where user_id = u and status = 'open')
      or exists (select 1 from public.parlays where user_id = u and status = 'open')
      or exists (select 1 from public.duels where (a = u or b = u) and status in ('pending','active')) then
@@ -712,6 +715,15 @@ create table if not exists public.parlays (
 );
 
 drop function if exists public._values();
+-- Slot prizes kept until used (v7.5): a free 15 min bet or free stock. Counted in total value.
+create table if not exists public.slot_tokens (     -- prizes kept until used: a free 15 min bet or free stock
+  id bigserial primary key, user_id uuid not null references public.profiles on delete cascade,
+  kind text not null check (kind in ('bet','stock')), amount numeric not null check (amount > 0),
+  status text not null default 'ready' check (status in ('ready','used')),
+  at timestamptz not null default now(), used_at timestamptz, used_on text
+);
+create index if not exists slot_tokens_user on public.slot_tokens(user_id, status);
+alter table public.slot_tokens enable row level security;
 create or replace function public._values() returns table(id uuid, nickname text, value numeric, created_at timestamptz, hidden boolean)
 language sql stable security definer set search_path = public, extensions as $$
   select p.id, p.nickname::text,
@@ -721,7 +733,8 @@ language sql stable security definer set search_path = public, extensions as $$
          + coalesce((select sum(e.stake) from public.ebets e where e.user_id = p.id and e.status = 'open'), 0)
          + coalesce((select sum(x.stake) from public.parlays x where x.user_id = p.id and x.status = 'open'), 0)
          + coalesce((select sum(d.wager) from public.duels d where (d.a = p.id and d.status in ('pending','active')) or (d.b = p.id and d.status = 'active')), 0)
-         + coalesce((select sum(s.amount) from public.side_bets s where (s.a = p.id and s.status in ('pending','active')) or (s.b = p.id and s.status = 'active')), 0),
+         + coalesce((select sum(s.amount) from public.side_bets s where (s.a = p.id and s.status in ('pending','active')) or (s.b = p.id and s.status = 'active')), 0)
+         + coalesce((select sum(t.amount) from public.slot_tokens t where t.user_id = p.id and t.status = 'ready'), 0),
          p.created_at, p.hidden or p.banned
   from public.profiles p $$;
 
@@ -804,7 +817,18 @@ revoke execute on function public.claim_nickname(text), public.import_wallet(num
 -- 3 or more gold coins anywhere give 8 free spins at the same bet (they can win more).
 -- Jackpots, rolled on every paid or earned spin: MINI 5x bet (1 in 150), MINOR 20x (1 in 1,500), MAJOR 100x (1 in 20,000),
 -- GRAND = bet/100 of the pool, all of it from a $100 bet (1 in 150,000). 1% of every paid spin goes into the pool (never under $5,000).
--- Paid spins pay back 90% over time: 83.84% from the ways and free spins (worked out exactly), 5.17% from the fixed jackpots, 1% through the pool.
+-- v7.5: free spins roll a multiplier (Market Rush 1x/2x/3x at 87/10/3, Vault Rush 1x-4x at 40/30/20/10), 3+ scatters in free spins add more.
+-- Pick Bonus (1 in 275 paid or earned spins on Market Rush, 1 in 250 on Vault Rush): 12 safes, pick one, all are shown after.
+--   Prizes (x bet): 2, 3, 4, 5, 6, 8, 10, 15 cash, MINI 5, MINOR 20, a free 15 min bet 10x and free stock 10x (each up to $5,000,
+--   anything over $5,000 is paid as cash). The prizes are set on the server when the bonus starts, so the pick can't be gamed.
+-- Second machine "Vault Rush": 5 reels x 4 rows, 40 fixed paylines (JZ asked for real lines: straight, diagonal, V, W and zigzag).
+--   Rows are numbered 0 (top) to 3; each line lists the row on reels 1-5. Wins pay left to right from reel 1, the best one per line.
+--   Symbols 0 wild (reels 2-4), 1 vault (scatter, 3+ anywhere = 8 free games, +5 in free games),
+--   2 diamond, 3 gold bars, 4 cash stack, 5 coin stack, 6 A, 7 K, 8 Q, 9 J, 10 10. Weights reels 1/5 = 0,2,2,3,5,6,10,10,12,12,13; reels 2-4 wild 3.
+--   Line pays x total bet (each is the same as 40x that many line bets): diamond 1.5/7.5/37.5, gold 1.25/5/20, cash 1/3/12.5, coins 0.75/2.5/10,
+--   A and K 0.5/1.25/5, Q and J 0.3/1/3.75, 10 0.25/0.75/3. Every line pays the same on average, so the math is one line x 40 (worked out exactly).
+-- Both machines pay back 95% of paid spins (JZ's pick): Market Rush 85.85% ways + free spins, Vault Rush 85.52% lines + free spins; 5.17% fixed jackpots;
+--   about 1% GRAND; Pick Bonus 2.97% / 3.27%. Both machines share one GRAND per denomination; whoever hits it resets it for everyone.
 -- The client (index.html, SLOT) uses the same table. Change both together.
 ------------------------------------------------------------------
 create table if not exists public.spins (
@@ -852,6 +876,22 @@ create or replace function public._denom(b numeric) returns numeric language sql
   select case when b >= 1000 then 25 when b >= 200 then 5 when b >= 20 then 1 when b >= 5 then 0.25 when b >= 1 then 0.05 else 0.01 end::numeric $$;   -- only for a bet sent without a denomination
 create or replace function public._pools() returns jsonb language sql stable security definer set search_path = public, extensions as $$
   select coalesce(jsonb_object_agg(trim_scale(denom)::text, pool), '{}') from public.slot_pools $$;
+-- v7.5 machine, multiplier, Pick Bonus and prize tokens
+alter table public.slot_state add column if not exists free_mach text not null default 'rush';
+alter table public.spins add column if not exists mach text not null default 'rush';
+alter table public.spins add column if not exists mult int not null default 1;
+create table if not exists public.slot_bonus (      -- a Pick Bonus waiting for its pick; prizes stay on the server
+  user_id uuid primary key references public.profiles on delete cascade,
+  mach text not null, bet numeric not null, prizes jsonb not null, at timestamptz not null default now()
+);
+alter table public.slot_bonus enable row level security;
+create table if not exists public.slot_picks (      -- finished picks, with every safe shown
+  id bigserial primary key, user_id uuid not null references public.profiles on delete cascade,
+  mach text not null, bet numeric not null, prizes jsonb not null, pick int not null, at timestamptz not null default now()
+);
+create index if not exists slot_picks_user on public.slot_picks(user_id, at desc);
+alter table public.slot_picks enable row level security;
+alter table public.bets add column if not exists free boolean not null default false;
 -- Free guess: 3 a day. Guess if BTC's next full minute closes up or down. Nothing at stake; a right guess earns 1 spin.
 create table if not exists public.free_guess (
   id      bigserial primary key,
@@ -867,10 +907,12 @@ create index if not exists free_guess_user on public.free_guess(user_id, at desc
 alter table public.free_guess enable row level security;
 
 drop function if exists public._reel();
-create or replace function public._reel(reel int) returns int
+drop function if exists public._reel(int);
+create or replace function public._reel(reel int, mach text default 'rush') returns int
 language plpgsql volatile as $$
-declare w int[] := case when reel in (0, 4) then '{0,3,2,3,6,6,8,8,13,13,13}'::int[] else '{4,3,2,3,6,6,8,8,13,13,13}'::int[] end;
-        tot int := case when reel in (0, 4) then 75 else 79 end; r int; i int;
+declare w int[] := case when mach = 'vault' then case when reel in (0, 4) then '{0,2,2,3,5,6,10,10,12,12,13}'::int[] else '{3,2,2,3,5,6,10,10,12,12,13}'::int[] end
+                        when reel in (0, 4) then '{0,3,2,3,6,6,8,8,13,13,13}'::int[] else '{4,3,2,3,6,6,8,8,13,13,13}'::int[] end;
+        tot int := (select sum(x) from unnest(w) x); r int; i int;
 begin
   r := floor(random() * tot)::int;
   for i in 1 .. 11 loop
@@ -952,7 +994,8 @@ begin
   perform public._slot_earn(u); perform public._guess_settle(u);
   select * into s from public.slot_state where user_id = u;
   nx := 3 + least(case when s.daily_day = d - 1 then s.daily_streak else 0 end, 5);
-  return jsonb_build_object('free_left', s.free_left, 'free_bet', s.free_bet, 'earned', s.earned, 'earned_bet', 25,
+  return jsonb_build_object('free_left', s.free_left, 'free_bet', s.free_bet, 'free_mach', s.free_mach, 'earned', s.earned, 'earned_bet', 25,
+    'bonus', (select jsonb_build_object('mach', mach, 'bet', bet) from public.slot_bonus where user_id = u), 'tokens', public._tokens(u),
     'daily_ready', s.daily_day is distinct from d, 'daily_next', nx, 'streak', case when s.daily_day >= d - 1 then s.daily_streak else 0 end,
     'earn_today', case when s.earn_day = d then s.earn_today else 0 end, 'earn_cap', 20,
     'guesses_left', greatest(0, 3 - (select count(*) from public.free_guess where user_id = u and day = d)),
@@ -976,15 +1019,19 @@ end $$;
 
 drop function if exists public.spin(numeric);
 drop function if exists public.spin(numeric, boolean);
-create or replace function public.spin(bet numeric, use_earned boolean default false, den numeric default null) returns jsonb
+drop function if exists public.spin(numeric, boolean, numeric);
+create or replace function public.spin(bet numeric, use_earned boolean default false, den numeric default null, mach text default 'rush') returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 declare u uuid := public._play(); s record; g int[] := '{}'; kind text := 'cash'; i int; r int; sy int; c int; ways int; len int; tm numeric := 0;
         w jsonb := '[]'; k int; fs int := 0; won numeric; left_cash numeric; jpool numeric; jamt numeric := 0; tier text; x float8; dn numeric;
-        pay numeric[] := '{0,0,1,5,25,0.8,3,10,0.6,2,6,0.5,1.5,5,0.25,0.6,2,0.25,0.6,2,0.2,0.5,1.5,0.2,0.5,1.5,0.2,0.5,1.5}';
+        rows int; mult int := 1; bon boolean := false; pz jsonb; ln text;
+        lines text[] := '{11111,22222,00000,33333,01210,21012,12321,32123,01010,10101,12121,21212,23232,32323,00100,11011,22122,33233,11211,22322,01233,32100,00123,33210,01221,32112,10012,23321,01110,32223,10001,23332,12221,21112,00110,33223,02020,31313,13131,20202}';
+        pay numeric[];
 begin
   insert into public.slot_state(user_id) values (u) on conflict do nothing;
   select * into s from public.slot_state where user_id = u for update;
-  if s.free_left > 0 then kind := 'free'; bet := s.free_bet;
+  if exists (select 1 from public.slot_bonus where user_id = u) then raise exception 'Open your Pick Bonus first'; end if;
+  if s.free_left > 0 then kind := 'free'; bet := s.free_bet; mach := s.free_mach;
   elsif use_earned then
     if s.earned < 1 then raise exception 'No earned spins left'; end if;
     kind := 'earned'; bet := 25; den := 1;
@@ -996,11 +1043,30 @@ begin
     perform 1 from public.profiles where id = u and cash >= bet for update;
     if not found then raise exception 'Not enough cash'; end if;
   end if;
-  for r in 0 .. 4 loop for i in 1 .. 3 loop g := g || public._reel(r); end loop; end loop;   -- g[reel*3 + row + 1]
+  if mach is null or mach not in ('rush', 'vault') then mach := 'rush'; end if;
+  rows := case when mach = 'vault' then 4 else 3 end;
+  pay := case when mach = 'vault' then '{0,0,1.5,7.5,37.5,1.25,5,20,1,3,12.5,0.75,2.5,10,0.5,1.25,5,0.5,1.25,5,0.3,1,3.75,0.3,1,3.75,0.25,0.75,3}'::numeric[]
+              else '{0,0,1,5,25,0.8,3,10,0.6,2,6,0.5,1.5,5,0.25,0.6,2,0.25,0.6,2,0.2,0.5,1.5,0.2,0.5,1.5,0.2,0.5,1.5}'::numeric[] end;
+  for r in 0 .. 4 loop for i in 1 .. rows loop g := g || public._reel(r, mach); end loop; end loop;   -- g[reel*rows + row + 1]
+  if mach = 'vault' then   -- 40 paylines
+    for i in 1 .. 40 loop
+      ln := lines[i]; sy := g[substr(ln, 1, 1)::int + 1]; len := 1;
+      continue when sy < 2;
+      for r in 1 .. 4 loop
+        c := g[r*rows + substr(ln, r + 1, 1)::int + 1];
+        exit when c <> sy and c <> 0;
+        len := len + 1;
+      end loop;
+      if len >= 3 then
+        tm := tm + pay[(sy - 2) * 3 + len];
+        w := w || jsonb_build_object('l', i - 1, 's', sy, 'n', len, 'm', pay[(sy - 2) * 3 + len]);
+      end if;
+    end loop;
+  else
   for sy in 2 .. 10 loop
     ways := 1; len := 0;
     for r in 0 .. 4 loop
-      c := (select count(*) from unnest(g[r*3+1 : r*3+3]) v(z) where z = sy or (z = 0 and r > 0));
+      c := (select count(*) from unnest(g[r*rows+1 : r*rows+rows]) v(z) where z = sy or (z = 0 and r > 0));
       exit when c = 0;
       ways := ways * c; len := len + 1;
     end loop;
@@ -1009,8 +1075,15 @@ begin
       w := w || jsonb_build_object('s', sy, 'n', len, 'ways', ways, 'm', ways * pay[(sy - 2) * 3 + len]);
     end if;
   end loop;
+  end if;
+  if kind = 'free' then   -- every free spin rolls a multiplier
+    x := random();
+    mult := case when mach = 'vault' then case when x < 0.4 then 1 when x < 0.7 then 2 when x < 0.9 then 3 else 4 end
+                 else case when x < 0.87 then 1 when x < 0.97 then 2 else 3 end end;
+    tm := tm * mult;
+  end if;
   k := (select count(*) from unnest(g) v(z) where z = 1);
-  if k >= 3 then fs := 8; end if;
+  if k >= 3 then fs := case when kind = 'free' and mach = 'vault' then 5 else 8 end; end if;
   dn := coalesce(den, public._denom(bet));
   select j.pool into jpool from public.slot_pools j where j.denom = dn for update;
   if kind = 'cash' then jpool := jpool + bet * 0.007; end if;
@@ -1018,10 +1091,17 @@ begin
     x := random();
     tier := case when x < 1 / 150000.0 then 'GRAND' when x < 1 / 150000.0 + 1 / 20000.0 then 'MAJOR'
                  when x < 1 / 150000.0 + 1 / 20000.0 + 1 / 1500.0 then 'MINOR' when x < 1 / 150000.0 + 1 / 20000.0 + 1 / 1500.0 + 1 / 150.0 then 'MINI' end;
-    if tier = 'GRAND' then
+    if tier = 'GRAND' then   -- shared by both machines: whoever hits it resets it for everyone
       jamt := round(jpool * least(1, bet / (dn * 400)), 2); jpool := dn * 200000;
       update public.slot_pools set last_amount = jamt, last_at = now(), last_nick = (select nickname from public.profiles where id = u) where denom = dn;
     elsif tier is not null then jamt := bet * case tier when 'MAJOR' then 100 when 'MINOR' then 20 else 5 end;
+    end if;
+    -- Pick Bonus: the 12 prizes are shuffled here, before the player picks
+    if random() < (case when mach = 'vault' then 1 / 250.0 else 1 / 275.0 end) then
+      bon := true;
+      select jsonb_agg(p order by random()) into pz from jsonb_array_elements(
+        '[{"k":"cash","x":2},{"k":"cash","x":3},{"k":"cash","x":4},{"k":"cash","x":5},{"k":"cash","x":6},{"k":"cash","x":8},{"k":"cash","x":10},{"k":"cash","x":15},{"k":"mini","x":5},{"k":"minor","x":20},{"k":"bet","x":10},{"k":"stock","x":10}]'::jsonb) p;
+      insert into public.slot_bonus(user_id, mach, bet, prizes) values (u, mach, bet, pz);
     end if;
   end if;
   update public.slot_pools set pool = greatest(dn * 200000, round(jpool, 2)) where denom = dn;   -- never under 200,000 credits
@@ -1030,16 +1110,64 @@ begin
   update public.slot_state set
     free_left = case when kind = 'free' then free_left - 1 else free_left end + fs,
     free_bet = case when fs > 0 and kind <> 'free' then bet else free_bet end,
+    free_mach = case when fs > 0 and kind <> 'free' then mach else free_mach end,
     earned = earned - (kind = 'earned')::int
   where user_id = u returning * into s;
-  insert into public.spins(user_id, bet, reels, pay, kind) values (u, bet, g, won, kind);
-  return jsonb_build_object('grid', to_jsonb(g), 'wins', w, 'coins', k, 'free_add', fs, 'kind', kind, 'bet', bet, 'jackpot', jamt, 'tier', tier,
-    'pool', greatest(dn * 200000, round(jpool, 2)), 'denom', dn, 'pools', public._pools(), 'pay', won, 'cash', left_cash, 'free_left', s.free_left, 'free_bet', s.free_bet, 'earned', s.earned);
+  insert into public.spins(user_id, bet, reels, pay, kind, mach, mult) values (u, bet, g, won, kind, mach, mult);
+  return jsonb_build_object('grid', to_jsonb(g), 'wins', w, 'coins', k, 'free_add', fs, 'kind', kind, 'bet', bet, 'jackpot', jamt, 'tier', tier, 'mach', mach, 'mult', mult, 'bonus', bon,
+    'pool', greatest(dn * 200000, round(jpool, 2)), 'denom', dn, 'pools', public._pools(), 'pay', won, 'cash', left_cash, 'free_left', s.free_left, 'free_bet', s.free_bet, 'free_mach', s.free_mach, 'earned', s.earned);
 end $$;
 
-revoke all on function public._reel(int), public._slot_earn(uuid), public._guess_settle(uuid) from public, anon, authenticated;
-grant execute on function public.spin(numeric, boolean, numeric), public.my_slot(), public.claim_spins(), public.free_guess(text) to authenticated;
-revoke execute on function public.spin(numeric, boolean, numeric), public.my_slot(), public.claim_spins(), public.free_guess(text) from anon, public;
+-- Pick Bonus: pick 1 of 12 safes (0-11). Every safe is shown after, so the pick is real.
+create or replace function public.slot_pick(idx int) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._play(); b record; p jsonb; v numeric; tok numeric := 0; cashv numeric := 0; left_cash numeric;
+begin
+  select * into b from public.slot_bonus where user_id = u for update;
+  if not found then raise exception 'No Pick Bonus waiting'; end if;
+  if idx is null or idx < 0 or idx > 11 then raise exception 'Pick a safe'; end if;
+  p := b.prizes -> idx; v := round(b.bet * (p->>'x')::numeric, 2);
+  if p->>'k' in ('bet', 'stock') then
+    tok := least(5000, v); cashv := v - tok;   -- up to $5,000 as the prize, the rest as cash
+    insert into public.slot_tokens(user_id, kind, amount) values (u, p->>'k', tok);
+  else cashv := v;
+  end if;
+  update public.profiles set cash = cash + cashv where id = u returning cash into left_cash;
+  delete from public.slot_bonus where user_id = u;
+  insert into public.slot_picks(user_id, mach, bet, prizes, pick) values (u, b.mach, b.bet, b.prizes, idx);
+  insert into public.spins(user_id, bet, reels, pay, kind, mach) values (u, b.bet, '{}', v, 'pick', b.mach);
+  return jsonb_build_object('pick', idx, 'prizes', b.prizes, 'bet', b.bet, 'value', v, 'token', tok, 'cash_won', cashv, 'kind', p->>'k', 'cash', left_cash,
+    'tokens', public._tokens(u));
+end $$;
+
+create or replace function public._tokens(u uuid) returns jsonb language sql stable security definer set search_path = public, extensions as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', id, 'kind', kind, 'amount', amount, 'at', at) order by at), '[]')
+  from public.slot_tokens where user_id = u and status = 'ready' $$;
+
+-- Use a prize. A free bet goes on the current 15 min round of any coin or stock: it can't be sold early or refunded.
+-- Free stock buys that much of any coin or stock, and it's yours to sell any time.
+create or replace function public.use_token(tok_id bigint, s text, dir text default null) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._play(); t record; r jsonb;
+begin
+  select * into t from public.slot_tokens where id = tok_id and user_id = u and status = 'ready' for update;
+  if not found then raise exception 'That prize was already used'; end if;
+  if not exists (select 1 from public.markets where sym = s) then raise exception 'Pick a coin or stock'; end if;
+  update public.profiles set cash = cash + t.amount where id = u;
+  if t.kind = 'bet' then
+    if dir not in ('hi', 'lo') then raise exception 'Pick Up or Down'; end if;
+    r := public.place_bet(s, dir, t.amount, 900);
+    update public.bets set free = true where id = (r->>'id')::bigint;
+  else
+    r := public.buy(s, t.amount);
+  end if;
+  update public.slot_tokens set status = 'used', used_at = now(), used_on = s || coalesce(' ' || dir, '') where id = t.id;
+  return r || jsonb_build_object('kind', t.kind, 'amount', t.amount, 'cash', (select cash from public.profiles where id = u), 'tokens', public._tokens(u));
+end $$;
+
+revoke all on function public._reel(int, text), public._slot_earn(uuid), public._guess_settle(uuid), public._tokens(uuid) from public, anon, authenticated;
+grant execute on function public.spin(numeric, boolean, numeric, text), public.my_slot(), public.claim_spins(), public.free_guess(text), public.slot_pick(int), public.use_token(bigint, text, text) to authenticated;
+revoke execute on function public.spin(numeric, boolean, numeric, text), public.my_slot(), public.claim_spins(), public.free_guess(text), public.slot_pick(int), public.use_token(bigint, text, text) from anon, public;
 grant execute on function public.jackpot_pool() to anon, authenticated;
 revoke execute on function public._pools() from public, anon, authenticated;
 
@@ -1132,6 +1260,47 @@ begin
   return jsonb_build_object('nickname', nick, 'banned', coalesce(ban, false));
 end $$;
 revoke execute on function public._owner(), public._target_player(text) from public, anon, authenticated;
+
+-- v7.5 owner stats: players online now (guests too, by a random id per device), peak players, registered players.
+-- Every open game pings presence() once a minute while it's on screen. Online = pinged in the last 2 minutes.
+create table if not exists public.presence (
+  dev text primary key, user_id uuid, at timestamptz not null default now()
+);
+alter table public.presence enable row level security;
+create table if not exists public.peak_players (
+  day date primary key, peak int not null default 0, at timestamptz
+);
+alter table public.peak_players enable row level security;
+create or replace function public.presence(dev text) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare n int; d date := (now() at time zone 'America/Chicago')::date;
+begin
+  if dev is null or length(dev) < 8 or length(dev) > 64 then return; end if;
+  insert into public.presence(dev, user_id, at) values (dev, auth.uid(), now())
+    on conflict on constraint presence_pkey do update set at = now(), user_id = coalesce(excluded.user_id, presence.user_id);
+  if random() < 0.02 then delete from public.presence where at < now() - interval '2 days'; end if;
+  n := (select count(*) from public.presence where at > now() - interval '2 minutes');
+  insert into public.peak_players(day, peak, at) values (d, n, now())
+    on conflict (day) do update set peak = excluded.peak, at = now() where peak_players.peak < excluded.peak;
+end $$;
+create or replace function public.admin_stats() returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._owner(); d date := (now() at time zone 'America/Chicago')::date; lv int; lm int;
+begin
+  lv := (select count(*) from public.presence where at > now() - interval '2 minutes');
+  lm := (select count(distinct user_id) from public.presence where at > now() - interval '2 minutes' and user_id is not null);
+  return jsonb_build_object('live', lv, 'live_members', lm, 'live_guests', lv - lm,
+    'peak_today', coalesce((select peak from public.peak_players where day = d), 0),
+    'peak_all', coalesce((select max(peak) from public.peak_players), 0),
+    'peak_all_at', (select at from public.peak_players order by peak desc, at limit 1),
+    'registered', (select count(*) from public.profiles where nickname is not null),
+    'new_today', (select count(*) from public.profiles where nickname is not null and (created_at at time zone 'America/Chicago')::date = d),
+    'active_today', (select count(*) from public.profiles where (last_seen at time zone 'America/Chicago')::date = d),
+    'banned', (select count(*) from public.profiles where banned));
+end $$;
+grant execute on function public.presence(text) to anon, authenticated;
+grant execute on function public.admin_stats() to authenticated;
+revoke execute on function public.admin_stats() from anon, public;
 grant execute on function public.admin_players(text), public.admin_player_cash(text, numeric), public.admin_suspend(text, numeric), public.admin_ban(text, boolean) to authenticated;
 revoke execute on function public.admin_players(text), public.admin_player_cash(text, numeric), public.admin_suspend(text, numeric), public.admin_ban(text, boolean) from anon, public;
 
