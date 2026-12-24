@@ -542,7 +542,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
     <div class="head"><h2>How it works</h2></div>
     <div class="card hiw"><b>15 minute, 1 hour and daily markets</b><p class="dim">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. For coins, the price to beat is the average price over the minute before the round starts, and the result is the average over its last minute, like Kalshi. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p></div>
-    <footer>Crypto Rush v7.3.2 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v7.3.3 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -1879,7 +1879,7 @@ function duelRow(d){const n=Date.now(),e=d.end?Date.parse(d.end):0;
   if(d.status==='active')return `<div class="duel"><div class="dh2"><b>⚔️ Duel vs ${esc(d.them)}</b><span class="num endt">${dur(e-n)} left</span></div><div class="dvs"><span>You <b class="num ${me>=0?'up':'down'}">${f(me)}</b></span><span class="dim">vs</span><span>${esc(d.them)} <b class="num ${th>=0?'up':'down'}">${f(th)}</b></span></div><div class="dim" style="font-size:12px">${me>th?'You’re ahead':me<th?'You’re behind':'Tied'} · winner takes ${money(2*d.wager,0)} · best % gain in total value</div></div>`;
   const lab=d.won===true?'<b class="up">Won</b>':d.won===false?'<b class="down">Lost</b>':'<b class="dim">Tie</b>';
   return d.status==='done'?`<div class="frow"><span>⚔️ vs ${esc(d.them)} · you ${f(me)}, them ${f(th)}</span>${lab}</div>`:`<div class="frow dim"><span>⚔️ vs ${esc(d.them)} · ${d.status}</span></div>`}
-function duelSection(){if(!V5.duels.length)return '';const live=V5.duels.filter(d=>d.status==='pending'||d.status==='active'),old=V5.duels.filter(d=>d.status!=='pending'&&d.status!=='active').slice(0,5);
+function duelSection(){if(!V5.duels.length)return '';const live=V5.duels.filter(d=>d.status==='pending'||d.status==='active'),old=V5.duels.filter(d=>{if(d.status==='pending'||d.status==='active')return false;const t=Date.parse(d.end||'')||((Date.parse(d.created||'')||0)+6e5);return Date.now()-t<36e5}).slice(0,5);if(!live.length&&!old.length)return '';/* finished duels drop off 1 hour after they end */
   return `<div class="fsec"><b>Duels</b>${live.map(duelRow).join('')}${old.length?`<div class="dim" style="font-size:12px;margin-top:6px">Recent</div>${old.map(duelRow).join('')}`:''}</div>`}
 let duelNick=null,duelMins=15;
 function openDuel(nick){duelNick=nick;duelMins=15;$('duelT').textContent='Duel '+nick;$('duelW').value='100';rDuel();$('duelm').classList.add('on')}
