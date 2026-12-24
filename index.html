@@ -590,6 +590,15 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 #calGo:disabled{background:#ffffff14;color:var(--txt,#fff);opacity:1}
 @keyframes calglow{50%{box-shadow:0 0 18px #ffd23f55}}
 @media (prefers-reduced-motion:reduce){.calg .cday.now{animation:none}}
+
+/* Credit-card look for every card and window (JZ): metal gradient, soft diagonal sheen, thin edge, edge. */
+html body :is(.card,.mk,.bet,.gm,.gsec,.mv,.pc,.stats div,.lowcash,.mearn,.rows,.modal>div,.sheet .pan){
+  background:linear-gradient(115deg,transparent 28%,#ffffff10 42%,transparent 56%),
+    linear-gradient(145deg,color-mix(in srgb,var(--panel) 86%,#fff) 0%,var(--panel) 42%,color-mix(in srgb,var(--panel) 78%,#000) 100%);
+  border:1px solid #ffffff1c;box-shadow:inset 0 1px 0 #ffffff1f,inset 0 -1px 0 #0000004d,0 8px 22px #00000059}
+html body .rows{background-image:linear-gradient(115deg,transparent 28%,#ffffff0c 42%,transparent 56%),linear-gradient(145deg,color-mix(in srgb,var(--panel) 86%,#fff) 0%,var(--panel) 42%,color-mix(in srgb,var(--panel) 78%,#000) 100%)}
+html body .hero{background:linear-gradient(115deg,transparent 30%,#ffffff1a 44%,transparent 58%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 38'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f6dc8a'/%3E%3Cstop offset='.5' stop-color='%23d4a73a'/%3E%3Cstop offset='1' stop-color='%23f1cf6b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1' y='1' width='48' height='36' rx='7' fill='url(%23g)' stroke='%238a6a1c' stroke-width='1.2'/%3E%3Cpath d='M1 13h14M1 25h14M35 13h14M35 25h14M15 1v36M35 1v36M15 19h20' stroke='%238a6a1c' stroke-width='1.2' fill='none'/%3E%3C/svg%3E") right 20px top 20px/46px auto no-repeat,
+  linear-gradient(150deg,color-mix(in srgb,var(--acc) 34%,var(--panel2)) 0%,var(--panel2) 55%,var(--panel) 100%);border:1px solid #ffffff26;box-shadow:inset 0 1px 0 #ffffff2a,0 12px 30px #0007}
 </style>
 </head>
 <body data-tab="home" class="noacct"><div class="wall" aria-hidden="true"></div><link rel="preload" as="image" href="logo-coin.png">
@@ -671,7 +680,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <label class="actsel"><span class="dim">Show</span><select id="actSel" aria-label="Show recent transactions"><option value="all">All transactions</option><option value="ud">Up / Down</option><option value="trade">Stocks &amp; coins</option><option value="nfl">NFL</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cfb">College football</option><option value="cbb">College basketball</option><option value="mlb">MLB</option><option value="soc">Soccer</option><option value="wx">Weather</option><option value="race">Races</option><option value="parlay">Parlays</option><option value="duel">Duels</option><option value="slot">Slots</option></select></label>
     <div class="card" style="padding:4px 14px" id="act"></div>
     </details>
-    <footer>Crypto Rush v8.0.6 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v8.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
