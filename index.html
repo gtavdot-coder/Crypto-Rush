@@ -671,7 +671,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <label class="actsel"><span class="dim">Show</span><select id="actSel" aria-label="Show recent transactions"><option value="all">All transactions</option><option value="ud">Up / Down</option><option value="trade">Stocks &amp; coins</option><option value="nfl">NFL</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cfb">College football</option><option value="cbb">College basketball</option><option value="mlb">MLB</option><option value="soc">Soccer</option><option value="wx">Weather</option><option value="race">Races</option><option value="parlay">Parlays</option><option value="duel">Duels</option><option value="slot">Slots</option></select></label>
     <div class="card" style="padding:4px 14px" id="act"></div>
     </details>
-    <footer>Crypto Rush v8.0.5 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v8.0.6 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -1453,7 +1453,8 @@ function rCal(){const ci=calInfo(),base=ci.ready?ci.cur%7:ci.cur;
     return `<div class="cday ${cls}${n===7?' big':''}"><small>DAY ${n}</small><b class="num">${money(c,0)}</b>${f?`<i>+${f} free spins</i>`:'<i>&nbsp;</i>'}</div>`}).join('');
   $('calGo').disabled=!ci.ready;$('calGo').innerHTML=ci.ready?`Claim ${rwTxt(ci.next,1)}`:`Next bonus in <span class="num" id="calTm">${toMid()}</span>`;
   $('calN').textContent=ci.ready?(ci.cur&&ci.next>1?`Day ${ci.next} of 7. You're on a ${ci.cur} day streak.`:'Day 1 of 7.'):`Day ${ci.tmr} (${rwTxt(ci.tmr)}) unlocks in `;if(!ci.ready)$('calN').insertAdjacentHTML('beforeend',`<b class="num" id="calTm2">${toMid()}</b>`);if(!online()&&sb)$('calN').insertAdjacentText('beforeend',' Sign in to get a one-time $20,000 welcome bonus.')}
-function openCal(){rCal();$('calm').classList.add('on')}
+function openCal(){$('calm').classList.add('on');try{rCal()}catch(e){toast('Calendar error: '+e.message)}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#bonus');if(b&&!$('calm').classList.contains('on'))openCal()},true);
 function closeCal(){$('calm').classList.remove('on')}
 function claimCal(){const ci=calInfo();if(!ci.ready)return;const n=ci.next,[c,f]=LOGIN[n-1];
   const msg=(d,a,sp)=>`Day ${d}: +${money(a,0)} play money${sp?` and ${sp} free spins`:''}`;
