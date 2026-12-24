@@ -618,7 +618,7 @@ end $$;
 -- Missing a day starts the streak over. Free spins go to the earned slot spins ($25 each).
 alter table public.profiles add column if not exists login_streak int not null default 0;
 create or replace function public._login_rw(n int) returns int[] language sql immutable as $$
-  select (array[[500,0],[750,0],[1000,3],[1250,0],[1500,5],[2000,0],[5000,10]])[n:n][1:2] $$;
+  select (array[[1000,0],[2000,0],[3000,5],[4000,0],[5000,10],[7500,0],[15000,25]])[n:n][1:2] $$;
 create or replace function public.claim_bonus() returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 declare u uuid := public._play(); d date := (now() at time zone 'America/Chicago')::date; pr record; n int; rw int[];
