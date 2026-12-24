@@ -236,6 +236,7 @@ html[data-theme]:not([data-theme=default]) #actF span{background:color-mix(in sr
 .pa .u,.pa .d{min-height:42px;padding:0;border-radius:999px;font-size:14px;font-weight:800;background:transparent;border:1.5px solid #21d07a88;color:var(--up)}.pa .d{border-color:#ff547088;color:var(--down)}
 .gm.tapc{cursor:pointer}
 #gp .wrap{max-width:720px}@media(min-width:1000px){#gp .wrap{padding-right:16px}}
+@media(min-width:1000px){#gp .wrap{max-width:min(1500px,100%)}.gcols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(360px,1fr);gap:28px;align-items:start}.gcolR{position:sticky;top:8px;padding-top:12px}.gcolR>.gsec:first-child{margin-top:0}}
 .gsc{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:18px 0 6px;text-align:center}
 .gsc .tm{display:grid;justify-items:center;gap:4px}.gsc .tm .lg{width:54px;height:54px;border-radius:50%;background:var(--tc);display:grid;place-items:center;overflow:hidden}
 .gsc .tm .lg img{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 1px 2px #0007)}.gsc .tm .lg i{font-style:normal;font-weight:800;color:#fff}.gsc .tm .lg img~i{display:none}
@@ -555,7 +556,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
     <div class="head"><h2>How it works</h2></div>
     <div class="card hiw"><b>15 minute, 1 hour and daily markets</b><p class="dim">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. For coins, the price to beat is the average price over the minute before the round starts, and the result is the average over its last minute, like Kalshi. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p></div>
-    <footer>Crypto Rush v7.3.5 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v7.3.6 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -1818,10 +1819,11 @@ function rGame(){if(!gpOpen||!gpSel)return;const g=findGame(gpSel.kind,gpSel.id)
   $('gTitle').textContent=`${g.away.name} vs ${g.home.name}`;
   const clk=g.state==='in'?`<span class="live">LIVE</span><span class="num">${esc(g.detail)}</span>`:g.state==='post'?`<b>${esc(g.detail||'Final')}</b>`:`<span>${dayName(new Date(g.t).toLocaleDateString('en-CA'))}</span><b class="num">${clock(g.t)}</b>`;
   const tm=(t,p)=>`<div class="tm">${lgo(t)}<b>${esc(t.abbr)}</b><span class="num" style="color:${lc(t.color)}">${g.state==='post'?(t.win?'Won':''):Math.round(p*100)+'%'}</span></div>`;
-  let h=`<div class="dim" style="text-align:center;font-size:12px;letter-spacing:.14em;font-weight:700;margin-top:12px">${EK[g.kind][1]}</div>
+  let h=`<div class="gcols"><div class="gcolL"><div class="dim" style="text-align:center;font-size:12px;letter-spacing:.14em;font-weight:700;margin-top:12px">${EK[g.kind][1]}</div>
   <div class="gsc">${tm(g.away,1-hp)}<div class="mid">${g.state==='pre'?'':`<span class="s num">${g.away.score}</span>`}<span class="c">${clk}</span>${g.state==='pre'?'':`<span class="s num">${g.home.score}</span>`}</div>${tm(g.home,hp)}</div>
   <div class="glast">${esc(S.last||(g.state==='pre'?[g.venue,g.bc].filter(Boolean).join(' · '):''))}</div>${wpChart(g)}`;
   if(mine.length)h+=`<div class="head"><h2>Your positions</h2></div>`+mine.map(b=>eCard(b)).join('');
+  h+='</div><div class="gcolR">';
   if(g.kind==='soc'){h+=`<div class="gsec"><h3>Result after 90 minutes</h3>${[[g.away,g.away.abbr,g.away.name+' win'],[null,'DRAW','Draw'],[g.home,g.home.abbr,g.home.name+' win']].map(([t,sd,nm])=>{const x=eP({kind:g.kind,mkt:g.id,side:sd});
     return `<div class="gmk"><span class="nm">${t?lgo(t):'<span class="lg"><i>=</i></span>'}<span>${esc(nm)}</span></span>${x&&x.live&&!dec(x.p)?`<button data-eb="${g.kind}|${g.id}|${g.mdate}|${esc(sd)}">${buyC(x.p)}¢</button><span class="x0">${Math.round(x.p*100)}%</span>`:`<span class="x0">${x&&g.state==='post'?(x.p>=1?'Won':'Lost'):'—'}</span><span class="x0"></span>`}</div>`}).join('')}</div>`}
   else h+=`<div class="gsec"><h3>Who wins</h3>${[g.away,g.home].map(t=>{const x=eP({kind:g.kind,mkt:g.id,side:t.abbr}),o=t===g.home?g.away:g.home;
@@ -1830,7 +1832,7 @@ function rGame(){if(!gpOpen||!gpSel)return;const g=findGame(gpSel.kind,gpSel.id)
     if(L.ou!=null)h+=`<div class="gsec"><h3>Total points</h3><div class="gmk"><span class="nm"><span>Over ${L.ou} points, both teams</span></span>${mkBtns(g,'TO','TO:Y','TO:N')}</div></div>`}
   else if(g.state!=='post'&&(SPT[g.kind]||{}).lines)h+=`<p class="dim" style="font-size:13px;margin:12px 4px">${S.at?'No spread or total for this game yet.':'Loading spread and total…'}</p>`;
   h+=`<p class="dim" style="font-size:12px;margin:16px 4px">${g.kind==='soc'?'Soccer picks are settled on the score after 90 minutes plus stoppage time, so a draw can win. ':''}Win prices use ESPN’s live win chance during the game and sportsbook odds before it. Spread and total lines are set before the game. Results come from ESPN’s final score. A tie, a postponed game, or a score landing exactly on the line gives your money back. Play money only.</p>`;
-  setHTML($('gBody'),h)}
+  h+='</div></div>';setHTML($('gBody'),h)}
 $('gBack').onclick=()=>closeGame();
 addEventListener('keydown',e=>{if(e.key==='Escape'&&gpOpen&&!ebSel&&!rcCur&&!$('ask').classList.contains('on'))closeGame()});
 addEventListener('popstate',()=>{if(gpOpen&&!sheetMode&&!slotOn)closeGame(true)});
