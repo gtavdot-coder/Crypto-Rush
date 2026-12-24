@@ -430,6 +430,19 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 .mscene.tg .mres{min-height:46px;margin:6px 0 0}
 @media(min-width:1000px){.mscene.tg .mreels{--h:clamp(70px,calc((100dvh - 600px)/3),128px)}.tface{width:110px}.ttitle{font-size:46px}}
 @media(prefers-reduced-motion:reduce){.mscene.tg::before,.mwinb{animation:none}}
+/* phones: the whole machine, bet and SPIN fit on one screen without scrolling */
+@media(max-width:999px){
+  .slotv .sl-top{margin-bottom:6px}.slotv .sl-top h2{font-size:17px}
+  .mscene.tg{padding:8px 8px 6px}
+  .tjp{gap:4px;margin-bottom:4px}.tj{padding:2px 6px;border-radius:11px}.tj span{font-size:9px}.tj b{font-size:13px}.tj.grand b{font-size:clamp(18px,5.4vw,26px)}
+  .thero{margin:2px 0 4px;gap:8px}.tface{width:clamp(34px,10vw,48px)}.ttitle{display:flex;gap:.3em;font-size:clamp(20px,6.4vw,30px)}
+  .mscene.tg .mreels{--h:clamp(44px,min(15.5vw,calc((100dvh - 590px)/3)),96px)}
+  .tmeter{margin-top:6px}.tmeter div{padding:2px}.tmeter b{font-size:13px}
+  .mscene.tg .mres{min-height:32px;margin:4px 0 0}.mres .d{font-size:12px}.mres b{font-size:22px}.mres.big b{font-size:28px}.mres .t{font-size:10px}
+  .mctl{margin-top:8px}.sdl{display:none}.sden{margin:0 0 6px}.schips button{min-height:36px}
+  .sbet{display:none}.mline{font-size:12px;margin:0}.schips{margin:6px 0 8px}
+  .spinb{min-height:56px;font-size:21px}
+}
 #slotBtn svg{width:24px;height:24px}
 @media(max-width:430px){.acb span{display:none}.acb{padding:0;min-width:40px;justify-content:center}}
 @media(max-width:430px){.logo span{display:none}}
@@ -542,7 +555,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
     <div class="head"><h2>How it works</h2></div>
     <div class="card hiw"><b>15 minute, 1 hour and daily markets</b><p class="dim">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. For coins, the price to beat is the average price over the minute before the round starts, and the result is the average over its last minute, like Kalshi. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p></div>
-    <footer>Crypto Rush v7.3.3 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v7.3.4 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
