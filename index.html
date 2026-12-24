@@ -718,7 +718,7 @@ html body .hero{background:linear-gradient(115deg,transparent 30%,#ffffff1a 44%,
     <label class="actsel"><span class="dim">Show</span><select id="actSel" aria-label="Show recent transactions"><option value="all">All transactions</option><option value="ud">Up / Down</option><option value="trade">Stocks &amp; coins</option><option value="nfl">NFL</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cfb">College football</option><option value="cbb">College basketball</option><option value="mlb">MLB</option><option value="soc">Soccer</option><option value="wx">Weather</option><option value="race">Races</option><option value="parlay">Parlays</option><option value="duel">Duels</option><option value="slot">Slots</option></select></label>
     <div class="card" style="padding:4px 14px" id="act"></div>
     </details>
-    <footer>Crypto Rush v8.3.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v8.3.2 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -1085,8 +1085,15 @@ function betCard(b,link){const c=M[b.s],l=Math.max(0,b.end-Date.now()),BL=b.len|
   return `<div class="bet${link?' tapc':''}"${link?` data-s="${b.s}" data-tf0="1" role="button" tabindex="0" aria-label="Open ${b.s} ${rlName(BL)} market"`:''}${link?` data-rl="${BL}"`:''}><b>${b.s} ${rlName(BL)}${b.rush?'<span class="rushchip">⚡</span>':''}${sqChip('sym:'+b.s)} · <span class="${b.dir==='hi'?'up':'down'}">${b.dir==='hi'?'Up':'Down'}</span> · ${money(b.stake,2)}</b><span class="tm num endt">${dur(l)}</span><span class="num dim">${n.toFixed(1)} shares${b.cents?' at '+b.cents+'¢':''} · pays ${money(n,2)} if right</span><span class="${w===null?'dim':w?'up':'down'}" style="text-align:end;font-weight:700">${w===null?'Even':w?'Winning':'Losing'}</span><span class="num dim">To beat ${money(b.p0)} · now ${money(cur)}</span><span></span><span class="bar2"><i style="width:${(1-l/BL)*100}%"></i></span><button class="co num" data-co="${b.id}">Sell now for ${money(cashValue(b),2)}</button></div>`}
 function rlChips(id){return `<div class="cats rl" id="${id}" role="group" aria-label="Round length">${RLS.map(([ms,l])=>`<button data-rlset="${ms}" aria-pressed="${RL()===ms}">${l}</button>`).join('')}</div>`}
 function rPMine(){const E=$('pMine');if(!E)return;const ee=b=>{const e=eP(b),g=e&&e.g;return g&&g.t?g.t+(g.state==='in'?0:3*36e5):Date.now()+864e5};
-  const all=st.bets.map(b=>[b.end,betCard(b,1)]).concat(st.eb.map(b=>[ee(b),eCard(b,1)])).concat(V5.parlays.filter(p=>p.status==='open').map(p=>[9e15,parlayCard(p,1)])).sort((a,b)=>a[0]-b[0]);
-  setHTML(E,all.length?`<div class="head" style="margin-top:4px"><h2>Your active predictions</h2><span class="dim" style="font-size:13px">${all.length} open</span></div>`+all.map(x=>x[1]).join(''):'')}
+  /* each prediction shows as the same card as its market (JZ): one card per market, with your positions inside */
+  const seen=new Set(),all=[];
+  for(const b of st.bets){const L=b.len||BET_MS,k='ud:'+b.s+':'+L;if(seen.has(k))continue;seen.add(k);let h='';
+    if(M[b.s]&&RLS.some(r=>r[0]===L)){const o=st.rl;st.rl=L;try{h=`<div class="mk">${mkCard(M[b.s],1)}</div>`}catch(e){h=''}st.rl=o}all.push([b.end,h||betCard(b,1)])}
+  for(const b of st.eb){const e=eP(b);let k='e:'+b.kind+':'+b.mkt,h='';if(seen.has(k))continue;seen.add(k);
+    try{if(e&&e.g)h=gameCard(e.g);else if(e&&e.w)h=wxCard(e.w);else if(e&&e.r)h=raceCard(e.r)}catch(x){h=''}all.push([ee(b),h||eCard(b,1)])}
+  for(const p of V5.parlays)if(p.status==='open')all.push([9e15,parlayCard(p,1)]);
+  all.sort((a,b)=>a[0]-b[0]);const nOpen=st.bets.length+st.eb.length+V5.parlays.filter(p=>p.status==='open').length;
+  setHTML(E,all.length?`<div class="head" style="margin-top:4px"><h2>Your active predictions</h2><span class="dim" style="font-size:13px">${nOpen} open</span></div>`+all.map(x=>x[1]).join(''):'')}
 function rPredict(){rPF();rPMine();if(st.pf==='parlay'){rParlays();return}if(st.pf!=='price'){rEv();return}setHTML($('pRush'),rushBar());setHTML($('pRL'),rlChips('pRLc'));$('pH').textContent=RL()===BET_MS?'15 minute markets':RL()===3600000?'1 hour markets':'Daily markets';$('pWin').textContent=(RL()>=86400000?'':'Round ')+win(Date.now());
   $('pHot').innerHTML=HOT.map(s=>`<div class="mk" style="margin:0">${mkCard(M[s],1)}</div>`).join('');
   const pq=($('pq').value||'').trim().toLowerCase(),pl=ALL.filter(a=>(pq||!HOT.includes(a[0]))&&matchQ(a,pq)&&shown(a)),pnl=pq?notListed(pq):[];
