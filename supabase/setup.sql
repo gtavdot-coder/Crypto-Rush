@@ -1247,7 +1247,7 @@ create or replace function public.admin_cash(amount numeric, set_to numeric defa
 language plpgsql security definer set search_path = public, extensions as $$
 declare u uuid := public._me(); c numeric;
 begin
-  if not (select is_admin from public.profiles where id = u) then raise exception 'Owner only'; end if;
+  if not coalesce((select is_admin or admin_role from public.profiles where id = u), false) then raise exception 'Admins only'; end if;   -- owner and administrators (JZ)
   if set_to is not null then
     if set_to < 0 or set_to > 1000000000 then raise exception 'Pick an amount from $0 to $1,000,000,000'; end if;
     update public.profiles set cash = round(set_to, 2) where id = u returning cash into c;
@@ -1269,8 +1269,8 @@ begin
   return u;
 end $$;
 -- Administrators (v7.5.2): players the owner trusts with the player tools in the admin panel.
--- Nothing shows on their name. They can't change the owner, other administrators or their own money,
--- and only the owner can make someone an administrator, give the Tester badge, change their own cash or see player counts.
+-- Nothing shows on their name. They can change their own money (JZ), but not the owner or other administrators,
+-- and only the owner can make someone an administrator, give the Tester badge or see player counts.
 alter table public.profiles add column if not exists admin_role boolean not null default false;
 create or replace function public._staff() returns uuid
 language plpgsql stable security definer set search_path = public, extensions as $$

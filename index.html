@@ -248,11 +248,11 @@ html[data-theme]:not([data-theme=default]) #actF span{background:color-mix(in sr
 .mscene.tg.press .mreel::before{background:linear-gradient(#120701e6,#12070100)}.mscene.tg.press .mreel::after{background:linear-gradient(#12070100,#120701e6)}
 .mscene.tg.press .tface{background:radial-gradient(circle,#ffb45a55,#ffb45a00 70%)}
 .mscene.tg.press .ttitle span+span{background:linear-gradient(180deg,#fff1d0,#ffb45a 55%,#c25a10);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 3px 0 #4a1a00)}
-.mcell .cvl{position:absolute;left:0;right:0;bottom:18%;text-align:center;font-weight:900;font-size:clamp(10px,2.9vw,16px);color:#fff;text-shadow:0 1px 2px #000,0 0 5px #000;pointer-events:none;letter-spacing:-.02em}
+.mcell .cvl,.hsc .cvl{position:absolute;left:50%;transform:translateX(-50%);width:max-content;padding:0 6px;border-radius:8px;background:#140d2bd9;bottom:8%;text-align:center;font-weight:900;font-size:clamp(10px,2.9vw,16px);color:#fff;text-shadow:0 1px 2px #000,0 0 5px #000;pointer-events:none;letter-spacing:-.02em}
 .cvl.jp{color:#ffe27a;font-size:clamp(9px,2.4vw,13px)}
 #hsBox{position:absolute;inset:0;z-index:5;pointer-events:none}
 .hsc{position:absolute;display:grid;place-items:center;border-radius:10px;background:radial-gradient(circle,#3a1c06ee,#1a0a02ee);box-shadow:inset 0 0 0 2px #ffd36a88;transition:box-shadow .6s ease,background .6s ease}
-.hsc svg{width:80%;height:80%}.hsc.in{animation:hitIn .55s ease forwards}
+.hsc svg{width:80%;height:80%}.mcell .lgcoin,.hsc .lgcoin{position:absolute;left:7%;top:7%;width:86%;height:86%}.lgcoin{object-fit:contain;filter:drop-shadow(0 4px 6px #000a)}.pr .lgcoin{width:30px;height:30px}.hsc.in{animation:hitIn .55s ease forwards}
 .hsc.l1{box-shadow:inset 0 0 0 3px #3dff9a,0 0 12px #3dff9a66}.hsc.l2{box-shadow:inset 0 0 0 3px #ff5f7a,0 0 12px #ff5f7a66}.hsc.l3{box-shadow:inset 0 0 0 3px #7ff3ff,0 0 14px #7ff3ff88}
 .hsc.empty{background:radial-gradient(circle,#2a1406,#140801);box-shadow:inset 0 0 0 1px #ffffff14}
 .hsbar{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;padding:8px 16px;border-radius:999px;background:#ffd36a;color:#3a2200;font-weight:900;letter-spacing:.06em;white-space:nowrap;box-shadow:0 0 22px #ffd36a99;opacity:0;transition:opacity .4s ease}
@@ -529,7 +529,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 .lbr .dim{display:block}
 </style>
 </head>
-<body data-tab="home" class="noacct"><div class="wall" aria-hidden="true"></div>
+<body data-tab="home" class="noacct"><div class="wall" aria-hidden="true"></div><link rel="preload" as="image" href="logo-coin.png">
 
 <header class="bar"><div class="wrap">
   <div class="logo"><img class="lgb" src="banner.png" alt="Crypto Rush" width="111" height="36"><img class="lgc" src="logo.png" alt="Crypto Rush" width="37" height="32"></div>
@@ -607,7 +607,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
     <div class="head"><h2>How it works</h2></div>
     <div class="card hiw"><b>15 minute, 1 hour and daily markets</b><p class="dim">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. For coins, the price to beat is the average price over the minute before the round starts, and the result is the average over its last minute, like Kalshi. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p></div>
-    <footer>Crypto Rush v7.7 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v7.7.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -682,7 +682,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 </div>
 
 <section class="slotv" id="slotv" aria-hidden="true" aria-label="Market Rush slots"><div class="in">
-  <div class="sl-top"><button class="ib" id="slBack" aria-label="Close slots"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="mpick" id="sMach" role="group" aria-label="Pick a machine"><button data-m="rush"><span class="mpe">📈 </span>Market<span class="mpr"> Rush</span></button><button data-m="vault"><span class="mpe">🔐 </span>Vault<span class="mpr"> Rush</span></button><button data-m="press"><span class="mpe">🪙 </span><span class="mpr">Coin </span>Press</button></div><button class="ib" id="slSnd" aria-label="Sound is off" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w1" d="M17 9a4 4 0 0 1 0 6"/><path class="x1" d="M17 9l4 6M21 9l-4 6"/></svg></button><span class="num slc" id="slCash"></span></div>
+  <div class="sl-top"><button class="ib" id="slBack" aria-label="Close slots"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="mpick" id="sMach" role="group" aria-label="Pick a machine"><button data-m="rush"><span class="mpe">📈 </span>Market<span class="mpr"> Rush</span></button><button data-m="vault"><span class="mpe">🔐 </span>Vault<span class="mpr"> Rush</span></button><button data-m="press"><span class="mpe"><img src="logo-coin.png" alt="" width="20" height="17" style="vertical-align:-3px;margin-right:4px"></span><span class="mpr">Coin </span>Press</button></div><button class="ib" id="slSnd" aria-label="Sound is off" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w1" d="M17 9a4 4 0 0 1 0 6"/><path class="x1" d="M17 9l4 6M21 9l-4 6"/></svg></button><span class="num slc" id="slCash"></span></div>
   <div class="mscene tg" id="cab">
     <div class="tjp" aria-label="Jackpots">
       <div class="tj grand"><span>GRAND JACKPOT · <i id="jpDen" style="font-style:normal">DENOM $10</i></span><b class="num" id="mJpV">$5,000.00</b></div>
@@ -775,8 +775,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
   <g id="cp0"><rect x="8" y="8" width="84" height="84" rx="18" fill="#4a1d6e" stroke="#ffd36a" stroke-width="4"/>
     <rect x="30" y="16" width="40" height="14" rx="4" fill="url(#gSt)" stroke="#1d2e34" stroke-width="2"/><rect x="45" y="30" width="10" height="14" fill="url(#gSt)"/><rect x="24" y="44" width="52" height="10" rx="3" fill="url(#gGo)" stroke="#7a4f00" stroke-width="2"/>
     <text x="50" y="84" text-anchor="middle" font-size="20" font-weight="900" font-family="Sora,system-ui,sans-serif" fill="#fff6c4" stroke="#24063a" stroke-width="5" paint-order="stroke" letter-spacing="1">WILD</text></g>
-  <g id="cp1"><circle cx="50" cy="50" r="44" fill="#a86a00"/><circle cx="50" cy="50" r="44" fill="none" stroke="#ffe27a" stroke-width="3" stroke-dasharray="3 3"/><circle cx="50" cy="50" r="38" fill="url(#gCo)" stroke="#8a5200" stroke-width="2"/>
-    <circle cx="50" cy="50" r="30" fill="none" stroke="#fff3b8" stroke-width="1.5" opacity=".7"/><path d="M50 22L56 36L71 37L59 46L63 61L50 53L37 61L41 46L29 37L44 36Z" fill="#fff3b8" opacity=".55"/></g>
+  <g id="cp1"><image href="logo-coin.png" x="3" y="11" width="94" height="81"/></g>
   <g id="cp2"><use href="#ms2"/></g><g id="cp3"><use href="#ms3"/></g><g id="cp4"><use href="#ms4"/></g><g id="cp5"><use href="#mv4"/></g>
   <g id="cp6"><use href="#mv6"/></g><g id="cp7"><use href="#mv7"/></g><g id="cp8"><use href="#mv8"/></g><g id="cp9"><use href="#mv9"/></g><g id="cp10"><use href="#mv10"/></g>
   <g id="sfe"><rect x="10" y="10" width="80" height="80" rx="10" fill="url(#gSt)" stroke="#1d2e34" stroke-width="3"/><rect x="18" y="18" width="64" height="64" rx="6" fill="#3e5961" stroke="#c9dde3" stroke-width="1.5"/>
@@ -1395,7 +1394,7 @@ function rAcc(){const B=$('accBox');B.classList.toggle('wide',accView==='admin')
     </div><div><div class="fsec" style="margin-top:16px"><b>Players</b><p class="dim" style="font-size:13px;margin:4px 0 8px">Give or take money, give the Tester badge, suspend for a while, or ban. Everything can be undone, and nothing is deleted. Banned players can’t play and are hidden from the leaderboards.</p>
     <input id="admQ" type="search" placeholder="Search nickname" autocomplete="off" style="width:100%"><div class="hint" id="admPH"></div><div id="admPL"><p class="dim">Loading…</p></div></div>
     </div></div><button class="link" id="admBack">Back to profile</button>`;
-    if(!me.is_admin){const h=B.querySelector('h2+p');if(h)h.textContent='Administrator tools. Only the owner can change administrators or give the Tester badge.';const a=$('admSt');a&&a.closest('.fsec').remove();const c=$('admCash');c&&c.closest('.pcols>div').remove()}
+    if(!me.is_admin){const h=B.querySelector('h2+p');if(h)h.textContent='Administrator tools. Only the owner can change administrators or give the Tester badge.';const a=$('admSt');a&&a.closest('.fsec').remove()}
     let admOpen=null,admT=0;
     const loadSt=async()=>{try{const x=await rpc('admin_stats');const E=$('admSt');if(!E)return;const n=v=>(+v||0).toLocaleString('en-US');
       E.innerHTML=`<div><small>Online now</small><b>${n(x.live)}</b></div><div><small>Peak today</small><b>${n(x.peak_today)}</b></div><div><small>Registered</small><b>${n(x.registered)}</b></div>`;
@@ -1495,7 +1494,7 @@ const SKEY='cryptoRush.slot',SNDK='cryptoRush.sound';
 let lastMult=1,slotOn=false,spinning=false,lastSpins=[],grid=[3,8,6,7,2,9,4,10,3,6,5,8,9,3,7],SL=null,autoLeft=0,fast=false,freeRun=0,snd=localStorage.getItem(SNDK)==='1',lastWin=0,winBT=0;
 const wayL=()=>SM.lines?SM.lines.length+' lines':SM.ways+' ways';
 const cvTxt=(v,bet,l)=>typeof v==='string'?v:money(bet*v*2**(l||0),bet*v*2**(l||0)%1?2:0).replace(/,000$/,'K');
-const symH=(i,v)=>`<div class="mcell" data-s="${i}"><svg viewBox="0 0 100 100" aria-label="${SLOT.names[i]}" role="img"><use href="#${SM.p}${i}"/></svg>${SM.hs&&i===1?`<span class="cvl${typeof v==='string'?' jp':''}">${cvTxt(v==null?coinV():v,curBet())}</span>`:''}</div>`;
+const symH=(i,v)=>`<div class="mcell" data-s="${i}">${SM.p==='cp'&&i===1?'<img class="lgcoin" src="logo-coin.png" alt="Cash coin">':`<svg viewBox="0 0 100 100" aria-label="${SLOT.names[i]}" role="img"><use href="#${SM.p}${i}"/></svg>`}${SM.hs&&i===1?`<span class="cvl${typeof v==='string'?' jp':''}">${cvTxt(v==null?coinV():v,curBet())}</span>`:''}</div>`;
 const rr=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296};
 const rollMult=()=>{const T=SM.mults.reduce((a,m)=>a+m[1],0);let x=rr()*T;for(const [m,w] of SM.mults){if(x<w)return m;x-=w}return 1};
 function setMach(m,keep){if(!MACH[m])return;const ch=m!==slM;slM=m;SM=MACH[m];try{localStorage.setItem('cryptoRush.mach',m)}catch(e){}
@@ -1524,7 +1523,7 @@ async function loadSlot(){if(online()){try{SL=await rpc('my_slot')}catch(e){SL=S
 /* sound: off unless the player turns it on */
 let actx=null;function tone(f,d=.08,v=.05,type='sine',delay=0){if(!snd)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+delay;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 const sWin=big=>{[523,659,784,1047].slice(0,big?4:3).forEach((f,i)=>tone(f,.18,.06,'triangle',i*.12))};
-function payTable(){const ic=i=>`<svg viewBox="0 0 100 100"><use href="#${SM.p}${i}"/></svg>`,f=v=>'×'+v,ms=SM.mults.map(m=>m[0]+'×').join(', ');
+function payTable(){const ic=i=>SM.p==='cp'&&i===1?'<img class="lgcoin" src="logo-coin.png" alt="Cash coin">':`<svg viewBox="0 0 100 100"><use href="#${SM.p}${i}"/></svg>`,f=v=>'×'+v,ms=SM.mults.map(m=>m[0]+'×').join(', ');
   return (SM.lines?`<p><b>${SM.name}</b>: 5 reels, 4 rows, 40 paylines, all played on every spin. A line wins when the same symbol lands on it from reel 1, then reels 2 and 3 (and 4, 5) in a row. Lines run straight, diagonal, and in V, W and zigzag shapes, and winning lines are drawn on the reels. Wins below are times your total bet, for each winning line.</p><div class="plines">${SM.lines.map((ln,i)=>`<svg viewBox="0 0 50 40" aria-label="Line ${i+1}"><rect x="0" y="0" width="50" height="40" rx="5"/>${[0,1,2,3,4].map(r=>`<rect class="c" x="${r*10+1}" y="${+ln[r]*10+1}" width="8" height="8" rx="2"/>`).join('')}<text x="25" y="38">${i+1}</text></svg>`).join('')}</div>`
     :SM.hs?`<p><b>${SM.name}</b>: 5 reels, 3 rows, 243 ways, plus Hold & Spin. Every cash coin shows a prize. Land <b>6 or more cash coins</b> anywhere to start Hold & Spin: the coins lock in place and you get 3 respins. Each new coin locks too and puts you back to 3 respins. A <b>Press Up</b> doubles every locked cash coin (up to 3 times, so up to ×8), and coins change color as they grow. When the respins run out you win every coin on the screen. <b>Fill all 15 spots to win the GRAND.</b> Coins can also hold the MINI, MINOR or MAJOR.</p><p>Ways wins: land the same symbol on reels 1, 2 and 3 side by side, in any row. Wins are times your total bet.</p>`
     :`<p><b>${SM.name}</b>: 5 reels, ${SM.rows} rows, ${SM.ways} ways. Land the same symbol on reels 1, 2 and 3 side by side, in any row, to win. 4 or 5 reels pay more, and each extra matching symbol on a reel multiplies the ways. Wins are times your total bet.</p>`)+
@@ -1638,7 +1637,7 @@ async function playHS(r,strips){const box=$('reels').parentElement,B=box.getBoun
   for(let i=0;i<15;i++){const c=strips[Math.floor(i/RW)].children[i%RW];const R=c.getBoundingClientRect();const d=document.createElement('div');d.className='hsc empty';
     d.style.cssText=`left:${R.left-B.left+2}px;top:${R.top-B.top+2}px;width:${R.width-4}px;height:${R.height-4}px`;ov.appendChild(d);el.push(d)}
   const bar=document.createElement('div');bar.className='hsbar';ov.appendChild(bar);box.appendChild(ov);strips.forEach(x=>x.style.visibility='hidden');
-  const paint=(i,fresh)=>{const v=val[i],d=el[i];d.className='hsc'+(lv[i]?' l'+lv[i]:'')+(fresh?' in':'');d.innerHTML=`<svg viewBox="0 0 100 100"><use href="#cp1"/></svg><span class="cvl${typeof v==='string'?' jp':''}" style="bottom:16%">${cvTxt(v,bet,lv[i])}</span>`};
+  const paint=(i,fresh)=>{const v=val[i],d=el[i];d.className='hsc'+(lv[i]?' l'+lv[i]:'')+(fresh?' in':'');d.innerHTML=`<img class="lgcoin" src="logo-coin.png" alt=""><span class="cvl${typeof v==='string'?' jp':''}">${cvTxt(v,bet,lv[i])}</span>`};
   const say=async(t,ms)=>{bar.textContent=t;bar.classList.add('on');await wt(ms);bar.classList.remove('on')};
   const F=$('mFree'),fx=fast?.45:1;F.hidden=false;F.textContent='HOLD & SPIN';hs.start.forEach(c=>{val[c.i]=c.v;paint(c.i,true)});tone(523,.2,.06,'triangle');
   await say('HOLD & SPIN · 3 RESPINS',1300*fx);
@@ -1773,7 +1772,7 @@ function raceCard(m){const mine=st.eb.filter(b=>b.kind==='race'&&b.mkt===m.mkt);
   return `<div class="gm rc"><div class="gh"><span>${m.typ==='MOV'?'Biggest mover':m.typ==='H2H'?'Head to head':'Price target'}</span><span>${m.result?'Ended':m.live?endsIn(m.ends):'Closed'}</span></div>${h}${mine.map(b=>ePos(b)).join('')}</div>`}
 const PF=[['price','Up / Down'],['sports','Sports'],['wx','Weather'],['race','Races'],['parlay','Parlays']];
 const CITIES=[['CHI','Chicago',41.88,-87.63],['NYC','New York',40.71,-74.01],['LAX','Los Angeles',34.05,-118.24],['MIA','Miami',25.76,-80.19],['DAL','Dallas',32.78,-96.8],['DEN','Denver',39.74,-104.99],['ATL','Atlanta',33.75,-84.39],['BOS','Boston',42.36,-71.06],['SEA','Seattle',47.61,-122.33],['PHX','Phoenix',33.45,-112.07],['HOU','Houston',29.76,-95.37],['PHL','Philadelphia',39.95,-75.17],['SFO','San Francisco',37.77,-122.42],['MSP','Minneapolis',44.98,-93.27],['DET','Detroit',42.33,-83.05],['STL','St. Louis',38.63,-90.2],['MCI','Kansas City',39.1,-94.58],['MSY','New Orleans',29.95,-90.07],['LAS','Las Vegas',36.17,-115.14],['SLC','Salt Lake City',40.76,-111.89],['PDX','Portland',45.52,-122.68],['DCA','Washington DC',38.91,-77.04],['BNA','Nashville',36.16,-86.78],['BUF','Buffalo',42.89,-78.88],['ANC','Anchorage',61.22,-149.9],['HNL','Honolulu',21.31,-157.86],['MSN','Madison',43.07,-89.4]];
-let wxQ='';const wxCity=()=>{const c=localStorage.getItem('cryptoRush.wxc');return CITIES.some(x=>x[0]===c)?c:'CHI'},wxTyp=()=>localStorage.getItem('cryptoRush.wxt')||'ALL';
+let wxQ='';const wxCity=()=>{const c=localStorage.getItem('cryptoRush.wxc');return CITIES.some(x=>x[0]===c)?c:'MSN'},wxTyp=()=>localStorage.getItem('cryptoRush.wxt')||'ALL';
 const WXK='cryptoRush.wx',FEED={},eLoading={};let WX=[],wxAt=0,wxRaw={},eSrv=null,eSetAt=0;
 const etDay=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'America/New_York'}).replace(/-/g,'');
 const buyC=p=>Math.max(1,Math.min(99,Math.round(p*100)+1)),bidC=p=>Math.max(0,Math.min(99,Math.round(p*100)-1));
@@ -1905,7 +1904,7 @@ function rEv(){const k=st.pf,E=$('pEv');if(!E)return;let h='';const mine=st.eb.f
     else if(!RC.length)h+=rcErr?'<p class="empty">Couldn’t load races right now.</p>':'<p class="empty">Loading races…</p>';
     else{const g=t=>RC.filter(m=>m.typ===t);
       h+=`<div class="head"><h2>Biggest mover today</h2></div>`+g('MOV').map(raceCard).join('')+`<div class="head"><h2>Head to head today</h2></div>`+g('H2H').map(raceCard).join('')+`<div class="head"><h2>Price targets by Friday</h2></div>`+g('TGT').map(raceCard).join('')}}
-  else if(k==='wx'){loadWx();const C=wxCity(),T=wxTyp(),qq=(wxQ||'').trim().toLowerCase(),CL=CITIES.filter(c=>!qq||c[1].toLowerCase().includes(qq)||c[0].toLowerCase().includes(qq));
+  else if(k==='wx'){loadWx();const C=wxCity(),T=wxTyp(),qq=(wxQ||'').trim().toLowerCase(),CL=CITIES.filter(c=>!qq||c[1].toLowerCase().includes(qq)||c[0].toLowerCase().includes(qq)).sort((a,b)=>(b[0]==='MSN')-(a[0]==='MSN'));
     h+=`<p class="dim" style="margin:0 0 10px;font-size:14px">Pick a city, then bet on its high, low, rain, snow or wind. Each share pays $1 if you’re right. Highs close at 3 PM local time. Low, rain, snow and wind are 1 to 2 days out and close at midnight there. Rain and snow prices are rougher guesses than temperatures.</p>
     <div class="wxbar"><input id="wxQ" type="search" placeholder="Search ${CITIES.length} cities" value="${esc(wxQ||'')}" aria-label="Search cities" autocomplete="off"><div class="wxc" role="group" aria-label="City">${CL.map(c=>`<button data-wxc="${c[0]}" aria-pressed="${c[0]===C}">${esc(c[1])}</button>`).join('')||'<span class="dim">No city by that name</span>'}</div>
     <div class="wxt" role="group" aria-label="Kind">${[['ALL','All'],['HI','High'],['LO','Low'],['RAIN','Rain'],['SNOW','Snow'],['WIND','Wind']].map(([v,l])=>`<button data-wxt="${v}" aria-pressed="${v===T}">${l}</button>`).join('')}</div></div>`;
