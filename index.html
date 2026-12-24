@@ -424,6 +424,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 .mopt button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
 .actsel{display:flex;align-items:center;gap:10px;margin:0 0 10px}.actsel select{flex:1;min-height:44px;border-radius:14px;background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:0 12px;font:inherit;font-weight:700}
 .hiw p{margin:6px 0 0;font-size:14px;line-height:1.55}
+.actd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;border-radius:16px;padding:12px 16px;background:var(--panel)}.actd>summary h2{margin:0}.actd[open]>summary{margin-bottom:8px}.actd>summary::-webkit-details-marker{display:none}.actd .actn{font-size:14px;font-weight:700}.actd .actn::after{content:" ▾"}.actd[open] .actn{font-size:0}.actd[open] .actn::before{content:"Hide ▴";font-size:14px}
 .lowcash{display:flex;align-items:center;gap:12px;width:100%;text-align:start;margin-top:14px;padding:14px 16px;border-radius:18px;background:var(--panel);border:1.5px solid var(--acc)}.lowcash[hidden]{display:none}.lowcash>span:first-child{font-size:26px}.lowcash b{display:block}.lowcash small{color:var(--dim);font-size:13px}
 .mauto[hidden]{display:none}
 .lgs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding-bottom:2px}.lgs[hidden]{display:none}.lgs::-webkit-scrollbar{display:none}.lgs button{flex:none;min-height:34px;padding:4px 12px;border-radius:999px;font-size:13px;background:var(--panel);border:1px solid var(--line)}.lgs button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:transparent}
@@ -609,14 +610,15 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     </div>
     <div class="head"><h2>Holdings</h2></div>
     <div class="card" style="padding:6px 8px"><div class="rows" id="mHold"></div></div>
-    <div class="head"><h2>Activity</h2></div>
-    <label class="actsel"><span class="dim">Show</span><select id="actSel" aria-label="Show recent transactions"><option value="all">All transactions</option><option value="ud">Up / Down</option><option value="trade">Stocks &amp; coins</option><option value="nfl">NFL</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cfb">College football</option><option value="cbb">College basketball</option><option value="mlb">MLB</option><option value="soc">Soccer</option><option value="wx">Weather</option><option value="race">Races</option><option value="parlay">Parlays</option><option value="duel">Duels</option><option value="slot">Slots</option></select></label>
-    <div class="card" style="padding:4px 14px" id="act"></div>
     <div class="btns" style="margin-top:6px"><button id="reset" hidden>Bankrupt? Reset to $10,000</button></div>
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
     <div class="head"><h2>How it works</h2></div>
     <div class="card hiw"><b>15 minute, 1 hour and daily markets</b><p class="dim">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. For coins, the price to beat is the average price over the minute before the round starts, and the result is the average over its last minute, like Kalshi. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p></div>
-    <footer>Crypto Rush v7.7.5 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <details class="actd" id="actD"><summary class="head"><h2>Activity</h2><span class="dim actn">Show</span></summary>
+    <label class="actsel"><span class="dim">Show</span><select id="actSel" aria-label="Show recent transactions"><option value="all">All transactions</option><option value="ud">Up / Down</option><option value="trade">Stocks &amp; coins</option><option value="nfl">NFL</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cfb">College football</option><option value="cbb">College basketball</option><option value="mlb">MLB</option><option value="soc">Soccer</option><option value="wx">Weather</option><option value="race">Races</option><option value="parlay">Parlays</option><option value="duel">Duels</option><option value="slot">Slots</option></select></label>
+    <div class="card" style="padding:4px 14px" id="act"></div>
+    </details>
+    <footer>Crypto Rush v7.7.6 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -842,6 +844,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 <div class="modal" id="modal"><div><p>You’re bankrupt. Reset to a fresh $10,000 wallet? You keep your nickname, friends, level and badges.</p><div class="btns"><button id="mYes" style="background:var(--down);color:#2b0309">Start over</button><button id="mNo">Keep playing</button></div></div></div>
 
 <script>
+{const d=document.getElementById('actD');if(d){try{d.open=localStorage.getItem('cryptoRush.actOpen')==='1'}catch(e){}d.addEventListener('toggle',()=>{try{localStorage.setItem('cryptoRush.actOpen',d.open?'1':'0')}catch(e){}})}}
 {
 const COINS=[
  ['BTC','Bitcoin','#f7931a',95000],['ETH','Ethereum','#627eea',3400],['SOL','Solana','#9945ff',190],
