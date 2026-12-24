@@ -259,8 +259,10 @@ html[data-theme]:not([data-theme=default]) #actF span{background:color-mix(in sr
 .hsc.l1{box-shadow:inset 0 0 0 3px #3dff9a,0 0 12px #3dff9a66}.hsc.l2{box-shadow:inset 0 0 0 3px #ff5f7a,0 0 12px #ff5f7a66}.hsc.l3{box-shadow:inset 0 0 0 3px #7ff3ff,0 0 14px #7ff3ff88}
 .hsc.empty{background:radial-gradient(circle,#2a1406,#140801);box-shadow:inset 0 0 0 1px #ffffff14}
 .hsc.lk{box-shadow:inset 0 0 0 3px #ffd36a,0 0 14px #ffb45a77}.hsc.lk::after{content:"🔒";position:absolute;top:3px;right:5px;font-size:clamp(9px,2.4vw,13px);opacity:.9}
-.hsc.empty.spin{overflow:hidden}.hsc.empty.spin::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 18%,#ffd36a1f 18% 30%,transparent 30% 50%);background-size:100% 200%;animation:hsRoll .7s linear infinite}
-@keyframes hsRoll{from{background-position:0 0}to{background-position:0 100%}}
+.hsc.empty{overflow:hidden}.hsr{position:absolute;left:12%;right:12%;top:0;display:flex;flex-direction:column;animation:hsRoll .5s linear infinite;filter:blur(.6px)}.hsr svg{width:100%;aspect-ratio:1;flex:none;margin:6% 0;opacity:.85}
+@keyframes hsRoll{from{transform:translateY(-50%)}to{transform:translateY(0)}}
+.hsd{width:78%;height:78%;opacity:.42}
+@media(prefers-reduced-motion:reduce){.hsr{animation:none}}
 .mfree .rd{display:inline-flex;gap:5px;margin-left:8px;vertical-align:1px}.mfree .rd i{width:10px;height:10px;border-radius:50%;background:#3a2200;transition:background .4s ease}.mfree .rd i.off{background:#3a220033}
 .hsbar{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;padding:8px 16px;border-radius:999px;background:#ffd36a;color:#3a2200;font-weight:900;letter-spacing:.06em;white-space:nowrap;box-shadow:0 0 22px #ffd36a99;opacity:0;transition:opacity .4s ease}
 .hsbar.on{opacity:1}
@@ -614,7 +616,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
     <div class="head"><h2>How it works</h2></div>
     <div class="card hiw"><b>15 minute, 1 hour and daily markets</b><p class="dim">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. For coins, the price to beat is the average price over the minute before the round starts, and the result is the average over its last minute, like Kalshi. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p></div>
-    <footer>Crypto Rush v7.7.4 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v7.7.5 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -1645,13 +1647,16 @@ async function playHS(r,strips){const box=$('reels').parentElement,B=box.getBoun
   const ov=document.createElement('div');ov.id='hsBox';ov.setAttribute('aria-hidden','true');const val=Array(15).fill(null),lv=Array(15).fill(0),el=[];
   for(let i=0;i<15;i++){const c=strips[Math.floor(i/RW)].children[i%RW];const R=c.getBoundingClientRect();const d=document.createElement('div');d.className='hsc empty';
     d.style.cssText=`left:${R.left-B.left+2}px;top:${R.top-B.top+2}px;width:${R.width-4}px;height:${R.height-4}px`;ov.appendChild(d);el.push(d)}
+  const HI=[2,3,4,5],hsym=()=>HI[Math.floor(Math.random()*4)],sv=k=>`<svg viewBox="0 0 100 100"><use href="#cp${k}"/></svg>`,rest=d=>{d.className='hsc empty';d.innerHTML=`<svg class="hsd" viewBox="0 0 100 100"><use href="#cp${hsym()}"/></svg>`};el.forEach(rest);
   const bar=document.createElement('div');bar.className='hsbar';ov.appendChild(bar);box.appendChild(ov);strips.forEach(x=>x.style.visibility='hidden');
   const paint=(i,fresh)=>{const v=val[i],d=el[i];d.className='hsc lk'+(lv[i]?' l'+lv[i]:'')+(fresh?' in':'');d.innerHTML=`<img class="lgcoin" src="logo-coin.png" alt=""><span class="cvl${typeof v==='string'?' jp':''}">${cvTxt(v,bet,lv[i])}</span>`};
   const say=async(t,ms)=>{bar.textContent=t;bar.classList.add('on');await wt(ms);bar.classList.remove('on')};
   const F=$('mFree'),fx=fast?.45:1,cnt=(n,t)=>{F.innerHTML=`${t||'RESPINS'}<span class="rd" aria-label="${n} respins left">${[0,1,2].map(k=>`<i class="${k<n?'':'off'}"></i>`).join('')}</span>`};F.hidden=false;cnt(3,'HOLD & SPIN');hs.start.forEach(c=>{val[c.i]=c.v;paint(c.i,true)});tone(523,.2,.06,'triangle');
   await wt(500*fx);await say(`${hs.start.length} COINS LOCKED · 3 RESPINS`,1700*fx);
-  let shown=3;for(const stp of hs.steps){cnt(shown,'SPINNING');el.forEach((d,j)=>{if(val[j]==null)d.classList.add('spin')});await wt(1100*fx);el.forEach(d=>d.classList.remove('spin'));
-    stp.n.forEach(c=>{val[c.i]=c.v;paint(c.i,true)});if(stp.n.length)tone(660,.12,.06,'triangle');
+  let shown=3;for(const stp of hs.steps){cnt(shown,'SPINNING');
+    el.forEach((d,j)=>{if(val[j]==null){const q=Array.from({length:4},hsym);d.className='hsc empty';d.innerHTML=`<div class="hsr">${q.concat(q).map(sv).join('')}</div>`}});
+    await wt(650*fx);const nw={};stp.n.forEach(c=>nw[c.i]=c.v);
+    for(let col=0;col<5;col++){for(let k=0;k<RW;k++){const j=col*RW+k;if(val[j]!=null)continue;if(j in nw){val[j]=nw[j];paint(j,true);tone(660,.12,.06,'triangle')}else rest(el[j])}await wt(170*fx)}
     if(stp.up>0){for(let k=0;k<stp.up;k++)for(let j=0;j<15;j++)if(val[j]!=null&&typeof val[j]==='number')lv[j]=Math.min(3,lv[j]+1);for(let j=0;j<15;j++)if(val[j]!=null)paint(j,false);await say(stp.up>1?`PRESS UP ×${2**stp.up}`:'PRESS UP · COINS ×2',1200*fx)}
     shown=stp.left;if(stp.n.length&&stp.left===3)await say(`+${stp.n.length} NEW ${stp.n.length>1?'COINS':'COIN'} · RESPINS RESET`,1100*fx);cnt(shown,shown>0?'RESPINS LEFT':'HOLD & SPIN');await wt((stp.n.length?500:700)*fx)}
   if(hs.full)await say('FULL SCREEN · GRAND!',1800*fx);else await say(`HOLD & SPIN WIN ${money(bet*+hs.x,2)}`,1300*fx);F.hidden=true}
