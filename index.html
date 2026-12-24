@@ -215,20 +215,6 @@ html[data-theme]:not([data-theme=default]) #actF span{background:color-mix(in sr
 .adp .acts{display:grid;gap:8px}.adp .acts .btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.adp .acts button{min-height:40px;font-size:13px;padding:0 6px}
 .stag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#ff547033;color:#ff8da0;margin-inline-start:6px}
 #slipm,#duelm,#duelIn,#sbm,#pickm,#tokm,#buym{z-index:20}
-.calg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.calg .cday{position:relative;background:#ffffff0d;border:2px solid transparent;border-radius:14px;padding:10px 4px 8px;text-align:center;display:grid;gap:2px;min-height:86px;align-content:center}
-.calg .cday small{font-size:11px;color:var(--dim);font-weight:700;letter-spacing:.04em}
-.calg .cday b{font-size:15px}
-.calg .cday i{font-style:normal;font-size:11px;color:#ffd23f}
-.calg .cday.big{grid-column:span 2;background:linear-gradient(135deg,#ffd23f26,#ff8a3d1a)}
-.calg .cday.big b{font-size:20px}
-.calg .cday.done{opacity:.5}
-.calg .cday.done::after{content:"✓";position:absolute;top:2px;right:6px;font-size:12px;color:var(--up);font-weight:900}
-.calg .cday.now{border-color:#ffd23f;background:#ffd23f1f;animation:calglow 3s ease-in-out infinite}
-.calg .cday.next{border-color:#ffffff33;border-style:dashed}
-#bonus.rdy{box-shadow:inset 0 0 0 2px #ffd23f;color:#ffd23f}
-@keyframes calglow{50%{box-shadow:0 0 18px #ffd23f55}}
-@media (prefers-reduced-motion:reduce){.calg .cday.now{animation:none}}
 #buym .ebx{position:relative;width:min(440px,100%);background:var(--panel);border-radius:22px;padding:20px;max-height:90vh;overflow-y:auto}
 #buym .bl{font-size:12px;font-weight:700;margin:0 2px 6px}.bchips{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:6px;margin-bottom:12px}.bchips button{min-height:44px;border-radius:12px;border:0;background:var(--bg);color:var(--ink);font-weight:800;font-size:15px}.bchips button[aria-pressed=true]{background:#ffd36a;color:#3a2200}
 .buyp{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--dim)}.buyp b{font-size:22px;color:var(--ink)}
@@ -586,6 +572,24 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 #rcCard .cc-amt i{font-style:normal;font:700 11px ui-monospace,Menlo,monospace}
 #rcCard .cc-bot{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #ffffff22;padding-top:8px}
 #rcCard .cc-bot span{font:700 13px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase}#rcCard .cc-bot div+div{text-align:end}
+
+.calg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.calg .cday{position:relative;background:#ffffff0d;border:2px solid transparent;border-radius:14px;padding:10px 4px 8px;text-align:center;display:grid;gap:2px;min-height:86px;align-content:center}
+.calg .cday small{font-size:11px;color:var(--dim);font-weight:700;letter-spacing:.04em}
+.calg .cday b{font-size:15px}
+.calg .cday i{font-style:normal;font-size:11px;color:#ffd23f}
+.calg .cday.big{grid-column:span 2;background:linear-gradient(135deg,#ffd23f26,#ff8a3d1a)}
+.calg .cday.big b{font-size:20px}
+.calg .cday.done{opacity:.5}
+.calg .cday.done::after{content:"✓";position:absolute;top:2px;right:6px;font-size:12px;color:var(--up);font-weight:900}
+.calg .cday.now{border-color:#ffd23f;background:#ffd23f1f;animation:calglow 3s ease-in-out infinite}
+.calg .cday.next{border-color:#ffffff33;border-style:dashed}
+#bonus.rdy{box-shadow:inset 0 0 0 2px #ffd23f;color:#ffd23f}
+#calm .ebx{width:min(460px,100%);max-width:none;max-height:92vh;overflow-y:auto}
+@media(min-width:800px){#calm .ebx{width:min(860px,100%);padding:26px}.calg{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}.calg .cday.big{grid-column:auto}.calg .cday{min-height:120px}.calg .cday b{font-size:17px}.calg .cday.big b{font-size:19px}.calg .cday i{font-size:12px}#calm h3{font-size:22px!important}}
+#calGo:disabled{background:#ffffff14;color:var(--txt,#fff);opacity:1}
+@keyframes calglow{50%{box-shadow:0 0 18px #ffd23f55}}
+@media (prefers-reduced-motion:reduce){.calg .cday.now{animation:none}}
 </style>
 </head>
 <body data-tab="home" class="noacct"><div class="wall" aria-hidden="true"></div><link rel="preload" as="image" href="logo-coin.png">
@@ -667,7 +671,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <label class="actsel"><span class="dim">Show</span><select id="actSel" aria-label="Show recent transactions"><option value="all">All transactions</option><option value="ud">Up / Down</option><option value="trade">Stocks &amp; coins</option><option value="nfl">NFL</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cfb">College football</option><option value="cbb">College basketball</option><option value="mlb">MLB</option><option value="soc">Soccer</option><option value="wx">Weather</option><option value="race">Races</option><option value="parlay">Parlays</option><option value="duel">Duels</option><option value="slot">Slots</option></select></label>
     <div class="card" style="padding:4px 14px" id="act"></div>
     </details>
-    <footer>Crypto Rush v8.0.4 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v8.0.5 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -1007,7 +1011,7 @@ function rTop(){$('lowCash').hidden=!(st.cash<100);const w=liveWorth(),pl=w-STAR
 function rHome(){const w=worth(),pl=w-START,ri=rankOf(w),nx=RANKS[ri+1];rV5Home();
   $('hTot').textContent=money(w,2);$('hRank').textContent=RANKS[ri][1];$('hPl').textContent=sgn(pl)+' all time';$('hCash').textContent='Cash '+money(st.cash,2);
   if(nx){const a=RANKS[ri][0],p=Math.max(0,Math.min(100,(w-a)/(nx[0]-a)*100));$('hProg').style.width=p+'%';$('hNext').textContent=`${money(nx[0]-w,2)} more to reach ${nx[1]}`}else{$('hProg').style.width='100%';$('hNext').textContent='Top rank reached'}
-  {const ci=calInfo();$('bonus').classList.toggle('rdy',ci.ready);$('bonusT').textContent=ci.ready?`Day ${ci.next} bonus`:`Day ${ci.cur} claimed`}
+  {const ci=calInfo();$('bonus').classList.toggle('rdy',ci.ready);$('bonusT').textContent=ci.ready?`Day ${ci.next} bonus`:'Next bonus '+toMid()}
   {const all=st.bets.map(b=>betCard(b,1)).concat(st.eb.map(b=>eCard(b,1))).concat(V5.parlays.filter(p=>p.status==='open').map(p=>parlayCard(p,1)));$('hBets').innerHTML=all.length?all.slice(0,3).join('')+(all.length>3?`<button class="link" data-go="predict">${all.length-3} more open</button>`:''):'<div class="card"><p class="empty" style="margin:0">No open positions. Try a 15 min market, a game or the weather.</p></div>'}
   const mv=ALL.map(a=>M[a[0]]).filter(c=>chg(c)!=null).sort((a,b)=>Math.abs(chg(b))-Math.abs(chg(a))).slice(0,8);
   $('movers').innerHTML=mv.length?mv.map(c=>{const ch=chg(c);return `<button class="mv" data-s="${c.s}">${ic(c,30)}<b>${c.n}</b><span class="num">${money(c.price)}</span><span class="num ${ch>=0?'up':'down'}">${pct(ch)}</span>${spark(c,'sp')}</button>`}).join(''):'<p class="empty">Waiting for prices…</p>';
@@ -1438,13 +1442,17 @@ function srvSettle(){const now=Date.now();if(busy||now<settling||!st.bets.some(b
   rpc('settle_my_bets').then(async r=>{const ids=(r||[]).map(x=>x.id);(r||[]).forEach(x=>{sqToast(x);const pay=+x.pay;toast(x.res==='win'?`${x.sym} ${x.dir==='hi'?'Up':'Down'} won! +${money(pay,2)}`:x.res==='push'?`${x.sym} ended exactly even, money returned`:`${x.sym} ${x.dir==='hi'?'Up':'Down'} lost ${money(+x.stake,2)}`)});if(r&&r.length){await sync();ids.forEach(id=>{const l=st.betLog.find(x=>x.id===id);if(l)showRC(rcBet(l))})}}).catch(()=>{})}
 const LOGIN=[[5000,0],[10000,0],[20000,5],[30000,0],[45000,10],[65000,0],[100000,25]];
 function calInfo(){const d=cDay(),ready=st.bonus!==d,cur=online()?(+st.lday||0):((st.bonus===d||st.bonus===prevDay(d))?(+st.lday||0):0);
+  if(!ready&&cur<1)cur=1;
   return {ready,cur,next:ready?(cur%7)+1:cur,tmr:(cur%7)+1}}
+function toMid(){const c=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Chicago'})),m=new Date(c);m.setHours(24,0,0,0);const t=Math.max(0,Math.floor((m-c)/1000));return [t/3600|0,(t/60|0)%60,t%60].map((x,i)=>i?String(x).padStart(2,'0'):x).join(':')}
+function calTick(){const ci=calInfo();if(!ci.ready){const t=toMid();$('bonusT').textContent='Next bonus '+t;if($('calm').classList.contains('on')){for(const id of ['calTm','calTm2']){const e=$(id);if(e)e.textContent=t}}}}
+setInterval(calTick,1000);
 const rwTxt=(n,short)=>{const [c,f]=LOGIN[n-1];return money(c,0)+(f?(short?` + ${f} spins`:` + ${f} free spins`):'')};
 function rCal(){const ci=calInfo(),base=ci.ready?ci.cur%7:ci.cur;
   $('calG').innerHTML=LOGIN.map(([c,f],i)=>{const n=i+1,cls=n<=base&&!(ci.ready&&n===ci.next)?'done':ci.ready&&n===ci.next?'now':!ci.ready&&n===ci.tmr?'next':'';
     return `<div class="cday ${cls}${n===7?' big':''}"><small>DAY ${n}</small><b class="num">${money(c,0)}</b>${f?`<i>+${f} free spins</i>`:'<i>&nbsp;</i>'}</div>`}).join('');
-  $('calGo').disabled=!ci.ready;$('calGo').textContent=ci.ready?`Claim ${rwTxt(ci.next,1)}`:'Claimed today';
-  $('calN').textContent=ci.ready?(ci.cur&&ci.next>1?`Day ${ci.next} of 7. You're on a ${ci.cur} day streak.`:'Day 1 of 7.'):`Come back tomorrow for Day ${ci.tmr}: ${rwTxt(ci.tmr)}.`;if(!online()&&sb)$('calN').textContent+=' Sign in to get a one-time $20,000 welcome bonus.'}
+  $('calGo').disabled=!ci.ready;$('calGo').innerHTML=ci.ready?`Claim ${rwTxt(ci.next,1)}`:`Next bonus in <span class="num" id="calTm">${toMid()}</span>`;
+  $('calN').textContent=ci.ready?(ci.cur&&ci.next>1?`Day ${ci.next} of 7. You're on a ${ci.cur} day streak.`:'Day 1 of 7.'):`Day ${ci.tmr} (${rwTxt(ci.tmr)}) unlocks in `;if(!ci.ready)$('calN').insertAdjacentHTML('beforeend',`<b class="num" id="calTm2">${toMid()}</b>`);if(!online()&&sb)$('calN').insertAdjacentText('beforeend',' Sign in to get a one-time $20,000 welcome bonus.')}
 function openCal(){rCal();$('calm').classList.add('on')}
 function closeCal(){$('calm').classList.remove('on')}
 function claimCal(){const ci=calInfo();if(!ci.ready)return;const n=ci.next,[c,f]=LOGIN[n-1];
