@@ -31,6 +31,9 @@ h2{font-size:18px}
 .wall{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#030805 url(wall-pc.jpg) center/cover no-repeat}
 .wall::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,color-mix(in srgb,var(--bg) 62%,transparent) 0%,color-mix(in srgb,var(--bg) 80%,transparent) 70%,color-mix(in srgb,var(--bg) 92%,transparent) 100%)}
 @media(max-aspect-ratio:1/1){.wall{background-image:url(wall-phone.jpg)}}
+/* JZ: wallpaper behind the slots page too (never inside the machine) */
+.slotv{background:radial-gradient(120% 90% at 50% 40%,color-mix(in srgb,var(--bg) 62%,transparent) 0%,color-mix(in srgb,var(--bg) 80%,transparent) 70%,color-mix(in srgb,var(--bg) 92%,transparent) 100%),#030805 url(wall-pc.jpg) center/cover no-repeat!important}
+@media(max-aspect-ratio:1/1){.slotv{background:radial-gradient(120% 90% at 50% 40%,color-mix(in srgb,var(--bg) 62%,transparent) 0%,color-mix(in srgb,var(--bg) 80%,transparent) 70%,color-mix(in srgb,var(--bg) 92%,transparent) 100%),#030805 url(wall-phone.jpg) center/cover no-repeat!important}}
 .wrap{max-width:760px;margin:0 auto;padding-left:calc(16px + var(--sl));padding-right:calc(16px + var(--sr))}
 .bar{position:sticky;top:0;z-index:13;background:#140d2bee;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding-top:env(safe-area-inset-top);border-bottom:1px solid #ffffff0d}
 .bar .wrap{display:flex;align-items:center;gap:10px;height:60px}
@@ -607,7 +610,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
     <div class="head"><h2>How it works</h2></div>
     <div class="card hiw"><b>15 minute, 1 hour and daily markets</b><p class="dim">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. For coins, the price to beat is the average price over the minute before the round starts, and the result is the average over its last minute, like Kalshi. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p></div>
-    <footer>Crypto Rush v7.7.1 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v7.7.2 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -682,7 +685,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 </div>
 
 <section class="slotv" id="slotv" aria-hidden="true" aria-label="Market Rush slots"><div class="in">
-  <div class="sl-top"><button class="ib" id="slBack" aria-label="Close slots"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="mpick" id="sMach" role="group" aria-label="Pick a machine"><button data-m="rush"><span class="mpe">📈 </span>Market<span class="mpr"> Rush</span></button><button data-m="vault"><span class="mpe">🔐 </span>Vault<span class="mpr"> Rush</span></button><button data-m="press"><span class="mpe"><img src="logo-coin.png" alt="" width="20" height="17" style="vertical-align:-3px;margin-right:4px"></span><span class="mpr">Coin </span>Press</button></div><button class="ib" id="slSnd" aria-label="Sound is off" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w1" d="M17 9a4 4 0 0 1 0 6"/><path class="x1" d="M17 9l4 6M21 9l-4 6"/></svg></button><span class="num slc" id="slCash"></span></div>
+  <div class="sl-top"><button class="ib" id="slBack" aria-label="Close slots"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="mpick" id="sMach" role="group" aria-label="Pick a machine"><button data-m="press"><span class="mpe"><img src="logo-coin.png" alt="" width="20" height="17" style="vertical-align:-3px;margin-right:4px"></span><span class="mpr">Coin </span>Press</button><button data-m="rush"><span class="mpe">📈 </span>Market<span class="mpr"> Rush</span></button><button data-m="vault"><span class="mpe">🔐 </span>Vault<span class="mpr"> Rush</span></button></div><button class="ib" id="slSnd" aria-label="Sound is off" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w1" d="M17 9a4 4 0 0 1 0 6"/><path class="x1" d="M17 9l4 6M21 9l-4 6"/></svg></button><span class="num slc" id="slCash"></span></div>
   <div class="mscene tg" id="cab">
     <div class="tjp" aria-label="Jackpots">
       <div class="tj grand"><span>GRAND JACKPOT · <i id="jpDen" style="font-style:normal">DENOM $10</i></span><b class="num" id="mJpV">$5,000.00</b></div>
@@ -1485,7 +1488,7 @@ function pressFeature(g,cv){const val=Array(15).fill(null),lv=Array(15).fill(0),
     left=nw?3:left-1;full=val.every(v=>v!=null);steps.push({n:nl,up,left:full?0:left});if(full)break}
   let x=0;val.forEach((v,i)=>{if(v!=null)x+=typeof v==='string'?JPX[v]:v*2**lv[i]});return {start,steps,x,full}}
 let gridV=[];
-let slM=['vault','press'].includes(localStorage.getItem('cryptoRush.mach'))?localStorage.getItem('cryptoRush.mach'):'rush',SM=MACH[slM];
+let slM=['vault','rush'].includes(localStorage.getItem('cryptoRush.mach2'))?localStorage.getItem('cryptoRush.mach2'):'press',SM=MACH[slM];
 /* Pick Bonus: the 12 safes (x bet). Free bet and free stock are worth up to $5,000; anything over is paid as cash. */
 const PICKS=[['cash',2],['cash',3],['cash',4],['cash',5],['cash',6],['cash',8],['cash',10],['cash',15],['mini',5],['minor',20],['bet',10],['stock',10]];
 const SLOT={get w(){return SM.w},get pay(){return SM.pay},get names(){return SM.names},get freeSpins(){return SM.fs},
@@ -1497,7 +1500,7 @@ const cvTxt=(v,bet,l)=>typeof v==='string'?v:money(bet*v*2**(l||0),bet*v*2**(l||
 const symH=(i,v)=>`<div class="mcell" data-s="${i}">${SM.p==='cp'&&i===1?'<img class="lgcoin" src="logo-coin.png" alt="Cash coin">':`<svg viewBox="0 0 100 100" aria-label="${SLOT.names[i]}" role="img"><use href="#${SM.p}${i}"/></svg>`}${SM.hs&&i===1?`<span class="cvl${typeof v==='string'?' jp':''}">${cvTxt(v==null?coinV():v,curBet())}</span>`:''}</div>`;
 const rr=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296};
 const rollMult=()=>{const T=SM.mults.reduce((a,m)=>a+m[1],0);let x=rr()*T;for(const [m,w] of SM.mults){if(x<w)return m;x-=w}return 1};
-function setMach(m,keep){if(!MACH[m])return;const ch=m!==slM;slM=m;SM=MACH[m];try{localStorage.setItem('cryptoRush.mach',m)}catch(e){}
+function setMach(m,keep){if(!MACH[m])return;const ch=m!==slM;slM=m;SM=MACH[m];try{localStorage.setItem('cryptoRush.mach2',m)}catch(e){}
   if(ch||grid.length!==5*SM.rows)grid=Array.from({length:5*SM.rows},(_,i)=>rnd(Math.floor(i/SM.rows)));
   $('cab').classList.toggle('vault',m==='vault');$('cab').classList.toggle('press',m==='press');{const h=$('hsBox');if(h)h.remove();document.querySelectorAll('#reels .mstrip').forEach(x=>x.style.visibility='')}$('tHero').setAttribute('href','#'+SM.p+SM.hero);$('tT1').textContent=SM.t1;$('tT2').textContent=SM.t2||'RUSH';gridV=[];$('slotv').setAttribute('aria-label',SM.name+' slots');
   $('sPay').innerHTML=payTable();if(ch&&!keep){$('sRes').className='mres';$('sRes').innerHTML=`<span class="d">${SM.name}: match 3 or more from the left. ${SM.hs?'6 cash coins start Hold & Spin.':'3 '+SM.scats+' give free spins.'}</span>`}drawReels();rSlot()}
@@ -1623,6 +1626,7 @@ async function spin(useEarned){if(spinning)return;const fl=SL&&SL.free_left>0;co
     try{navigator.vibrate&&x>=5&&navigator.vibrate(120)}catch(e){}}
   else if(r.free_add){R.innerHTML=`<span class="t">BONUS!</span><span class="d">+${r.free_add} free spins</span>`}
   else R.innerHTML='<span class="d">No win this time</span>';
+  if(SM.hs&&!r.hs&&r.coins>=3)R.insertAdjacentHTML('beforeend',`<span class="d">${r.coins} coins · ${6-r.coins} more starts Hold &amp; Spin</span>`);
   if(r.bonus&&!(r.pay>0))R.innerHTML='<span class="t">PICK BONUS!</span><span class="d">Pick a safe</span>';
   if(r.kind==='free')freeRun=1;if(!(SL.free_left>0)&&r.kind==='free')setTimeout(()=>{freeRun=0;rSlot()},2500);
   spinning=false;renderAll(true);rSlot();
