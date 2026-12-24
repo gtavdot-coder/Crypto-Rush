@@ -2742,3 +2742,6 @@ grant execute on function public.sidebet_offer(text, text, text, text, text, num
 revoke execute on function public.sidebet_offer(text, text, text, text, text, numeric, text, timestamptz), public.sidebet_respond(bigint, boolean),
   public.sidebet_cancel(bigint), public.my_sidebets() from anon, public;
 revoke execute on function public._sb_sweep(uuid) from public, anon, authenticated;
+
+-- Tell the API about new and changed functions right away
+notify pgrst, 'reload schema';
