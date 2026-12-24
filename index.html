@@ -215,6 +215,20 @@ html[data-theme]:not([data-theme=default]) #actF span{background:color-mix(in sr
 .adp .acts{display:grid;gap:8px}.adp .acts .btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.adp .acts button{min-height:40px;font-size:13px;padding:0 6px}
 .stag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#ff547033;color:#ff8da0;margin-inline-start:6px}
 #slipm,#duelm,#duelIn,#sbm,#pickm,#tokm,#buym{z-index:20}
+.calg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.calg .cday{position:relative;background:#ffffff0d;border:2px solid transparent;border-radius:14px;padding:10px 4px 8px;text-align:center;display:grid;gap:2px;min-height:86px;align-content:center}
+.calg .cday small{font-size:11px;color:var(--dim);font-weight:700;letter-spacing:.04em}
+.calg .cday b{font-size:15px}
+.calg .cday i{font-style:normal;font-size:11px;color:#ffd23f}
+.calg .cday.big{grid-column:span 2;background:linear-gradient(135deg,#ffd23f26,#ff8a3d1a)}
+.calg .cday.big b{font-size:20px}
+.calg .cday.done{opacity:.5}
+.calg .cday.done::after{content:"✓";position:absolute;top:2px;right:6px;font-size:12px;color:var(--up);font-weight:900}
+.calg .cday.now{border-color:#ffd23f;background:#ffd23f1f;animation:calglow 3s ease-in-out infinite}
+.calg .cday.next{border-color:#ffffff33;border-style:dashed}
+#bonus.rdy{box-shadow:inset 0 0 0 2px #ffd23f;color:#ffd23f}
+@keyframes calglow{50%{box-shadow:0 0 18px #ffd23f55}}
+@media (prefers-reduced-motion:reduce){.calg .cday.now{animation:none}}
 #buym .ebx{position:relative;width:min(440px,100%);background:var(--panel);border-radius:22px;padding:20px;max-height:90vh;overflow-y:auto}
 #buym .bl{font-size:12px;font-weight:700;margin:0 2px 6px}.bchips{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:6px;margin-bottom:12px}.bchips button{min-height:44px;border-radius:12px;border:0;background:var(--bg);color:var(--ink);font-weight:800;font-size:15px}.bchips button[aria-pressed=true]{background:#ffd36a;color:#3a2200}
 .buyp{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--dim)}.buyp b{font-size:22px;color:var(--ink)}
@@ -653,7 +667,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <label class="actsel"><span class="dim">Show</span><select id="actSel" aria-label="Show recent transactions"><option value="all">All transactions</option><option value="ud">Up / Down</option><option value="trade">Stocks &amp; coins</option><option value="nfl">NFL</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cfb">College football</option><option value="cbb">College basketball</option><option value="mlb">MLB</option><option value="soc">Soccer</option><option value="wx">Weather</option><option value="race">Races</option><option value="parlay">Parlays</option><option value="duel">Duels</option><option value="slot">Slots</option></select></label>
     <div class="card" style="padding:4px 14px" id="act"></div>
     </details>
-    <footer>Crypto Rush v7.9.6 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v8.0 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -860,6 +874,10 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 <div class="modal" id="pickm" role="dialog" aria-modal="true" aria-labelledby="pickT"><div class="ebx">
   <h3 id="pickT">PICK BONUS</h3><p class="dim" id="pickD">Pick a safe. After you pick, every safe opens so you can see what the others held.</p>
   <div class="safes" id="safes"></div><div class="pickr" id="pickR" role="status"></div><button class="cta gold" id="pickGo" hidden>Collect</button></div></div>
+<div class="modal" id="calm" role="dialog" aria-modal="true" aria-labelledby="calT"><div class="ebx"><button class="x" id="calX" aria-label="Close">✕</button>
+  <h3 id="calT" style="margin:0 40px 4px 0;font-size:18px">Daily login</h3><div class="dim" style="font-size:13px;margin-bottom:12px">Come back every day for a bigger reward. Miss a day and it starts over at Day 1. A new day starts at midnight Central.</div>
+  <div class="calg" id="calG"></div><div class="dim" id="calN" style="font-size:13px;text-align:center;margin:10px 0 8px"></div>
+  <button class="cta gold" id="calGo" style="width:100%">Claim</button></div></div>
 <div class="modal" id="buym" role="dialog" aria-modal="true" aria-labelledby="buyT"><div class="ebx"><button class="x" id="buyX" aria-label="Close">✕</button>
   <h3 id="buyT" style="margin:0 40px 4px 0;font-size:18px"></h3><div class="dim" id="buyD" style="font-size:13px;margin-bottom:12px"></div>
   <div class="dim bl">BONUS</div><div class="bwhat" id="buyW"></div>
@@ -988,7 +1006,7 @@ function rTop(){$('lowCash').hidden=!(st.cash<100);const w=liveWorth(),pl=w-STAR
 function rHome(){const w=worth(),pl=w-START,ri=rankOf(w),nx=RANKS[ri+1];rV5Home();
   $('hTot').textContent=money(w,2);$('hRank').textContent=RANKS[ri][1];$('hPl').textContent=sgn(pl)+' all time';$('hCash').textContent='Cash '+money(st.cash,2);
   if(nx){const a=RANKS[ri][0],p=Math.max(0,Math.min(100,(w-a)/(nx[0]-a)*100));$('hProg').style.width=p+'%';$('hNext').textContent=`${money(nx[0]-w,2)} more to reach ${nx[1]}`}else{$('hProg').style.width='100%';$('hNext').textContent='Top rank reached'}
-  const got=st.bonus===today();$('bonus').disabled=got;$('bonusT').textContent=got?'Bonus claimed':'Daily $500';
+  {const ci=calInfo();$('bonus').classList.toggle('rdy',ci.ready);$('bonusT').textContent=ci.ready?`Day ${ci.next} bonus`:`Day ${ci.cur} claimed`}
   {const all=st.bets.map(b=>betCard(b,1)).concat(st.eb.map(b=>eCard(b,1))).concat(V5.parlays.filter(p=>p.status==='open').map(p=>parlayCard(p,1)));$('hBets').innerHTML=all.length?all.slice(0,3).join('')+(all.length>3?`<button class="link" data-go="predict">${all.length-3} more open</button>`:''):'<div class="card"><p class="empty" style="margin:0">No open positions. Try a 15 min market, a game or the weather.</p></div>'}
   const mv=ALL.map(a=>M[a[0]]).filter(c=>chg(c)!=null).sort((a,b)=>Math.abs(chg(b))-Math.abs(chg(a))).slice(0,8);
   $('movers').innerHTML=mv.length?mv.map(c=>{const ch=chg(c);return `<button class="mv" data-s="${c.s}">${ic(c,30)}<b>${c.n}</b><span class="num">${money(c.price)}</span><span class="num ${ch>=0?'up':'down'}">${pct(ch)}</span>${spark(c,'sp')}</button>`}).join(''):'<p class="empty">Waiting for prices…</p>';
@@ -1370,7 +1388,7 @@ $('back').onclick=()=>closeDetail();
 $('dTrade').onclick=()=>{st.lastMode='trade';openSheet('trade')};
 $('dPredict').onclick=()=>{st.lastMode='bet';openSheet('bet')};
 $('sheetBg').onclick=()=>closeSheet();
-addEventListener('keydown',e=>{if(e.key==='Escape'){if($('ask').classList.contains('on'))askClose();else if($('acc').classList.contains('on'))closeAcct();else if($('buym').classList.contains('on'))$('buym').classList.remove('on');else if(slotOn)closeSlots();else if(sheetMode)closeSheet();else if(detailOpen)closeDetail()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('ask').classList.contains('on'))askClose();else if($('calm').classList.contains('on'))closeCal();else if($('acc').classList.contains('on'))closeAcct();else if($('buym').classList.contains('on'))$('buym').classList.remove('on');else if(slotOn)closeSlots();else if(sheetMode)closeSheet();else if(detailOpen)closeDetail()}});
 $('bBuy').onclick=()=>{st.side='buy';rSheet()};$('bSell').onclick=()=>{st.side='sell';rSheet()};
 $('bHi').onclick=()=>{st.dir='hi';rSheet()};$('bLo').onclick=()=>{st.dir='lo';rSheet()};
 $('amt').addEventListener('input',rSheet);$('stake').addEventListener('input',rSheet);
@@ -1378,7 +1396,7 @@ $('tq').addEventListener('click',e=>{const q=+e.target.dataset.q;if(!q)return;co
 $('bq').addEventListener('click',e=>{const v=e.target.closest('button')?.dataset.v;if(!v)return;$('stake').value=v;rSheet()});
 $('tGo').onclick=()=>{if(st.side!=='sell')return trade();const c=M[st.sel],h=st.hold[c.s],a=amount('amt');if(!c.price||a<=0||!h||!h.q)return trade();const all=a>=h.q*c.price-.005;ask(`Sell ${all?'all your':money(a,2)+' of'} ${c.n}${all?' (about '+money(h.q*c.price,2)+')':''}?`,'Sell',trade)};
 $('askYes').onclick=()=>{const f=askFn;askClose();f&&f()};$('askNo').onclick=askClose;$('ask').onclick=e=>{if(e.target.id==='ask')askClose()};$('bGo').onclick=placeBet;
-$('bonus').onclick=()=>{if(online())return srvBonus();if(st.bonus===today())return;st.bonus=today();st.cash+=500;save();renderAll(true);toast('+$500 play money added')};
+$('bonus').onclick=openCal;$('calX').onclick=closeCal;$('calm').onclick=e=>{if(e.target.id==='calm')closeCal()};$('calGo').onclick=claimCal;
 $('reset').onclick=()=>$('modal').classList.add('on');
 $('mNo').onclick=()=>$('modal').classList.remove('on');
 $('mYes').onclick=()=>{if(online()){$('modal').classList.remove('on');return srvReset()}st={cash:START,hold:{},hist:[],bonus:'',sel:st.sel,side:'buy',tf:st.tf,tab:st.tab,cat:st.cat,bets:[],betLog:[],dir:'hi',af:'all',pf:st.pf,eb:[],ebLog:[]};save();$('modal').classList.remove('on');renderAll(true);toast('Fresh $10,000 wallet')};
@@ -1405,7 +1423,7 @@ function applyState(d){st.cash=num(d.cash);st.hold={};for(const k in d.hold||{})
   st.bets=(d.bets||[]).filter(b=>M[b.sym]).map(b=>({id:b.id,s:b.sym,dir:b.dir,stake:num(b.stake),p0:num(b.target),px:num(b.entry)||num(b.target),t0:Date.parse(b.placed_at),end:Date.parse(b.round_end),len:(+b.secs||900)*1000,rush:!!b.rush,cents:b.cents,n:num(b.shares)}));
   st.betLog=(d.log||[]).map(b=>({id:b.id,s:b.sym,dir:b.dir,stake:num(b.stake),p0:num(b.target),p1:num(b.end_price)||num(b.target),res:b.status,pay:num(b.pay),end:Date.parse(b.closed_at||b.round_end),len:(+b.secs||900)*1000,cents:b.cents,n:num(b.shares)}));
   st.hist=(d.hist||[]).map(h=>({side:h.side,s:h.sym,q:num(h.q),p:num(h.price),usd:num(h.usd),t:Date.parse(h.at)}));
-  st.bonus=d.bonus_ready?'':today();{const bb=$('banBar'),su=d.suspended_until&&Date.parse(d.suspended_until)>Date.now();bb.hidden=!(d.banned||su);bb.textContent=d.banned?'Your account is banned, so you can’t trade or bet. Contact the owner if you think this is a mistake.':su?`Your account is suspended until ${new Date(d.suspended_until).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}. You can look around, but trading and betting are off until then.`:''}loadE();setTimeout(()=>loadV5(),0);if(me&&me.nickname)me.requests=+d.requests||0;setTimeout(rBadge);dirty=true;renderAll(true);if(detailOpen)draw();if(sheetMode)rSheet()}
+  st.bonus=d.bonus_ready?'':cDay();st.lday=+d.login_streak||0;{const bb=$('banBar'),su=d.suspended_until&&Date.parse(d.suspended_until)>Date.now();bb.hidden=!(d.banned||su);bb.textContent=d.banned?'Your account is banned, so you can’t trade or bet. Contact the owner if you think this is a mistake.':su?`Your account is suspended until ${new Date(d.suspended_until).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}. You can look around, but trading and betting are off until then.`:''}loadE();setTimeout(()=>loadV5(),0);if(me&&me.nickname)me.requests=+d.requests||0;setTimeout(rBadge);dirty=true;renderAll(true);if(detailOpen)draw();if(sheetMode)rSheet()}
 async function sync(){if(!online())return;try{applyState(await rpc('my_state'))}catch(e){}}
 async function act(fn,args,done){if(busy)return;busy=true;document.body.classList.add('busy');
   try{const r=await rpc(fn,args);await sync();done&&done(r)}catch(e){toast(e.message)}finally{busy=false;document.body.classList.remove('busy')}}
@@ -1417,7 +1435,22 @@ function srvBet(){const c=M[st.sel],a=amount('stake');if(a<=0)return;if(a>st.cas
 function srvCashOut(id){const b=st.bets.find(x=>x.id===id),fl=flipping;act('cash_out',{bet_id:id},r=>{toast(`Sold for ${money(+r.pay,2)}`+(b?` · ${b.s} ${b.dir==='hi'?'Up':'Down'}`:''));sqToast(r);draw();const l=st.betLog.find(x=>x.id===id);if(l&&!fl)showRC(rcBet(l))})}
 function srvSettle(){const now=Date.now();if(busy||now<settling||!st.bets.some(b=>now>b.end+25000))return;settling=now+20000;
   rpc('settle_my_bets').then(async r=>{const ids=(r||[]).map(x=>x.id);(r||[]).forEach(x=>{sqToast(x);const pay=+x.pay;toast(x.res==='win'?`${x.sym} ${x.dir==='hi'?'Up':'Down'} won! +${money(pay,2)}`:x.res==='push'?`${x.sym} ended exactly even, money returned`:`${x.sym} ${x.dir==='hi'?'Up':'Down'} lost ${money(+x.stake,2)}`)});if(r&&r.length){await sync();ids.forEach(id=>{const l=st.betLog.find(x=>x.id===id);if(l)showRC(rcBet(l))})}}).catch(()=>{})}
-function srvBonus(){if(st.bonus===today())return;act('claim_bonus',{},()=>toast('+$500 play money added'))}
+const LOGIN=[[500,0],[750,0],[1000,3],[1250,0],[1500,5],[2000,0],[5000,10]];
+function calInfo(){const d=cDay(),ready=st.bonus!==d,cur=online()?(+st.lday||0):((st.bonus===d||st.bonus===prevDay(d))?(+st.lday||0):0);
+  return {ready,cur,next:ready?(cur%7)+1:cur,tmr:(cur%7)+1}}
+const rwTxt=(n,short)=>{const [c,f]=LOGIN[n-1];return money(c,0)+(f?(short?` + ${f} spins`:` + ${f} free spins`):'')};
+function rCal(){const ci=calInfo(),base=ci.ready?ci.cur%7:ci.cur;
+  $('calG').innerHTML=LOGIN.map(([c,f],i)=>{const n=i+1,cls=n<=base&&!(ci.ready&&n===ci.next)?'done':ci.ready&&n===ci.next?'now':!ci.ready&&n===ci.tmr?'next':'';
+    return `<div class="cday ${cls}${n===7?' big':''}"><small>DAY ${n}</small><b class="num">${money(c,0)}</b>${f?`<i>+${f} free spins</i>`:'<i>&nbsp;</i>'}</div>`}).join('');
+  $('calGo').disabled=!ci.ready;$('calGo').textContent=ci.ready?`Claim ${rwTxt(ci.next,1)}`:'Claimed today';
+  $('calN').textContent=ci.ready?(ci.cur&&ci.next>1?`Day ${ci.next} of 7. You're on a ${ci.cur} day streak.`:'Day 1 of 7.'):`Come back tomorrow for Day ${ci.tmr}: ${rwTxt(ci.tmr)}.`}
+function openCal(){rCal();$('calm').classList.add('on')}
+function closeCal(){$('calm').classList.remove('on')}
+function claimCal(){const ci=calInfo();if(!ci.ready)return;const n=ci.next,[c,f]=LOGIN[n-1];
+  const msg=(d,a,sp)=>`Day ${d}: +${money(a,0)} play money${sp?` and ${sp} free spins`:''}`;
+  if(online())return act('claim_bonus',{},r=>{toast(msg(+r.day||n,+r.amount||c,+r.spins||0));rCal();if(slotOn)loadSlot()});
+  st.cash+=c;st.bonus=cDay();st.lday=n;if(f){const g=gSlot();g.earned=(+g.earned||0)+f;gSave(g)}save();renderAll(true);rCal();toast(msg(n,c,f))}
+function srvBonus(){openCal()}
 function srvReset(){act('start_over',{},()=>toast('Fresh $10,000 wallet'))}
 function goGuest(){V5.prog=V5.miss=null;V5.duels=[];V5.side=[];V5.parlays=[];V5.squad={};st.cash=START;st.hold={};st.bets=[];st.betLog=[];st.eb=[];st.ebLog=[];eSrv=null;st.hist=[];st.bonus='';load();rAcctBtn();renderAll(true)}
 function rAcctBtn(){$('acctName').textContent=me&&me.nickname?me.nickname:'Sign in';
