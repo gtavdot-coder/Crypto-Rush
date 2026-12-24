@@ -697,13 +697,15 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare u uuid := auth.uid(); pr record; wb numeric := 0;
 begin
   if u is null then return null; end if;
+  begin perform public._table_idle(u); exception when others then raise warning 'table_idle: %', sqlerrm; end;
   update public.profiles set last_seen = now() where id = u returning * into pr;
   if not found then return jsonb_build_object('nickname', null); end if;
   if not pr.welcome_bonus then
     update public.profiles set cash = cash + 20000, welcome_bonus = true where id = u returning * into pr; wb := 20000;
   end if;
   return jsonb_build_object(
-    'nickname', pr.nickname::text, 'cash', pr.cash, 'held', jsonb_build_object('pk', public._pk_held(u), 'bj', public._bj_held(u)), 'welcome', wb, 'imported', pr.imported, 'is_admin', pr.is_admin, 'admin_role', pr.admin_role, 'hidden', pr.hidden, 'banned', pr.banned, 'suspended_until', case when pr.suspended_until > now() then pr.suspended_until end,
+    'nickname', pr.nickname::text, 'cash', pr.cash, 'held', jsonb_build_object('pk', public._pk_held(u), 'bj', public._bj_held(u)), 'kick', pr.table_kick,
+    'seat', (select g from (select 'bj' g, active from public.bj_players where user_id = u union all select 'pk', active from public.pk_players where user_id = u) z order by active desc limit 1), 'welcome', wb, 'imported', pr.imported, 'is_admin', pr.is_admin, 'admin_role', pr.admin_role, 'hidden', pr.hidden, 'banned', pr.banned, 'suspended_until', case when pr.suspended_until > now() then pr.suspended_until end,
     'requests', (select count(*) from public.friendships f where f.b = u and f.status = 'pending'), 'created_at', pr.created_at,
     'bonus_ready', pr.bonus_day is null or pr.bonus_day < (now() at time zone 'America/Chicago')::date,
     'login_streak', case when pr.bonus_day >= (now() at time zone 'America/Chicago')::date - 1 then pr.login_streak else 0 end,
@@ -787,6 +789,8 @@ create table if not exists public.pk_tables (
   shown boolean not null default false, updated timestamptz not null default now());
 create table if not exists public.pk_players (user_id uuid primary key references public.profiles(id) on delete cascade,
   table_id bigint not null references public.pk_tables(id) on delete cascade, seat int not null);
+alter table public.pk_players add column if not exists active timestamptz not null default now();   -- last thing they did at the table (v8.4)
+alter table public.profiles add column if not exists table_kick jsonb;   -- told once: removed from a table for no activity (v8.4)
 alter table public.pk_tables enable row level security; alter table public.pk_players enable row level security;
 -- Money on card tables that is still yours (v8.3.4). Read only: it never moves a table forward.
 -- Hold'em: your stack, plus what you have in the pot of a live hand unless you folded; or a buy-in waiting for a seat.
@@ -1509,6 +1513,8 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare n int; d date := (now() at time zone 'America/Chicago')::date;
 begin
   if dev is null or length(dev) < 8 or length(dev) > 64 then return; end if;
+  -- anyone online clears one idle card player a minute, even one whose game is closed (v8.4)
+  begin perform public._table_idle(); exception when others then raise warning 'table_idle: %', sqlerrm; end;
   insert into public.presence(dev, user_id, at) values (dev, auth.uid(), now())
     on conflict on constraint presence_pkey do update set at = now(), user_id = coalesce(excluded.user_id, presence.user_id);
   if random() < 0.02 then delete from public.presence where at < now() - interval '2 days'; end if;
@@ -2989,6 +2995,7 @@ create table if not exists public.bj_tables (
   seats jsonb not null, round int not null default 0, updated timestamptz not null default now());
 create table if not exists public.bj_players (user_id uuid primary key references public.profiles(id) on delete cascade,
   table_id bigint not null references public.bj_tables(id) on delete cascade, seat int not null);
+alter table public.bj_players add column if not exists active timestamptz not null default now();   -- last thing they did at the table (v8.4)
 alter table public.bj_tables enable row level security; alter table public.bj_players enable row level security;
 
 create or replace function public._bj_val(c int[]) returns int language sql immutable as $$
@@ -3152,20 +3159,22 @@ begin
 end $$;
 
 create or replace function public.bj_state() returns jsonb language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me(); tid bigint;
+declare u uuid := public._me(); tid bigint; act timestamptz;
 begin
-  select table_id into tid from public.bj_players where user_id = u;
-  if tid is null then return jsonb_build_object('table', null, 'cash', (select cash from public.profiles where id = u)); end if;
+  perform public._table_idle(u);
+  select table_id, active into tid, act from public.bj_players where user_id = u;
+  if tid is null then return (select jsonb_build_object('table', null, 'cash', cash, 'kick', table_kick) from public.profiles where id = u); end if;
   perform public._bj_tick(tid);
-  return public._bj_view(tid, u);
+  return public._bj_view(tid, u) || jsonb_build_object('idle', greatest(0, round(900 - extract(epoch from now() - act))));
 end $$;
 
 -- sit at your own table (or stay at the one you're at)
 create or replace function public.bj_open() returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 declare u uuid := public._play(); tid bigint;
 begin
-  delete from public.bj_tables where updated < now() - interval '2 hours';
-  select table_id into tid from public.bj_players where user_id = u;
+  perform public._table_idle(u);
+  delete from public.bj_tables t where updated < now() - interval '2 hours' and not exists (select 1 from public.bj_players p where p.table_id = t.id);
+  update public.bj_players set active = now() where user_id = u returning table_id into tid;
   if tid is null then
     insert into public.bj_tables(host, seats) values (u, jsonb_build_array(public._bj_bot(0), public._bj_bot(1),
       jsonb_build_object('u', u, 'nick', (select nickname from public.profiles where id = u), 'bot', false, 'bet', 0, 'hands', '[]'::jsonb), public._bj_bot(3), public._bj_bot(4))) returning id into tid;
@@ -3174,23 +3183,43 @@ begin
   return public.bj_state();
 end $$;
 
-create or replace function public.bj_leave() returns jsonb language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me(); p record; t public.bj_tables; s jsonb;
+-- take a player off their table (they left, or were removed for no activity). A bet that isn't dealt yet is refunded. Mid-round their
+-- hands stand and still pay: with other people at the table the round goes on, otherwise the dealer plays it out right here.
+create or replace function public._bj_out(uid uuid) returns jsonb language plpgsql as $$
+declare p record; t public.bj_tables; s jsonb; h int; played boolean := false; bet numeric := 0;
 begin
-  select * into p from public.bj_players where user_id = u;
-  if not found then return jsonb_build_object('table', null); end if;
+  select * into p from public.bj_players where user_id = uid for update;
+  if not found then return null; end if;
   select * into t from public.bj_tables where id = p.table_id for update;
-  delete from public.bj_players where user_id = u;
+  delete from public.bj_players where user_id = uid;
   s := t.seats->p.seat;
-  if s ? 'join' and s->>'join' = u::text then s := s - 'join' - 'jnick';
-  elsif t.phase = 'bet' or jsonb_array_length(s->'hands') = 0 then   -- no money on the table: hand the seat back now (a bet placed is refunded)
-    if (s->>'bet')::numeric > 0 and t.phase = 'bet' then update public.profiles set cash = cash + (s->>'bet')::numeric where id = u; end if;
+  if s ? 'join' and s->>'join' = uid::text then s := s - 'join' - 'jnick';
+  elsif t.phase = 'bet' or jsonb_array_length(s->'hands') = 0 then
+    if (s->>'bet')::numeric > 0 and t.phase = 'bet' then update public.profiles set cash = cash + (s->>'bet')::numeric where id = uid; end if;
     s := public._bj_bot(p.seat);
-  else s := s || '{"lv":true}'; end if;   -- mid-round: your hands stand and still pay you
-  update public.bj_tables set seats = jsonb_set(seats, array[p.seat::text], s), updated = now() where id = t.id;
-  if not exists (select 1 from public.bj_tables x, jsonb_array_elements(x.seats) e where x.id = t.id and not (e->>'bot')::boolean and not coalesce((e->>'lv')::boolean, false)) then
-    delete from public.bj_tables where id = t.id; end if;
-  return jsonb_build_object('table', null, 'cash', (select cash from public.profiles where id = u));
+  else
+    s := s || '{"lv":true}';
+    if t.phase = 'play' then
+      played := true;
+      select sum((x->>'b')::numeric) into bet from jsonb_array_elements(s->'hands') x;
+      for h in 0 .. jsonb_array_length(s->'hands') - 1 loop s := jsonb_set(s, array['hands', h::text, 'd'], 'true'); end loop;
+    end if;
+  end if;
+  t.seats := jsonb_set(t.seats, array[p.seat::text], s);
+  if exists (select 1 from jsonb_array_elements(t.seats) e where e ? 'join' or (not (e->>'bot')::boolean and not coalesce((e->>'lv')::boolean, false))) then
+    update public.bj_tables set seats = t.seats, updated = now() where id = t.id;
+    return case when played then jsonb_build_object('bet', bet) else '{}'::jsonb end;
+  end if;
+  if t.phase = 'play' then t := public._bj_settle(t); end if;
+  delete from public.bj_tables where id = t.id;
+  return case when played then jsonb_build_object('bet', bet, 'pay', t.seats->p.seat->'pay') else '{}'::jsonb end;
+end $$;
+
+create or replace function public.bj_leave() returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); r jsonb;
+begin
+  r := public._bj_out(u);
+  return jsonb_build_object('table', null, 'left', r, 'cash', (select cash from public.profiles where id = u));
 end $$;
 
 -- join a friend's table: take a computer seat now, or at the start of the next round
@@ -3218,7 +3247,7 @@ declare u uuid := public._play(); p record; t public.bj_tables; s jsonb;
 begin
   amount := round(amount, 2);
   if amount is null or amount < 1 or amount > 10000 then raise exception 'Bets are $1 to $10,000'; end if;
-  select * into p from public.bj_players where user_id = u;
+  update public.bj_players set active = now() where user_id = u returning * into p;
   if not found then raise exception 'Sit at a table first'; end if;
   perform public._bj_tick(p.table_id);
   select * into t from public.bj_tables where id = p.table_id for update;
@@ -3235,7 +3264,7 @@ end $$;
 create or replace function public.bj_act(act text) returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 declare u uuid := public._play(); p record; t public.bj_tables; hd jsonb; c int[]; i int; h int; b numeric; c2 int[];
 begin
-  select * into p from public.bj_players where user_id = u;
+  update public.bj_players set active = now() where user_id = u returning * into p;
   if not found then raise exception 'Sit at a table first'; end if;
   perform public._bj_tick(p.table_id);
   select * into t from public.bj_tables where id = p.table_id for update;
@@ -3274,7 +3303,7 @@ create or replace function public.bj_friends() returns jsonb language sql securi
     and not exists (select 1 from public.bj_players m where m.user_id = public._me() and m.table_id = t.id) $$;
 
 revoke all on function public._bj_val(int[]), public._bj_soft(int[]), public._bj_bot(int), public._bj_move(int[], int), public._bj_deal(public.bj_tables),
-  public._bj_settle(public.bj_tables), public._bj_tick(bigint), public._bj_view(bigint, uuid) from public, anon, authenticated;
+  public._bj_settle(public.bj_tables), public._bj_tick(bigint), public._bj_view(bigint, uuid), public._bj_out(uuid) from public, anon, authenticated;
 grant execute on function public.bj_state(), public.bj_open(), public.bj_leave(), public.bj_join(text), public.bj_bet(numeric), public.bj_act(text), public.bj_friends() to authenticated;
 
 notify pgrst, 'reload schema';
@@ -3538,7 +3567,9 @@ begin
       for j in 0 .. 5 loop
         s := t.seats->j;
         if s ? 'join' then s := jsonb_build_object('u', s->'join', 'nick', s->'jnick', 'bot', false, 'st', s->'jbuy', 'b', 0, 'p', 0, 'c', '[]'::jsonb, 'in', false, 'f', false, 'a', false, 'ac', false);
-        elsif coalesce((s->>'lv')::boolean, false) then s := public._pk_bot(j, bb);
+        elsif coalesce((s->>'lv')::boolean, false) then
+          if (s->>'st')::numeric > 0 then update public.profiles set cash = cash + (s->>'st')::numeric where id = (s->>'u')::uuid; end if;   -- left while still in the hand
+          s := public._pk_bot(j, bb);
         elsif (s->>'bot')::boolean and (s->>'st')::numeric < bb then s := s || jsonb_build_object('st', bb * 100);
         end if;
         t.seats := jsonb_set(t.seats, array[j::text], s);
@@ -3578,12 +3609,13 @@ begin
 end $$;
 
 create or replace function public.pk_state() returns jsonb language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me(); tid bigint;
+declare u uuid := public._me(); tid bigint; act timestamptz;
 begin
-  select table_id into tid from public.pk_players where user_id = u;
-  if tid is null then return jsonb_build_object('table', null, 'cash', (select cash from public.profiles where id = u)); end if;
+  perform public._table_idle(u);
+  select table_id, active into tid, act from public.pk_players where user_id = u;
+  if tid is null then return (select jsonb_build_object('table', null, 'cash', cash, 'kick', table_kick) from public.profiles where id = u); end if;
   perform public._pk_tick(tid);
-  return public._pk_view(tid, u);
+  return public._pk_view(tid, u) || jsonb_build_object('idle', greatest(0, round(900 - extract(epoch from now() - act))));
 end $$;
 
 -- give chips back to the humans at old, forgotten tables, then remove them
@@ -3603,8 +3635,9 @@ end $$;
 create or replace function public.pk_open(sb numeric default 5) returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 declare u uuid := public._play(); tid bigint; buy numeric; bb numeric;
 begin
+  perform public._table_idle(u);
   perform public._pk_clean();
-  select table_id into tid from public.pk_players where user_id = u;
+  update public.pk_players set active = now() where user_id = u returning table_id into tid;
   if tid is null then
     if sb not in (1, 5, 25, 100, 500) then raise exception 'Pick a table size'; end if;
     bb := sb * 2;
@@ -3623,7 +3656,7 @@ end $$;
 create or replace function public.pk_rebuy() returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 declare u uuid := public._play(); p record; t public.pk_tables; s jsonb; buy numeric; bb numeric;
 begin
-  select * into p from public.pk_players where user_id = u;
+  update public.pk_players set active = now() where user_id = u returning * into p;
   if not found then raise exception 'Sit at a table first'; end if;
   select * into t from public.pk_tables where id = p.table_id for update;
   s := t.seats->p.seat; bb := t.sb * 2;
@@ -3636,29 +3669,60 @@ begin
   return public.pk_state();
 end $$;
 
--- leave: your chips go back to your wallet (a hand you're in is folded)
-create or replace function public.pk_leave() returns jsonb language plpgsql security definer set search_path = public, extensions as $$
-declare u uuid := public._me(); p record; t public.pk_tables; s jsonb;
+-- nobody is left at the table: if someone who left is still in the hand, play it to the end (they only check or fold), then pay them
+create or replace function public._pk_finish(t public.pk_tables) returns void language plpgsql as $$
+declare n int := 0; e jsonb; mv text;
 begin
-  select * into p from public.pk_players where user_id = u;
-  if not found then return jsonb_build_object('table', null, 'cash', (select cash from public.profiles where id = u)); end if;
+  while t.phase in ('pre', 'flop', 'turn', 'river') and n < 300
+    and exists (select 1 from jsonb_array_elements(t.seats) x where coalesce((x->>'lv')::boolean, false) and (x->>'in')::boolean and not (x->>'f')::boolean) loop
+    n := n + 1; mv := 'fold';   -- _pk_apply turns a fold into a check when there's nothing to call
+    if (t.seats->t.turn->>'bot')::boolean then
+      mv := 'call';
+      if n <= 60 then begin mv := public._pk_bmove(t, t.turn); exception when others then mv := 'call'; end; end if;
+    end if;
+    begin t := public._pk_apply(t, t.turn, mv); exception when others then t := public._pk_apply(t, t.turn, 'fold'); end;
+    t := public._pk_next(t);
+  end loop;
+  for e in select * from jsonb_array_elements(t.seats) loop
+    if coalesce((e->>'lv')::boolean, false) and (e->>'st')::numeric > 0 then update public.profiles set cash = cash + (e->>'st')::numeric where id = (e->>'u')::uuid; end if;
+  end loop;
+  delete from public.pk_tables where id = t.id;
+end $$;
+
+-- take a player off their table. Their chips go back to their wallet and a hand they're in is folded. Someone who is all in, or who was
+-- removed for no activity, stays in the hand instead (checking or folding) and is paid when it ends.
+create or replace function public._pk_out(uid uuid, idle boolean default false) returns jsonb language plpgsql as $$
+declare p record; t public.pk_tables; s jsonb; stays boolean := false;
+begin
+  select * into p from public.pk_players where user_id = uid for update;
+  if not found then return null; end if;
   select * into t from public.pk_tables where id = p.table_id for update;
-  delete from public.pk_players where user_id = u;
+  delete from public.pk_players where user_id = uid;
   s := t.seats->p.seat;
-  if s ? 'join' and s->>'join' = u::text then
-    update public.profiles set cash = cash + (s->>'jbuy')::numeric where id = u;
+  if s ? 'join' and s->>'join' = uid::text then
+    update public.profiles set cash = cash + (s->>'jbuy')::numeric where id = uid;
     s := s - 'join' - 'jnick' - 'jbuy';
+  elsif t.phase in ('pre', 'flop', 'turn', 'river') and (s->>'in')::boolean and not (s->>'f')::boolean and (idle or (s->>'a')::boolean) then
+    stays := true; s := s || '{"lv":true}';
   else
-    update public.profiles set cash = cash + (s->>'st')::numeric where id = u;
+    update public.profiles set cash = cash + (s->>'st')::numeric where id = uid;
     if t.phase in ('pre', 'flop', 'turn', 'river') and (s->>'in')::boolean then s := s || '{"st":0,"lv":true,"f":true,"lm":"Fold"}';
     else s := public._pk_bot(p.seat, t.sb * 2); end if;
   end if;
-  update public.pk_tables set seats = jsonb_set(seats, array[p.seat::text], s), updated = now() where id = t.id;
-  if not exists (select 1 from public.pk_tables x, jsonb_array_elements(x.seats) e where x.id = t.id and ((not (e->>'bot')::boolean and not coalesce((e->>'lv')::boolean, false)) or e ? 'join')) then
-    delete from public.pk_tables where id = t.id;
-  elsif t.phase in ('pre', 'flop', 'turn', 'river') and t.turn = p.seat then perform public._pk_tick(t.id);
-  end if;
-  return jsonb_build_object('table', null, 'cash', (select cash from public.profiles where id = u));
+  t.seats := jsonb_set(t.seats, array[p.seat::text], s);
+  if exists (select 1 from jsonb_array_elements(t.seats) e where e ? 'join' or (not (e->>'bot')::boolean and not coalesce((e->>'lv')::boolean, false))) then
+    update public.pk_tables set seats = t.seats, updated = now() where id = t.id;
+    if t.phase in ('pre', 'flop', 'turn', 'river') and t.turn = p.seat then perform public._pk_tick(t.id); end if;
+  else perform public._pk_finish(t); end if;
+  return jsonb_build_object('stays', stays);
+end $$;
+
+-- leave: your chips go back to your wallet
+create or replace function public.pk_leave() returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me(); r jsonb;
+begin
+  r := public._pk_out(u);
+  return jsonb_build_object('table', null, 'left', r, 'cash', (select cash from public.profiles where id = u));
 end $$;
 
 -- join a friend's table: take a computer player's seat when the next hand starts
@@ -3690,7 +3754,7 @@ end $$;
 create or replace function public.pk_act(act text, amount numeric default 0) returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 declare u uuid := public._play(); p record; t public.pk_tables;
 begin
-  select * into p from public.pk_players where user_id = u;
+  update public.pk_players set active = now() where user_id = u returning * into p;
   if not found then raise exception 'Sit at a table first'; end if;
   perform public._pk_tick(p.table_id);
   select * into t from public.pk_tables where id = p.table_id for update;
@@ -3712,6 +3776,33 @@ create or replace function public.pk_friends() returns jsonb language sql securi
 
 revoke all on function public._pk_r(int), public._pk_str(int[]), public._pk_rank(int[]), public._pk_name(int), public._pk_bot(int, numeric), public._pk_cards(jsonb),
   public._pk_apply(public.pk_tables, int, text), public._pk_show(public.pk_tables), public._pk_take(public.pk_tables, int), public._pk_next(public.pk_tables),
-  public._pk_bmove(public.pk_tables, int), public._pk_deal(public.pk_tables), public._pk_tick(bigint), public._pk_view(bigint, uuid), public._pk_clean() from public, anon, authenticated;
+  public._pk_bmove(public.pk_tables, int), public._pk_deal(public.pk_tables), public._pk_tick(bigint), public._pk_view(bigint, uuid), public._pk_clean(), public._pk_finish(public.pk_tables), public._pk_out(uuid, boolean) from public, anon, authenticated;
 grant execute on function public.pk_state(), public.pk_open(numeric), public.pk_rebuy(), public.pk_leave(), public.pk_join(text), public.pk_act(text, numeric), public.pk_friends() to authenticated;
+-- ===== No activity at a card table for 15 minutes: you're removed (v8.4, JZ). Activity is a bet, a move or a tap on the table. =====
+-- One player per call, so it never waits on two tables at once. who = check just that player.
+create or replace function public._table_idle(who uuid default null) returns void language plpgsql security definer set search_path = public, extensions as $$
+declare r record; lim timestamptz := now() - interval '15 minutes';
+begin
+  select * into r from (select 'bj' g, user_id, active from public.bj_players union all select 'pk', user_id, active from public.pk_players) z
+    where active < lim and (who is null or user_id = who) order by active limit 1;
+  if not found then return; end if;
+  if r.g = 'bj' then
+    perform 1 from public.bj_players where user_id = r.user_id and active < lim for update skip locked; if not found then return; end if;
+    perform public._bj_out(r.user_id);
+  else
+    perform 1 from public.pk_players where user_id = r.user_id and active < lim for update skip locked; if not found then return; end if;
+    perform public._pk_out(r.user_id, true);
+  end if;
+  update public.profiles set table_kick = jsonb_build_object('g', r.g, 'at', now()) where id = r.user_id;
+end $$;
+-- "I'm still here": a tap on the table. seen = the player has read that they were removed.
+create or replace function public.table_here(seen boolean default false) returns void language plpgsql security definer set search_path = public, extensions as $$
+declare u uuid := public._me();
+begin
+  update public.bj_players set active = now() where user_id = u;
+  update public.pk_players set active = now() where user_id = u;
+  if seen then update public.profiles set table_kick = null where id = u; end if;
+end $$;
+revoke all on function public._table_idle(uuid), public.table_here(boolean) from public, anon, authenticated;
+grant execute on function public.table_here(boolean) to authenticated;
 notify pgrst, 'reload schema';
