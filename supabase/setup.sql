@@ -646,6 +646,8 @@ begin
      or exists (select 1 from public.bets where user_id = u and status = 'open')
      or exists (select 1 from public.slot_tokens where user_id = u and status = 'ready')
      or exists (select 1 from public.ebets where user_id = u and status = 'open')
+     or exists (select 1 from public.pk_players y join public.pk_tables k on k.id = y.table_id cross join lateral (select k.seats->y.seat s) e where y.user_id = u
+                  and (e.s->>'join' = u::text or (e.s->>'st')::numeric > 0 or (k.phase in ('pre','flop','turn','river') and not coalesce((e.s->>'f')::boolean, false) and coalesce((e.s->>'p')::numeric, 0) > 0)))   -- chips on a Hold'em table
      or exists (select 1 from public.parlays where user_id = u and status = 'open')
      or exists (select 1 from public.duels where (a = u or b = u) and status in ('pending','active')) then
     raise exception 'Reset only works when you''re bankrupt: under $100 cash and nothing open';
@@ -776,6 +778,16 @@ create table if not exists public.slot_tokens (     -- prizes kept until used: a
 );
 create index if not exists slot_tokens_user on public.slot_tokens(user_id, status);
 alter table public.slot_tokens enable row level security;
+-- Hold'em tables (v8.2). Created here because _values below counts the chips on them; the game itself is at the end of this file.
+create table if not exists public.pk_tables (
+  id bigserial primary key, host uuid not null references public.profiles(id) on delete cascade,
+  sb numeric not null, phase text not null default 'wait', phase_at timestamptz not null default now(),
+  deck int[] not null default '{}', board int[] not null default '{}', btn int not null default 0, turn int not null default -1,
+  cur numeric not null default 0, minr numeric not null default 0, seats jsonb not null, hand int not null default 0,
+  shown boolean not null default false, updated timestamptz not null default now());
+create table if not exists public.pk_players (user_id uuid primary key references public.profiles(id) on delete cascade,
+  table_id bigint not null references public.pk_tables(id) on delete cascade, seat int not null);
+alter table public.pk_tables enable row level security; alter table public.pk_players enable row level security;
 create or replace function public._values() returns table(id uuid, nickname text, value numeric, created_at timestamptz, hidden boolean)
 language sql stable security definer set search_path = public, extensions as $$
   select p.id, p.nickname::text,
@@ -786,7 +798,12 @@ language sql stable security definer set search_path = public, extensions as $$
          + coalesce((select sum(x.stake) from public.parlays x where x.user_id = p.id and x.status = 'open'), 0)
          + coalesce((select sum(d.wager) from public.duels d where (d.a = p.id and d.status in ('pending','active')) or (d.b = p.id and d.status = 'active')), 0)
          + coalesce((select sum(s.amount) from public.side_bets s where (s.a = p.id and s.status in ('pending','active')) or (s.b = p.id and s.status = 'active')), 0)
-         + coalesce((select sum(t.amount) from public.slot_tokens t where t.user_id = p.id and t.status = 'ready'), 0),
+         + coalesce((select sum(t.amount) from public.slot_tokens t where t.user_id = p.id and t.status = 'ready'), 0)
+         -- Hold'em chips (v8.3.2): your stack, plus what you have in the pot of a live hand unless you folded; or a buy-in waiting for a seat
+         + coalesce((select case when e.s->>'u' = p.id::text then (e.s->>'st')::numeric
+                                   + case when k.phase in ('pre','flop','turn','river') and not coalesce((e.s->>'f')::boolean, false) then coalesce((e.s->>'p')::numeric, 0) else 0 end
+                                 when e.s->>'join' = p.id::text then (e.s->>'jbuy')::numeric else 0 end
+                     from public.pk_players y join public.pk_tables k on k.id = y.table_id cross join lateral (select k.seats->y.seat s) e where y.user_id = p.id), 0),
          p.created_at, p.hidden or p.banned
   from public.profiles p $$;
 
@@ -3245,15 +3262,7 @@ notify pgrst, 'reload schema';
 -- You buy in with chips from your wallet (100 big blinds) and get your chips back when you leave.
 -- Computer players play with the house's chips, never anyone's money. The table moves forward whenever someone
 -- at it asks for the state (every second or so), so there is no background job.
-create table if not exists public.pk_tables (
-  id bigserial primary key, host uuid not null references public.profiles(id) on delete cascade,
-  sb numeric not null, phase text not null default 'wait', phase_at timestamptz not null default now(),
-  deck int[] not null default '{}', board int[] not null default '{}', btn int not null default 0, turn int not null default -1,
-  cur numeric not null default 0, minr numeric not null default 0, seats jsonb not null, hand int not null default 0,
-  shown boolean not null default false, updated timestamptz not null default now());
-create table if not exists public.pk_players (user_id uuid primary key references public.profiles(id) on delete cascade,
-  table_id bigint not null references public.pk_tables(id) on delete cascade, seat int not null);
-alter table public.pk_tables enable row level security; alter table public.pk_players enable row level security;
+-- (pk_tables and pk_players are created further up, because _values counts the chips on them)
 
 -- card c is 0..51: rank c % 13 (0 = ace, 1 = two ... 12 = king), suit c / 13
 create or replace function public._pk_r(c int) returns int language sql immutable as $$ select case when c % 13 = 0 then 14 else c % 13 + 1 end $$;
