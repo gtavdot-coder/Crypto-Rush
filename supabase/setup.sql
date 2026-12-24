@@ -1422,7 +1422,8 @@ language sql immutable as $$ values
   ('LAS','Las Vegas',36.17,-115.14,'America/Los_Angeles'), ('SLC','Salt Lake City',40.76,-111.89,'America/Denver'),
   ('PDX','Portland',45.52,-122.68,'America/Los_Angeles'), ('DCA','Washington DC',38.91,-77.04,'America/New_York'),
   ('BNA','Nashville',36.16,-86.78,'America/Chicago'), ('BUF','Buffalo',42.89,-78.88,'America/New_York'),
-  ('ANC','Anchorage',61.22,-149.90,'America/Anchorage'), ('HNL','Honolulu',21.31,-157.86,'Pacific/Honolulu') $$;
+  ('ANC','Anchorage',61.22,-149.90,'America/Anchorage'), ('HNL','Honolulu',21.31,-157.86,'Pacific/Honolulu'),
+  ('MSN','Madison',43.07,-89.40,'America/Chicago') $$;
 
 -- One Open-Meteo call covers every city (cached 15 minutes; an older copy is used if the service is busy)
 create or replace function public._wxall() returns jsonb
