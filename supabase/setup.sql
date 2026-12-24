@@ -1202,7 +1202,7 @@ begin
 end $$;
 -- Administrators (v7.5.2): players the owner trusts with the player tools in the admin panel.
 -- Nothing shows on their name. They can't change the owner, other administrators or their own money,
--- and only the owner can make someone an administrator, change their own cash or see player counts.
+-- and only the owner can make someone an administrator, give the Tester badge, change their own cash or see player counts.
 alter table public.profiles add column if not exists admin_role boolean not null default false;
 create or replace function public._staff() returns uuid
 language plpgsql stable security definer set search_path = public, extensions as $$
@@ -1267,7 +1267,7 @@ create or replace function public.admin_tester(nick text, give boolean) returns 
 language plpgsql security definer set search_path = public, extensions as $$
 declare t uuid;
 begin
-  perform public._staff(); t := public._target_player(nick);
+  perform public._owner(); t := public._target_player(nick);   -- owner only, also for administrators (JZ)
   update public.profiles set tester = coalesce(give, false) where id = t;
   return jsonb_build_object('nickname', nick, 'tester', coalesce(give, false));
 end $$;

@@ -589,7 +589,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <div class="card acc-only" id="meCard" style="display:flex;align-items:center;gap:12px;margin-top:14px"></div>
     <div class="head"><h2>How it works</h2></div>
     <div class="card hiw"><b>15 minute, 1 hour and daily markets</b><p class="dim">Will the price finish this round above or below the price to beat? Pick 15 minutes, 1 hour or a whole day. For coins, the price to beat is the average price over the minute before the round starts, and the result is the average over its last minute, like Kalshi. Buy Up or Down. Each share pays $1 if you’re right. Sell early any time.</p></div>
-    <footer>Crypto Rush v7.5.2 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v7.5.3 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -1369,7 +1369,7 @@ function rAcc(){const B=$('accBox');B.classList.toggle('wide',accView==='admin')
     </div><div><div class="fsec" style="margin-top:16px"><b>Players</b><p class="dim" style="font-size:13px;margin:4px 0 8px">Give or take money, give the Tester badge, suspend for a while, or ban. Everything can be undone, and nothing is deleted. Banned players can’t play and are hidden from the leaderboards.</p>
     <input id="admQ" type="search" placeholder="Search nickname" autocomplete="off" style="width:100%"><div class="hint" id="admPH"></div><div id="admPL"><p class="dim">Loading…</p></div></div>
     </div></div><button class="link" id="admBack">Back to profile</button>`;
-    if(!me.is_admin){const h=B.querySelector('h2+p');if(h)h.textContent='Administrator tools. Only the owner can change administrators.';const a=$('admSt');a&&a.closest('.fsec').remove();const c=$('admCash');c&&c.closest('.pcols>div').remove()}
+    if(!me.is_admin){const h=B.querySelector('h2+p');if(h)h.textContent='Administrator tools. Only the owner can change administrators or give the Tester badge.';const a=$('admSt');a&&a.closest('.fsec').remove();const c=$('admCash');c&&c.closest('.pcols>div').remove()}
     let admOpen=null,admT=0;
     const loadSt=async()=>{try{const x=await rpc('admin_stats');const E=$('admSt');if(!E)return;const n=v=>(+v||0).toLocaleString('en-US');
       E.innerHTML=`<div><small>Online now</small><b>${n(x.live)}</b></div><div><small>Peak today</small><b>${n(x.peak_today)}</b></div><div><small>Registered</small><b>${n(x.registered)}</b></div>`;
@@ -1380,7 +1380,7 @@ function rAcc(){const B=$('accBox');B.classList.toggle('wide',accView==='admin')
       E.innerHTML=L.length?L.map(p=>`<div class="adp"><button class="top3" data-ap="${esc(p.nickname)}"><span><b>${esc(p.nickname)}</b>${pStat(p)}<small class="dim" style="display:block">Cash ${money(+p.cash,2)} · worth ${money(+p.value,2)}</small></span><span class="dim">${admOpen===p.nickname?'▲':'▼'}</span></button>${admOpen===p.nickname?`<div class="acts">
         <input id="apAmt" inputmode="decimal" placeholder="Amount, like 5000"><div class="btns" style="grid-template-columns:1fr 1fr"><button data-aa="give" class="hi">Give money</button><button data-aa="take">Remove money</button></div>
         <div class="dim" style="font-size:12px">Suspend for</div><div class="btns"><button data-as="1">1 hour</button><button data-as="24">1 day</button><button data-as="168">7 days</button><button data-as="0" ${p.suspended_until?'':'disabled'}>Lift</button></div>
-        <div class="btns" style="grid-template-columns:1fr">${p.tester?'<button data-at="0">🧪 Take Tester badge</button>':'<button data-at="1" class="hi">🧪 Give Tester badge</button>'}</div>
+        ${me.is_admin?`<div class="btns" style="grid-template-columns:1fr">${p.tester?'<button data-at="0">🧪 Take Tester badge</button>':'<button data-at="1" class="hi">🧪 Give Tester badge</button>'}</div>`:''}
         ${me.is_admin?`<div class="btns" style="grid-template-columns:1fr">${p.admin?'<button data-ar="0">Remove administrator</button>':'<button data-ar="1" class="hi">Make administrator (admin panel access)</button>'}</div>`:''}
         <div class="btns" style="grid-template-columns:1fr">${p.banned?'<button data-ab="0">Unban</button>':'<button data-ab="1" style="background:#ff5470;color:#fff">Ban</button>'}</div></div>`:''}</div>`).join(''):'<p class="dim">No players found.</p>'}catch(x){$('admPH').className='hint down';$('admPH').textContent=x.message}};
     const pAct=async(fn,args,msg)=>{try{await rpc(fn,args);$('admPH').className='hint up';$('admPH').textContent=msg;loadPl()}catch(x){$('admPH').className='hint down';$('admPH').textContent=x.message}};
