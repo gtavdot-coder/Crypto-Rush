@@ -14,6 +14,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Crypto Rush">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://zennddnmvnkjpkjsovmj.supabase.co" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#140d2b;--panel:#1f1640;--panel2:#2a1f55;--ink:#f3efff;--dim:#a99fcc;--line:#3a2e6b;--up:#21d07a;--down:#ff5470;--acc:#ffd23f;--acc-ink:#1a1200;--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right)}
@@ -28,7 +31,7 @@ h1,h2,h3{margin:0;line-height:1.15}
 h2{font-size:18px}
 .up{color:var(--up)}.down{color:var(--down)}.dim{color:var(--dim)}
 .num{font-variant-numeric:tabular-nums}
-:root{--wpc:url(wall-pc.jpg);--wph:url(wall-phone.jpg)}html.xmas{--wpc:url(wall-xmas-pc.jpg);--wph:url(wall-xmas-phone.jpg)}html.xmas .lgb,html.xmas .lgc,html.xmas .lgtab{width:auto}html.xmas #bjv .cd.bk::after{background-image:url(logo-coin-xmas.png)}html.xmas .lgb{height:56px!important;margin:-6px 0}
+:root{--wpc:url(wall-pc.webp);--wph:url(wall-phone.webp)}html.xmas{--wpc:url(wall-xmas-pc.webp);--wph:url(wall-xmas-phone.webp)}html.xmas .lgb,html.xmas .lgc,html.xmas .lgtab{width:auto}html.xmas #bjv .cd.bk::after{background-image:url(logo-coin-xmas.png)}html.xmas .lgb{height:56px!important;margin:-6px 0}
 .wall{position:fixed;inset:0;z-index:-1;pointer-events:none;background:#030805 var(--wpc) center/cover no-repeat}
 .wall::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,color-mix(in srgb,var(--bg) 62%,transparent) 0%,color-mix(in srgb,var(--bg) 80%,transparent) 70%,color-mix(in srgb,var(--bg) 92%,transparent) 100%)}
 @media(max-aspect-ratio:1/1){.wall{background-image:var(--wph)}}
@@ -69,14 +72,10 @@ body[data-tab=home] #v-home,body[data-tab=markets] #v-markets,body[data-tab=pred
 .head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 10px}
 .head:first-child{margin-top:4px}
 .link{background:transparent;color:var(--acc);padding:0;min-height:36px;font-size:14px}
-.hero{background:linear-gradient(150deg,#4a22b0 0%,#2a1566 55%,#1f1640 100%);border-radius:26px;padding:20px;position:relative;overflow:hidden}
-.hero small{color:#d9d1ff;font-size:14px}
-.hero .tot{font-size:clamp(38px,10vw,54px);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:4px 0 6px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{background:#ffffff18;border-radius:999px;padding:5px 12px;font-size:14px}
 .chip.rank{background:var(--acc);color:var(--acc-ink);font-weight:700}
 .prog{height:8px;border-radius:9px;background:#ffffff1c;margin-top:14px;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);border-radius:9px}
-.hero .nx{font-size:13px;color:#d9d1ff;margin-top:6px}
 .qa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
 .qa button{background:var(--panel);border-radius:18px;min-height:76px;display:grid;justify-items:center;align-content:center;gap:4px;font-size:13px;padding:8px}
 .qa svg{width:24px;height:24px;color:var(--acc)}
@@ -171,8 +170,6 @@ body[data-tab=home] #v-home,body[data-tab=markets] #v-markets,body[data-tab=pred
 html[data-theme]:not([data-theme=default]) .bar,html[data-theme]:not([data-theme=default]) .page .top{background:color-mix(in srgb,var(--bg) 93%,transparent)}
 html[data-theme]:not([data-theme=default]) .dact{background:color-mix(in srgb,var(--bg) 95%,transparent)}
 html[data-theme]:not([data-theme=default]) nav{background:color-mix(in srgb,var(--panel) 95%,transparent)}
-html[data-theme]:not([data-theme=default]) .hero{background:linear-gradient(150deg,color-mix(in srgb,var(--acc) 30%,var(--panel2)) 0%,var(--panel2) 55%,var(--panel) 100%)}
-html[data-theme]:not([data-theme=default]) .hero small,html[data-theme]:not([data-theme=default]) .hero .nx{color:color-mix(in srgb,var(--ink) 80%,var(--acc))}
 html[data-theme]:not([data-theme=default]) .rcard{background:linear-gradient(160deg,var(--panel),color-mix(in srgb,var(--bg) 70%,#000) 70%)}
 html[data-theme]:not([data-theme=default]) .slotv{background:radial-gradient(120% 80% at 50% 0%,var(--panel2) 0%,var(--bg) 60%)}
 html[data-theme]:not([data-theme=default]) #cTip{background:color-mix(in srgb,var(--panel2) 95%,transparent)}
@@ -332,6 +329,13 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
 .mk .top2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--dim)}
 .live{color:var(--down);font-weight:700;display:inline-flex;align-items:center;gap:5px}.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--down);animation:pl 2.4s ease-in-out infinite}
 @keyframes pl{50%{opacity:.55}}
+/* countdowns: slow steady 2 s pulse */
+.endt{animation:endp 2s ease-in-out infinite}@keyframes endp{50%{opacity:.45}}
+/* v8.6 performance: nothing animates on a closed page, long lists skip rows that are off screen, and phones drop the costly blur behind bars that are nearly solid anyway */
+:is(.page,.slotv):not(.on) :is(*,*::before,*::after){animation:none!important}
+.wall{will-change:transform;contain:strict}.mscene.tg::before{will-change:opacity}
+#list .row{content-visibility:auto;contain-intrinsic-size:auto 62px}#pAll .pa{content-visibility:auto;contain-intrinsic-size:auto 61px}
+@media(pointer:coarse){.bar,.page .top,.dact,nav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.bar,.page .top,.dact{background:var(--bg)!important}nav{background:#1b1338!important}html[data-theme]:not([data-theme=default]) nav{background:var(--panel)!important}}
 .tb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
 .tb small{display:block;font-size:11px;color:var(--dim);font-weight:700;letter-spacing:.02em}
 .tb b{font-size:clamp(16px,4.6vw,22px)}.tb .cd{text-align:end}.tb .cd b{color:var(--acc)}
@@ -355,7 +359,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
   #hBets[hidden],#pMine[hidden],#pHot[hidden],#pEv[hidden]{display:none}
   #hBets,#pMine,#pHot,#pEv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:start}
   #pHot{gap:14px}#pHot .mk{height:100%}
-  #pMine>.head,#hBets>.link,#hBets>.card,#pEv>:not(.gm){grid-column:1/-1}
+  #pMine>.fold,#pMine>.head,#hBets>.link,#hBets>.card,#pEv>:not(.gm){grid-column:1/-1}
   #pEv>.gm{margin-bottom:12px}
   #list,#pAll,#hHold,#mHold{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
   #act,#pRes{column-count:2;column-gap:28px}
@@ -531,7 +535,7 @@ body.hasmini .toast{bottom:198px}body.hasmini .slippill{bottom:calc(max(20px, en
 @keyframes actUp{0%{transform:translateY(0);opacity:0}6%{opacity:1}75%{opacity:.9}100%{transform:translateY(-240px);opacity:0}}
 @media (prefers-reduced-motion:reduce){#actF span{animation:actFade 4s linear forwards}@keyframes actFade{0%{opacity:1}100%{opacity:0}}}
 .cwrap #chart{margin-top:0}
-#cDot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--c,#21d07a);box-shadow:0 0 0 2px var(--bg);pointer-events:none}
+#cDot{position:absolute;left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--c,#21d07a);box-shadow:0 0 0 2px var(--bg);pointer-events:none}
 #cDot::after{content:"";position:absolute;inset:-6px;border-radius:50%;background:var(--c,#21d07a);opacity:.35;animation:cpulse 2.6s ease-out infinite}
 @keyframes cpulse{0%{transform:scale(.4);opacity:.45}100%{transform:scale(1.6);opacity:0}}
 #cTip{position:absolute;top:0;padding:6px 10px;border-radius:12px;background:#2a1f55f2;border:1px solid #ffffff1a;pointer-events:none;display:grid;gap:1px;font-size:12px;color:var(--dim);white-space:nowrap;box-shadow:0 6px 20px #0008;z-index:2}
@@ -611,14 +615,32 @@ body.hasmini .toast{bottom:198px}body.hasmini .slippill{bottom:calc(max(20px, en
 @keyframes calglow{50%{box-shadow:0 0 18px #ffd23f55}}
 @media (prefers-reduced-motion:reduce){.calg .cday.now{animation:none}}
 
+/* the wallet as the player's own credit card (JZ) */
+html body .wc{max-width:460px;width:100%;margin:0 auto;aspect-ratio:1.586;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(14px,4.4vw,20px) clamp(16px,5vw,22px);border-radius:20px;color:#fff;text-shadow:0 1px 1px #0009;
+  background:linear-gradient(115deg,transparent 28%,#ffffff24 43%,transparent 57%),radial-gradient(120% 130% at 100% 0%,color-mix(in srgb,var(--acc) 42%,transparent),transparent 56%),repeating-radial-gradient(circle at 110% 120%,#ffffff0a 0 1px,transparent 1px 13px),linear-gradient(140deg,color-mix(in srgb,var(--acc) 20%,var(--panel2)),color-mix(in srgb,var(--bg) 72%,#000) 78%);
+  border:1px solid #ffffff3d;box-shadow:inset 0 1px 0 #ffffff55,inset 0 -1px 0 #0008,0 16px 34px #000a}
+html body .wc small,html body .wcs small{display:block;font-size:11px;line-height:1.3;letter-spacing:.04em;color:#ffffffc4}
+.wct,.wcm,.wcx{display:flex;align-items:center;gap:10px}.wct,.wcx{justify-content:space-between}
+.wcb{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.08em;font-size:15px}.wcb img{height:26px;width:auto}
+.wcr{background:var(--acc);color:var(--acc-ink);text-shadow:none;font-weight:800;font-size:13px;border-radius:999px;padding:3px 12px}
+.wcc{width:46px;flex:none}.wcf{width:22px;flex:none;color:#ffffffb0}.wca{margin-left:auto;text-align:end}
+.wc .tot{font-weight:800;letter-spacing:-.02em;font-size:clamp(25px,7.6vw,36px);line-height:1.1;margin:0;white-space:nowrap}.wc .tot.lg{font-size:clamp(20px,6vw,30px)}.wc .tot.xl{font-size:clamp(16px,4.6vw,24px)}
+.wcn{font:700 clamp(15px,4.8vw,21px)/1 ui-monospace,Menlo,"Roboto Mono",monospace;letter-spacing:.09em;color:#ffffffdd;white-space:nowrap}
+.wcx{align-items:flex-end}.wcx b{display:block;font-size:15px;line-height:1.25}#hName{font-size:17px;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wcx>div:not(:first-child){flex:none}.wcp b{font-size:12px;border:1px solid #ffffff55;border-radius:7px;padding:2px 7px}
+.wcs{max-width:460px;width:100%;margin:12px auto 0;background:var(--panel);border:1px solid #ffffff1c;border-radius:18px;padding:12px 16px}.wcg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wcg b{font-size:clamp(14px,4.3vw,17px);white-space:nowrap}.wcs .prog{margin-top:10px}.wcs .nx{font-size:13px;color:var(--dim);margin-top:6px}
+@media(min-width:760px){.wcw{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:16px;align-items:stretch}.wcs{max-width:none;margin:0;display:flex;flex-direction:column;justify-content:center;padding:16px 24px}.wcg b{font-size:26px}}
+/* folding section headers */
+.fold{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:10px 0;padding:8px 14px;text-align:start;background:var(--panel);border:1px solid #ffffff1c;border-radius:16px;font-weight:400}
+.fold b{font-size:16px;margin-inline-end:auto}.fold span{font-size:13px;text-align:end}.fold span i{font-style:normal;color:var(--acc);font-weight:700;margin-inline-end:8px}.fold svg{width:20px;height:20px;flex:none;color:var(--acc);transition:transform .2s ease}.fold[aria-expanded=true] svg{transform:rotate(180deg)}
+#pBody{margin-bottom:18px}
+/* your guess next to Bitcoin's price now */
+.gvs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.gvs>div{background:var(--bg);border-radius:12px;padding:8px 12px}.gvs small{display:block;font-size:12px;color:var(--dim)}.gvs b{font-size:clamp(15px,4.6vw,20px)}.bet .gvs{grid-column:1/-1}
 /* Credit-card look for every card and window (JZ): metal gradient, soft diagonal sheen, thin edge, edge. */
 html body :is(.card,.mk,.bet,.gm,.gsec,.mv,.pc,.stats div,.lowcash,.mearn,.rows,.modal>div,.sheet .pan){
   background:linear-gradient(115deg,transparent 28%,#ffffff10 42%,transparent 56%),
     linear-gradient(145deg,color-mix(in srgb,var(--panel) 86%,#fff) 0%,var(--panel) 42%,color-mix(in srgb,var(--panel) 78%,#000) 100%);
   border:1px solid #ffffff1c;box-shadow:inset 0 1px 0 #ffffff1f,inset 0 -1px 0 #0000004d,0 8px 22px #00000059}
 html body .rows{background-image:linear-gradient(115deg,transparent 28%,#ffffff0c 42%,transparent 56%),linear-gradient(145deg,color-mix(in srgb,var(--panel) 86%,#fff) 0%,var(--panel) 42%,color-mix(in srgb,var(--panel) 78%,#000) 100%)}
-html body .hero{background:linear-gradient(115deg,transparent 30%,#ffffff1a 44%,transparent 58%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 38'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f6dc8a'/%3E%3Cstop offset='.5' stop-color='%23d4a73a'/%3E%3Cstop offset='1' stop-color='%23f1cf6b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1' y='1' width='48' height='36' rx='7' fill='url(%23g)' stroke='%238a6a1c' stroke-width='1.2'/%3E%3Cpath d='M1 13h14M1 25h14M35 13h14M35 25h14M15 1v36M35 1v36M15 19h20' stroke='%238a6a1c' stroke-width='1.2' fill='none'/%3E%3C/svg%3E") right 20px top 20px/46px auto no-repeat,
-  linear-gradient(150deg,color-mix(in srgb,var(--acc) 34%,var(--panel2)) 0%,var(--panel2) 55%,var(--panel) 100%);border:1px solid #ffffff26;box-shadow:inset 0 1px 0 #ffffff2a,0 12px 30px #0007}
 
 #bjv .pkseats{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0}
 #bjv .pks{min-height:0;padding:8px 4px}
@@ -642,8 +664,9 @@ html body .hero{background:linear-gradient(115deg,transparent 30%,#ffffff1a 44%,
 @media(max-width:480px){#bjv .pkboard{--cw:50px}#bjv .pkboard .cd+.cd{margin-left:4px}#bjv .pks .sn{font-size:10.5px}}
 
 /* Coin page: wallpaper behind it (JZ), but never inside the chart box */
-#detail{background:linear-gradient(color-mix(in srgb,var(--bg) 80%,transparent),color-mix(in srgb,var(--bg) 80%,transparent)),#030805 var(--wpc) center/cover no-repeat fixed}
-@media(max-aspect-ratio:1/1){#detail{background-image:linear-gradient(color-mix(in srgb,var(--bg) 80%,transparent),color-mix(in srgb,var(--bg) 80%,transparent)),var(--wph)}}
+/* the coin page wallpaper sits on its own fixed layer, so scrolling doesn't repaint it */
+#detail{background:#030805}#detail::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;will-change:transform;background:linear-gradient(color-mix(in srgb,var(--bg) 80%,transparent),color-mix(in srgb,var(--bg) 80%,transparent)),#030805 var(--wpc) center/cover no-repeat}
+@media(max-aspect-ratio:1/1){#detail::before{background-image:linear-gradient(color-mix(in srgb,var(--bg) 80%,transparent),color-mix(in srgb,var(--bg) 80%,transparent)),var(--wph)}}
 #detail .cwrap{background:var(--bg);border-radius:16px;box-shadow:0 0 0 1px #ffffff14,0 8px 22px #0006;padding:4px 0}
 /* Guess the close (JZ) */
 .gch2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}.gch2>div{background:#00000038;border-radius:16px;padding:10px 12px;min-width:0}
@@ -671,12 +694,17 @@ html body .hero{background:linear-gradient(115deg,transparent 30%,#ffffff1a 44%,
 <main class="wrap">
   <div id="banBar" class="banbar" hidden></div>
   <section class="view" id="v-home">
-    <div class="hero">
-      <small>Your wallet (play money)</small>
-      <div class="tot num" id="hTot">$10,000.00</div>
-      <div class="chips"><span class="chip rank" id="hRank">Rookie</span><span class="chip num" id="hPl">+$0.00 all time</span><span class="chip num" id="hCash">Cash $10,000.00</span></div>
+    <div class="wcw">
+    <div class="wc">
+      <div class="wct"><span class="wcb"><img class="wclg" src="logo.png" alt="" height="26">CRYPTO RUSH</span><span class="wcr" id="hRank">Rookie</span></div>
+      <div class="wcm"><svg class="wcc" viewBox="0 0 52 40" aria-hidden="true"><defs><linearGradient id="wcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#d9a93b"/><stop offset="1" stop-color="#a8761b"/></linearGradient></defs><rect x="1" y="1" width="50" height="38" rx="7" fill="url(#wcg)" stroke="#7a5410"/><path d="M1 14h15m20 0h15M1 26h15m20 0h15M16 1v38M36 1v38M16 14h20v12H16z" fill="none" stroke="#7a5410" stroke-width="1.2" opacity=".7"/></svg><svg class="wcf" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6a8 8 0 0 1 0 12M12 4a11 11 0 0 1 0 16M16 2a14 14 0 0 1 0 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <div class="wca"><small>Your wallet</small><div class="tot num" id="hTot">$10,000.00</div></div></div>
+      <div class="wcn" id="hNum" aria-hidden="true">•••• •••• •••• 0000</div>
+      <div class="wcx"><div><small>Cardholder</small><b id="hName">Guest player</b></div><div id="hSinceW" hidden><small>Member since</small><b id="hSince"></b></div><div class="wcp"><b>Play money</b></div></div>
+    </div>
+    <div class="wcs"><div class="wcg"><div><small>Cash</small><b class="num" id="hCash">$10,000.00</b></div><div><small>All time</small><b class="num" id="hPl">+$0.00</b></div></div>
       <div class="prog"><i id="hProg" style="width:0"></i></div>
-      <div class="nx" id="hNext"></div>
+      <div class="nx" id="hNext"></div></div>
     </div>
     <button class="lowcash" id="lowCash" hidden><span>🎁</span><span><b>Low on cash?</b><small>Spin free in Rush Slots. Winnings are yours to keep.</small></span></button>
     <div class="qa">
@@ -708,11 +736,12 @@ html body .hero{background:linear-gradient(115deg,transparent 30%,#ffffff1a 44%,
     <div id="pPrice">
     <div id="pRush"></div>
     <div id="pRL"></div>
-    <div class="head"><h2 id="pH">15 minute markets</h2><span class="dim num" style="font-size:13px" id="pWin"></span></div>
+    <div id="pBody">
     <div class="prow" id="pHot"></div>
     <div class="head"><h2>Every coin and stock</h2><span class="dim" style="font-size:13px">Same round, Up or Down</span></div>
     <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="pq" type="search" placeholder="Search any coin or stock…" aria-label="Search coins and stocks" autocomplete="off"></label>
     <div class="card" style="padding:4px 12px" id="pAll"></div>
+    </div>
     <div class="head"><h2>Recent results</h2><button class="link" data-go="mine">All activity</button></div>
     <div class="card" style="padding:4px 14px" id="pRes"></div>
     </div>
@@ -736,7 +765,7 @@ html body .hero{background:linear-gradient(115deg,transparent 30%,#ffffff1a 44%,
     <label class="actsel"><span class="dim">Show</span><select id="actSel" aria-label="Show recent transactions"><option value="all">All transactions</option><option value="ud">Up / Down</option><option value="trade">Stocks &amp; coins</option><option value="nfl">NFL</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cfb">College football</option><option value="cbb">College basketball</option><option value="mlb">MLB</option><option value="soc">Soccer</option><option value="wx">Weather</option><option value="race">Races</option><option value="parlay">Parlays</option><option value="duel">Duels</option><option value="guess">Guess the close</option><option value="slot">Slots</option></select></label>
     <div class="card" style="padding:4px 14px" id="act"></div>
     </details>
-    <footer>Crypto Rush v8.5 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v8.6 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -984,7 +1013,7 @@ html body .hero{background:linear-gradient(115deg,transparent 30%,#ffffff1a 44%,
 
 <script>
 /* JZ: Christmas wallpaper through Dec 26 (Central), then the normal one comes back by itself */
-if(new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'})<='2026-12-26'){document.documentElement.classList.add('xmas');document.querySelectorAll('.lgb').forEach(e=>e.src='banner-xmas.png');document.querySelectorAll('.lgc').forEach(e=>e.src='logo-xmas.png');document.querySelectorAll('.lgtab').forEach(e=>e.src='logo-coin-xmas.png')}
+if(new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'})<='2026-12-26'){document.documentElement.classList.add('xmas');document.querySelectorAll('.lgb').forEach(e=>e.src='banner-xmas.png');document.querySelectorAll('.lgc,.wclg').forEach(e=>e.src='logo-xmas.png');document.querySelectorAll('.lgtab').forEach(e=>e.src='logo-coin-xmas.png')}
 function LGC(){return document.documentElement.classList.contains('xmas')?'logo-coin-xmas.png':'logo-coin.png'}
 {const d=document.getElementById('actD');if(d){try{d.open=localStorage.getItem('cryptoRush.actOpen')==='1'}catch(e){}d.addEventListener('toggle',()=>{try{localStorage.setItem('cryptoRush.actOpen',d.open?'1':'0')}catch(e){}})}}
 {
@@ -1049,13 +1078,16 @@ const RANKS=[[0,'Bag holder'],[START,'Rookie'],[12500,'Trader'],[20000,'Shark'],
 let st={cash:START,hold:{},hist:[],bonus:'',sel:'BTC',side:'buy',tf:0,tab:'home',cat:'all',bets:[],betLog:[],dir:'hi',af:'all',pf:'price',eb:[],ebLog:[]};
 let mode='wait',detailOpen=false,sheetMode='';
 const $=i=>document.getElementById(i);
-const money=(v,d)=>{const a=Math.abs(v);d=d??(a>=1?2:a>=.01?4:8);return (v<0?'-$':'$')+a.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
+/* number and date formatters are slow to build, so each one is made once and reused */
+const FM={},nf=(lo,hi)=>FM['n'+lo+'_'+hi]||(FM['n'+lo+'_'+hi]=new Intl.NumberFormat('en-US',{minimumFractionDigits:lo,maximumFractionDigits:hi}));
+const dfm=(k,t,o,l)=>{const d=new Date(t);return isNaN(d)?'Invalid Date':(FM[k]||(FM[k]=new Intl.DateTimeFormat(l||[],o))).format(d)};
+const money=(v,d)=>{const a=Math.abs(v);d=d??(a>=1?2:a>=.01?4:8);return (v<0?'-$':'$')+nf(d,d).format(a)};
 const sgn=v=>(v>=0?'+':'-')+money(Math.abs(v),2);
 const pct=v=>(v>=0?'+':'')+v.toFixed(2)+'%';
-const qty=v=>v.toLocaleString('en-US',{maximumFractionDigits:v>=1000?0:v>=1?4:8});
+const qty=v=>nf(0,v>=1000?0:v>=1?4:8).format(v);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-const clock=t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
-const when=t=>new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const clock=t=>dfm('hm',t,{hour:'numeric',minute:'2-digit'});
+const when=t=>dfm('when',t,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 const chg=c=>c.open&&c.price?(c.price/c.open-1)*100:null;
 const ic=(c,sz)=>`<span class="ic" style="background:${c.c}${sz?';width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz/3.3)+'px':''}">${c.s.slice(0,4)}</span>`;
 
@@ -1085,26 +1117,27 @@ const tableMoney=()=>online()?held.pk+held.bj:0;
 const sideHeld=()=>online()?V5.side.reduce((a,x)=>a+(x.status==='active'||(x.status==='pending'&&x.mine)?+x.amount:0),0):0;
 function invested(){let v=tableMoney()+sideHeld()+gcHeld();for(const s in st.hold)if(st.hold[s].q>0)v+=st.hold[s].cost||0;for(const b of st.bets)v+=b.stake;for(const b of st.eb)v+=b.stake;if(online()){for(const p of V5.parlays)if(p.status==='open')v+=+p.stake;for(const d of V5.duels)if(d.status==='active'||(d.status==='pending'&&d.mine_sent))v+=+d.wager}return v}
 function liveWorth(){let w=worth();for(const b of st.bets){if(M[b.s]?.price)w+=cashValue(b)-b.stake}for(const b of st.eb){const v=eWorth(b);if(v!=null)w+=v-b.stake}return w}
-function rTop(){$('lowCash').hidden=!(st.cash<100);const w=liveWorth(),pl=w-START,iv=invested();const nar=innerWidth<480,big=Math.max(st.cash,Math.abs(pl))>=1e5;$('wTot').textContent=money(st.cash,nar&&big?0:2);$('wIn').hidden=!(iv>=.005);$('wIn').textContent='('+money(iv,iv>=1000||(nar&&big&&iv>=100)?0:2)+')';$('wal').title=`Cash ${money(st.cash,2)} · put in ${money(iv,2)} · total value ${money(w,2)}`;$('wPl').textContent=nar&&big?(pl>=0?'+':'−')+money(Math.abs(pl),0):sgn(pl);$('wPl').className='num '+(pl>=0?'up':'down');
-  const n=st.bets.length+st.eb.length;$('bBadge').hidden=!n;$('bBadge').textContent=n}
+/* only touch the page when a value really changed: tx.id = text, cx.id = class */
+const tx=new Proxy({},{set(_,k,v){const e=$(k);v=v==null?'':String(v);if(e.textContent!==v)e.textContent=v;return true}}),cx=new Proxy({},{set(_,k,v){const e=$(k);if(e.className!==v)e.className=v;return true}});
+function rTop(){$('lowCash').hidden=!(st.cash<100);const w=liveWorth(),pl=w-START,iv=invested();const nar=innerWidth<480,big=Math.max(st.cash,Math.abs(pl))>=1e5;tx.wTot=money(st.cash,nar&&big?0:2);$('wIn').hidden=!(iv>=.005);tx.wIn='('+money(iv,iv>=1000||(nar&&big&&iv>=100)?0:2)+')';$('wal').title=`Cash ${money(st.cash,2)} · put in ${money(iv,2)} · total value ${money(w,2)}`;tx.wPl=nar&&big?(pl>=0?'+':'−')+money(Math.abs(pl),0):sgn(pl);cx.wPl='num '+(pl>=0?'up':'down');
+  const n=st.bets.length+st.eb.length;$('bBadge').hidden=!n;tx.bBadge=n}
 function rHome(){const w=liveWorth(),pl=w-START,ri=rankOf(w),nx=RANKS[ri+1];rV5Home();
-  $('hTot').textContent=money(w,2);$('hRank').textContent=RANKS[ri][1];$('hPl').textContent=sgn(pl)+' all time';$('hCash').textContent='Cash '+money(st.cash,2);
-  if(nx){const a=RANKS[ri][0],p=Math.max(0,Math.min(100,(w-a)/(nx[0]-a)*100));$('hProg').style.width=p+'%';$('hNext').textContent=`${money(nx[0]-w,2)} more to reach ${nx[1]}`}else{$('hProg').style.width='100%';$('hNext').textContent='Top rank reached'}
+  tx.hTot=money(w,2);tx.hRank=RANKS[ri][1];const dg=w>=1e6?0:2;tx.hPl=(pl>=0?'+':'-')+money(Math.abs(pl),dg);cx.hPl='num '+(pl>=0?'up':'down');tx.hCash=money(st.cash,dg);$('hTot').classList.toggle('lg',w>=1e6);$('hTot').classList.toggle('xl',w>=1e8);
+  {const on=online(),nm=on?me.nickname:'Guest player';tx.hName=nm;let x=7;for(const ch of nm)x=(x*31+ch.codePointAt(0))%10000;tx.hNum='•••• •••• •••• '+String(x).padStart(4,'0');
+    const d=on&&me.created_at?new Date(me.created_at):null;$('hSinceW').hidden=!d||isNaN(d);if(d&&!isNaN(d))tx.hSince=String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getFullYear()).slice(2)}
+  if(nx){const a=RANKS[ri][0],p=Math.max(0,Math.min(100,(w-a)/(nx[0]-a)*100));$('hProg').style.width=p+'%';tx.hNext=`${money(nx[0]-w,2)} more to reach ${nx[1]}`}else{$('hProg').style.width='100%';tx.hNext='Top rank reached'}
   rWheel();
-  {const all=st.bets.map(b=>betCard(b,1)).concat(st.eb.map(b=>eCard(b,1))).concat(V5.parlays.filter(p=>p.status==='open').map(p=>parlayCard(p,1)));if(gcOpenMine())all.unshift(gcMini());$('hBets').innerHTML=all.length?all.slice(0,3).join('')+(all.length>3?`<button class="link" data-go="predict">${all.length-3} more open</button>`:''):'<div class="card"><p class="empty" style="margin:0">No open positions. Try a 15 min market, a game or the weather.</p></div>'}
+  {const all=st.bets.map(b=>betCard(b,1)).concat(st.eb.map(b=>eCard(b,1))).concat(V5.parlays.filter(p=>p.status==='open').map(p=>parlayCard(p,1)));if(gcOpenMine())all.unshift(gcMini());setHTML($('hBets'),all.length?all.slice(0,3).join('')+(all.length>3?`<button class="link" data-go="predict">${all.length-3} more open</button>`:''):'<div class="card"><p class="empty" style="margin:0">No open positions. Try a 15 min market, a game or the weather.</p></div>')}
   const mv=ALL.map(a=>M[a[0]]).filter(c=>chg(c)!=null).sort((a,b)=>Math.abs(chg(b))-Math.abs(chg(a))).slice(0,8);
-  $('movers').innerHTML=mv.length?mv.map(c=>{const ch=chg(c);return `<button class="mv" data-s="${c.s}">${ic(c,30)}<b>${c.n}</b><span class="num">${money(c.price)}</span><span class="num ${ch>=0?'up':'down'}">${pct(ch)}</span>${spark(c,'sp')}</button>`}).join(''):'<p class="empty">Waiting for prices…</p>';
-  $('hHold').innerHTML=holdRows(4)||'<p class="empty" style="padding:8px">Nothing yet. Open Markets and buy something.</p>'}
+  setHTML($('movers'),mv.length?mv.map(c=>{const ch=chg(c);return `<button class="mv" data-s="${c.s}">${ic(c,30)}<b>${c.n}</b><span class="num">${money(c.price)}</span><span class="num ${ch>=0?'up':'down'}">${pct(ch)}</span>${spark(c,'sp')}</button>`}).join(''):'<p class="empty">Waiting for prices…</p>');
+  setHTML($('hHold'),holdRows(4)||'<p class="empty" style="padding:8px">Nothing yet. Open Markets and buy something.</p>')}
 function holdRows(max){const r=Object.entries(st.hold).filter(([s,h])=>h.q>0&&M[s]);r.sort((a,b)=>b[1].q*M[b[0]].price-a[1].q*M[a[0]].price);
   return r.slice(0,max||99).map(([s,h])=>{const c=M[s],v=h.q*c.price,g=v-h.cost;return `<button class="row" data-s="${s}">${ic(c)}<span class="n"><b>${c.n}</b><span class="num">${qty(h.q)} ${s}</span></span>${spark(c,'sp')}<span class="p num"><b>${money(v,2)}</b><span class="${g>=0?'up':'down'}">${sgn(g)}</span></span></button>`}).join('')}
 function rMarkets(){const q=$('q').value.trim().toLowerCase();
-  $('cats').innerHTML=CATS.map(([k,l])=>`<button data-cat="${k}" aria-pressed="${st.cat===k}">${l}</button>`).join('');
+  setHTML($('cats'),CATS.map(([k,l])=>`<button data-cat="${k}" aria-pressed="${st.cat===k}">${l}</button>`).join(''));
   const list=ALL.filter(a=>(st.cat==='all'||q||(st.cat==='held'?st.hold[a[0]]:a[4]===st.cat||(st.cat==='metals'&&a[0]==='PAXG')))&&matchQ(a,q)&&shown(a)).map(a=>M[a[0]]);const nl=q?notListed(q):[];
-  $('mCount').textContent=list.length+(list.length===1?' market':' markets');
-  $('list').innerHTML=list.length?list.map(c=>row(c,c.s+(c.stock?' · stock':'')+(st.hold[c.s]?' · owned':'')+(simSet.has(c.s)?' · practice':''))).join(''):`<p class="empty">${st.cat==='held'&&!q?'You don’t own anything yet.':'No markets match.'}</p>`;
-  if(nl.length)$('list').insertAdjacentHTML(q&&list.length?'beforeend':'beforeend',`<p class="dim" style="font-size:13px;padding:8px 4px">${nl.map(esc).join(', ')} ${nl.length>1?'aren’t':'isn’t'} in the game because the free live price feed doesn’t carry ${nl.length>1?'them':'it'}.</p>`)}
-{const RM=matchMedia('(prefers-reduced-motion:reduce)');const pulse=()=>{if(RM.matches)return;for(const e of document.querySelectorAll('.endt')){if(e._a)continue;try{e._a=e.animate([{opacity:1},{opacity:.45},{opacity:1}],{duration:2000,iterations:Infinity,easing:'ease-in-out'});e._a.startTime=0}catch(x){e._a=1}}};
- new MutationObserver(pulse).observe(document.body,{childList:true,subtree:true});setInterval(pulse,500)}
+  tx.mCount=list.length+(list.length===1?' market':' markets');
+  const rw=list.map(c=>row(c,c.s+(c.stock?' · stock':'')+(st.hold[c.s]?' · owned':'')+(simSet.has(c.s)?' · practice':'')));if(rw.length&&!nl.length)setRows($('list'),rw);else setHTML($('list'),(rw.length?rw.join(''):`<p class="empty">${st.cat==='held'&&!q?'You don’t own anything yet.':'No markets match.'}</p>`)+(nl.length?`<p class="dim" style="font-size:13px;padding:8px 4px">${nl.map(esc).join(', ')} ${nl.length>1?'aren’t':'isn’t'} in the game because the free live price feed doesn’t carry ${nl.length>1?'them':'it'}.</p>`:''))}
 function betCard(b,link){const c=M[b.s],l=Math.max(0,b.end-Date.now()),BL=b.len||BET_MS,cur=c?.price||b.p0,w=cur===b.p0?null:(b.dir==='hi')===(cur>b.p0);
   const n=bShares(b);
   return `<div class="bet${link?' tapc':''}"${link?` data-s="${b.s}" data-tf0="1" role="button" tabindex="0" aria-label="Open ${b.s} ${rlName(BL)} market"`:''}${link?` data-rl="${BL}"`:''}><b>${b.s} ${rlName(BL)}${b.rush?'<span class="rushchip">⚡</span>':''}${sqChip('sym:'+b.s)} · <span class="${b.dir==='hi'?'up':'down'}">${b.dir==='hi'?'Up':'Down'}</span> · ${money(b.stake,2)}</b><span class="tm num endt">${dur(l)}</span><span class="num dim">${n.toFixed(1)} shares${b.cents?' at '+b.cents+'¢':''} · pays ${money(n,2)} if right</span><span class="${w===null?'dim':w?'up':'down'}" style="text-align:end;font-weight:700">${w===null?'Even':w?'Winning':'Losing'}</span><span class="num dim">To beat ${money(b.p0)} · now ${money(cur)}</span><span></span><span class="bar2"><i style="width:${(1-l/BL)*100}%"></i></span><button class="co num" data-co="${b.id}">Sell now for ${money(cashValue(b),2)}</button></div>`}
@@ -1119,52 +1152,71 @@ function rPMine(){const E=$('pMine');if(!E)return;const ee=b=>{const e=eP(b),g=e
   for(const p of V5.parlays)if(p.status==='open')all.push([9e15,parlayCard(p,1)]);
   if(gcOpenMine()&&st.pf!=='guess')all.push([Date.parse(GC.end_at),gcMini()]);   // its own page already shows it
   all.sort((a,b)=>a[0]-b[0]);const nOpen=(gcOpenMine()&&st.pf!=='guess'?1:0)+st.bets.length+st.eb.length+V5.parlays.filter(p=>p.status==='open').length;
-  setHTML(E,all.length?`<div class="head" style="margin-top:4px"><h2>Your active predictions</h2><span class="dim" style="font-size:13px">${nOpen} open</span></div>`+all.map(x=>x[1]).join(''):'')}
-function rPredict(){rPF();rPMine();if(st.pf==='parlay'){rParlays();return}if(st.pf==='guess'){rGuess();return}if(st.pf!=='price'){rEv();return}setHTML($('pRush'),rushBar());setHTML($('pRL'),rlChips('pRLc'));$('pH').textContent=RL()===BET_MS?'15 minute markets':RL()===3600000?'1 hour markets':'Daily markets';$('pWin').textContent=(RL()>=86400000?'':'Round ')+win(Date.now());
-  $('pHot').innerHTML=HOT.map(s=>`<div class="mk" style="margin:0">${mkCard(M[s],1)}</div>`).join('');
+  setHTML(E,all.length?foldBar('mine',!FOLD.mine,'Your predictions',nOpen+' open')+(FOLD.mine?'':all.map(x=>x[1]).join('')):'')}
+/* sections that fold away (JZ): your predictions, and the 15 minute, 1 hour and daily markets. Remembered on this device. */
+let FOLD={};try{FOLD=JSON.parse(localStorage.getItem('cryptoRush.fold')||'{}')||{}}catch(e){}
+function setFold(k,v){FOLD[k]=v;try{localStorage.setItem('cryptoRush.fold',JSON.stringify(FOLD))}catch(e){}}
+const foldBar=(k,open,title,side)=>`<button class="fold" data-fold="${k}" aria-expanded="${open}"><b>${title}</b><span class="dim num">${side}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+function rUD(){const E=$('pRL'),B=$('pBody'),o=st.rl,cur=RL();
+  RLS.forEach(([ms])=>{let d=$('fd'+ms);if(!d){d=document.createElement('div');d.id='fd'+ms;E.appendChild(d)}st.rl=ms;const open=!FOLD.ud&&ms===cur,n=st.bets.filter(b=>(b.len||BET_MS)===ms).length;
+    let side;try{side=open||ms>=86400000?win(Date.now()).replace(/\s?([AP]M) – (.*\1)$/,' – $2'):'Ends in '+left();if(n&&!open)side=`<i>${n} open</i>`+side}finally{st.rl=o}
+    setHTML(d,foldBar(ms,open,ms===BET_MS?'15 minute markets':ms===3600000?'1 hour markets':'Daily markets',side));
+    if(open&&d.nextSibling!==B)d.after(B)});
+  B.hidden=!!FOLD.ud}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fold]');if(!b)return;const k=b.dataset.fold;
+  if(k==='mine')setFold('mine',!FOLD.mine);else{const ms=+k,isOpen=!FOLD.ud&&RL()===ms;setFold('ud',isOpen);if(!isOpen){st.rl=ms;save()}}
+  const y=b.getBoundingClientRect().top;renderAll(true);const n=document.querySelector(`[data-fold="${k}"]`);if(n)scrollBy(0,n.getBoundingClientRect().top-y)});
+function rPredict(){rPF();rPMine();if(st.pf==='parlay'){rParlays();return}if(st.pf==='guess'){rGuess();return}if(st.pf!=='price'){rEv();return}setHTML($('pRush'),rushBar());rUD();if(!FOLD.ud){
+  setRows($('pHot'),HOT.map(s=>`<div class="mk" style="margin:0">${mkCard(M[s],1)}</div>`));
   const pq=($('pq').value||'').trim().toLowerCase(),pl=ALL.filter(a=>(pq||!HOT.includes(a[0]))&&matchQ(a,pq)&&shown(a)),pnl=pq?notListed(pq):[];
-  setHTML($('pAll'),(pl.length?'':'<p class="empty">No coins or stocks match.</p>')+(pnl.length?`<p class="dim" style="font-size:13px;padding:8px 0">${pnl.map(esc).join(', ')} ${pnl.length>1?'aren’t':'isn’t'} in the game because the free live price feed doesn’t carry ${pnl.length>1?'them':'it'}.</p>`:'')+pl.map(a=>{const c=M[a[0]];if(!c.price)return `<div class="pa"><button class="pn" data-s="${c.s}" data-tf0="1">${ic(c,30)}<b>${c.s}</b></button><span class="dim" style="grid-column:2/4;text-align:end;font-size:13px">Waiting for price…</span></div>`;const k=cents(c);
-    return `<div class="pa"><button class="pn" data-s="${c.s}" data-tf0="1">${ic(c,30)}<span><b>${c.s}</b><small class="dim num">${Math.round(k.p*100)}% up</small></span></button><button class="u" data-bet="${c.s}" data-d="hi">Up ${k.up}¢</button><button class="d" data-bet="${c.s}" data-d="lo">Down ${k.dn}¢</button></div>`}).join(''));
+  const pr=pl.map(a=>{const c=M[a[0]];if(!c.price)return `<div class="pa"><button class="pn" data-s="${c.s}" data-tf0="1">${ic(c,30)}<b>${c.s}</b></button><span class="dim" style="grid-column:2/4;text-align:end;font-size:13px">Waiting for price…</span></div>`;const k=cents(c);
+    return `<div class="pa"><button class="pn" data-s="${c.s}" data-tf0="1">${ic(c,30)}<span><b>${c.s}</b><small class="dim num">${Math.round(k.p*100)}% up</small></span></button><button class="u" data-bet="${c.s}" data-d="hi">Up ${k.up}¢</button><button class="d" data-bet="${c.s}" data-d="lo">Down ${k.dn}¢</button></div>`});if(pr.length&&!pnl.length)setRows($('pAll'),pr);else setHTML($('pAll'),(pl.length?'':'<p class="empty">No coins or stocks match.</p>')+(pnl.length?`<p class="dim" style="font-size:13px;padding:8px 0">${pnl.map(esc).join(', ')} ${pnl.length>1?'aren’t':'isn’t'} in the game because the free live price feed doesn’t carry ${pnl.length>1?'them':'it'}.</p>`:'')+pr.join(''))}
   
-  $('pRes').innerHTML=st.betLog.length?st.betLog.slice(0,5).map(actBet).join(''):'<p class="empty">Results show up here when a round ends.</p>'}
+  setHTML($('pRes'),st.betLog.length?st.betLog.slice(0,5).map(actBet).join(''):'<p class="empty">Results show up here when a round ends.</p>')}
 function actBet(b){const net=b.pay-b.stake,lab=b.res==='win'?'Won':b.res==='lose'?'Lost':b.res==='cashout'?'Sold early':'Even';
   return `<div class="act" data-rc="b:${b.id}" role="button" tabindex="0"><span><b>${b.s} ${rlName(b.len)} ${b.dir==='hi'?'Up':'Down'}</b> · ${money(b.stake,2)}<br><span class="dim num" style="font-size:13px">${money(b.p0)} → ${money(b.p1)} · ${when(b.end)}</span></span><span class="r num ${net>0?'up':net<0?'down':'dim'}">${lab}<br>${b.res==='push'?'':sgn(net)}</span></div>`}
 let SPH=null,SPHat=0;function slotHist(){if(online()&&sb&&sb.from&&Date.now()-SPHat>30000){SPHat=Date.now();sb.from('spins').select('bet,pay,kind,at').order('at',{ascending:false}).limit(40).then(({data})=>{if(data){SPH=data;rMine()}})}
   return (SPH||[]).map(x=>{const t=Date.parse(x.at),net=+x.pay-(x.kind==='cash'?+x.bet:0);return [t,`<div class="act"><span><b class="${net>0?'up':net<0?'down':''}">${+x.pay>0?'Won':'Spin'}</b> slots${x.kind!=='cash'?' · free spin':''}<br><span class="dim num" style="font-size:13px">${money(+x.bet,2)} spin · ${when(t)}</span></span><span class="r num ${net>0?'up':net<0?'down':''}">${sgn(net)}</span></div>`]})}
 function actTrade(h){return `<div class="act"><span><b class="${h.side==='buy'?'up':'down'}">${h.side==='buy'?'Bought':'Sold'}</b> ${qty(h.q)} ${h.s}<br><span class="dim num" style="font-size:13px">at ${money(h.p)} · ${when(h.t)}</span></span><span class="r num">${money(h.usd,2)}</span></div>`}
 function rMine(){const w=liveWorth(),pl=w-START;$('reset').hidden=!bankrupt();let hv=0;for(const s in st.hold)hv+=st.hold[s].q*(M[s]?.price||0);const ch=tableMoney(),bv=Math.max(0,w-st.cash-hv-ch);
-  $('mTot').textContent=money(w,2);$('mPl').innerHTML=`<span class="${pl>=0?'up':'down'}">${sgn(pl)}</span> <span class="dim">since you started with ${money(START,0)}</span>`;
+  tx.mTot=money(w,2);setHTML($('mPl'),`<span class="${pl>=0?'up':'down'}">${sgn(pl)}</span> <span class="dim">since you started with ${money(START,0)}</span>`);
   const parts=[['Cash',st.cash,'#a99fcc'],['Holdings',hv,'#21d07a'],['Open positions',bv,'#ffd23f']];if(ch>0)parts.push(['Card tables',ch,'#3fd5ff']);
-  $('alloc').innerHTML=parts.map(([,v,c])=>`<i style="width:${w>0?v/w*100:0}%;background:${c}"></i>`).join('');
-  $('legend').innerHTML=parts.map(([l,v,c])=>`<span class="num" style="--c:${c}">${l} ${money(v,2)}</span>`).join('');
-  $('mHold').innerHTML=holdRows()||'<p class="empty" style="padding:8px">You don’t own anything yet.</p>';
+  setHTML($('alloc'),parts.map(([,v,c])=>`<i style="width:${w>0?v/w*100:0}%;background:${c}"></i>`).join(''));
+  setHTML($('legend'),parts.map(([l,v,c])=>`<span class="num" style="--c:${c}">${l} ${money(v,2)}</span>`).join(''));
+  setHTML($('mHold'),holdRows()||'<p class="empty" style="padding:8px">You don’t own anything yet.</p>');
   const F0=localStorage.getItem('cryptoRush.af')||st.af,F=['all','ud','trade','nfl','nba','nhl','cfb','cbb','mlb','soc','wx','race','parlay','duel','guess','slot'].includes(F0)?F0:'all',A=k=>F==='all'||F===k;if($('actSel').value!==F)$('actSel').value=F;
   const items=[];if(A('trade'))st.hist.forEach(h=>items.push([h.t,actTrade(h)]));if(A('ud'))st.betLog.forEach(b=>items.push([b.end,actBet(b)]));st.ebLog.forEach(b=>{if(A(b.kind))items.push([b.end,actE(b)])});
   if(A('parlay'))V5.parlays.filter(x=>x.status!=='open').forEach(x=>{const net=(+x.pay||0)-x.stake;items.push([Date.parse(x.closed_at||x.placed_at),`<div class="act"><span><b class="${x.status==='win'?'up':x.status==='lose'?'down':''}">${x.status==='win'?'Won':x.status==='lose'?'Lost':'Even'}</b> ${(x.legs||[]).length}-pick parlay<br><span class="dim num" style="font-size:13px">${money(+x.stake,2)} in · ×${(+x.mult).toFixed(2)} · ${when(Date.parse(x.closed_at||x.placed_at))}</span></span><span class="r num ${net>=0?'up':'down'}">${sgn(net)}</span></div>`])});
   if(A('duel'))V5.duels.filter(d=>d.status==='done').forEach(d=>{const t=Date.parse(d.end||d.created);items.push([t,`<div class="act"><span><b class="${d.won===true?'up':d.won===false?'down':''}">${d.won===true?'Won':d.won===false?'Lost':'Tied'}</b> duel vs ${esc(d.them)}<br><span class="dim num" style="font-size:13px">${money(+d.wager,0)} wager · ${when(t)}</span></span><span class="r num ${d.won===true?'up':d.won===false?'down':''}">${d.won===true?'+'+money(+d.wager,2):d.won===false?'-'+money(+d.wager,2):'$0.00'}</span></div>`])});
   if(A('guess')&&online()&&GC)(GC.log||[]).forEach(x=>items.push([Date.parse(x.at),gcAct(x)]));
   if(A('slot'))slotHist().forEach(x=>items.push(x));
-  items.sort((a,b)=>b[0]-a[0]);$('act').innerHTML=items.length?items.slice(0,40).map(i=>i[1]).join(''):'<p class="empty">No activity yet.</p>'}
-function rDetail(){if(!detailOpen)return;document.documentElement.classList.add('lockscroll');const c=M[st.sel],ch=chg(c),h=st.hold[c.s];
-  $('dTitle').textContent=c.s;$('dIc').style.background=c.c;$('dIc').textContent=c.s.slice(0,4);
-  $('dName').textContent=c.n;$('dSub').textContent=(c.stock?'Stock · tokenized share price':'Crypto')+(simSet.has(c.s)?' · practice price':'');
-  $('dPrice').textContent=c.price?money(c.price):'—';{const tg0=c.price?target(c):0,S=$('dStrip');S.hidden=!tg0;if(tg0){const k=cents(c);S.innerHTML=`<span>To beat <b>${money(tg0)}</b></span><span>Ends in <b class="cd endt">${left()}</b></span><span>${rlName(RL())} · <b class="${k.p>=.5?'up':'down'}">${Math.round(k.p*100)}% up</b></span>`;$('dPredict').textContent=`Up ${k.up}¢ · Down ${k.dn}¢`}else $('dPredict').textContent='Up / Down'}$('dCh').textContent=ch==null?'':pct(ch)+' today';$('dCh').className='num '+(ch==null?'':ch>=0?'up':'down');
+  items.sort((a,b)=>b[0]-a[0]);setHTML($('act'),items.length?items.slice(0,40).map(i=>i[1]).join(''):'<p class="empty">No activity yet.</p>')}
+function rDetail(){if(!detailOpen)return;const c=M[st.sel],ch=chg(c),h=st.hold[c.s];
+  tx.dTitle=c.s;$('dIc').style.background=c.c;tx.dIc=c.s.slice(0,4);
+  tx.dName=c.n;tx.dSub=(c.stock?'Stock · tokenized share price':'Crypto')+(simSet.has(c.s)?' · practice price':'');
+  tx.dPrice=c.price?money(c.price):'—';{const tg0=c.price?target(c):0,S=$('dStrip');S.hidden=!tg0;if(tg0){const k=cents(c);setHTML(S,`<span>To beat <b>${money(tg0)}</b></span><span>Ends in <b class="cd endt">${left()}</b></span><span>${rlName(RL())} · <b class="${k.p>=.5?'up':'down'}">${Math.round(k.p*100)}% up</b></span>`);tx.dPredict=`Up ${k.up}¢ · Down ${k.dn}¢`}else tx.dPredict='Up / Down'}tx.dCh=ch==null?'':pct(ch)+' today';cx.dCh='num '+(ch==null?'':ch>=0?'up':'down');
   const g=h?h.q*c.price-h.cost:0;
   const stats=[[c.stock?'Today low':'24h low',c.lo?money(c.lo):'—'],[c.stock?'Today high':'24h high',c.hi?money(c.hi):'—'],
     ['You own',h?`${qty(h.q)} ${c.s}`:'None'],['Avg buy price',h&&h.q?`<span style="color:#5ab0ff">${money(h.cost/h.q)}</span>`:'—'],['Your gain',h?`<span class="${g>=0?'up':'down'}">${sgn(g)}</span>`:'—']];
   if(c.stock)stats.push(['US market',usOpen()?'<span class="up">Open</span>':'Closed']);
-  $('dStats').innerHTML=stats.map(([l,v])=>`<div>${l}<b class="num">${v}</b></div>`).join('');
-  $('dMk').innerHTML=mkCard(c);
-  const mb=st.bets.filter(b=>b.s===c.s);$('dBets').innerHTML=mb.length?mb.map(betCard).join(''):'<p class="empty">No positions on '+c.s+' yet. Tap Up or Down above.</p>'}
+  setHTML($('dStats'),stats.map(([l,v])=>`<div>${l}<b class="num">${v}</b></div>`).join(''));
+  setHTML($('dMk'),mkCard(c));
+  const mb=st.bets.filter(b=>b.s===c.s);setHTML($('dBets'),mb.length?mb.map(betCard).join(''):'<p class="empty">No positions on '+c.s+' yet. Tap Up or Down above.</p>')}
 function rTF(){$('tf').innerHTML=TF.map(([m,l])=>`<button data-m="${m}" aria-pressed="${st.tf===m}">${l}</button>`).join('')}
 
 let touching=false;
 addEventListener('pointerdown',()=>touching=true,true);
 for(const ev of['pointerup','pointercancel'])addEventListener(ev,()=>setTimeout(()=>touching=false,80),true);
-function renderAll(force){if(touching&&!force)return;rTop();if(slotOn&&!spinning)$('slCash').textContent=money(st.cash,2);
-  if(st.tab==='home')rHome();else if(st.tab==='markets')rMarkets();else if(st.tab==='predict')rPredict();else rMine();
-  rDetail();if(sheetMode)rSheet()}
-let dirty=true,cbLast=0;setInterval(()=>{settleBets();if(dirty||st.bets.length||(document.visibilityState==='visible'&&document.querySelector('.endt'))){dirty=false;renderAll()}},500);
+/* while the page is being scrolled, wait (up to 2 s) so the scroll stays smooth */
+let scrAt=0,drawnAt=0;document.addEventListener('scroll',()=>scrAt=Date.now(),{capture:true,passive:true});
+const scrolling=()=>Date.now()-scrAt<160&&Date.now()-drawnAt<2000;
+function renderAll(force){if(!force&&(touching||scrolling())){dirty=true;return}drawnAt=Date.now();rTop();if(slotOn&&!spinning)tx.slCash=money(st.cash,2);
+  if(slotOn)return;   /* slots, a coin page or a game page covers everything below: don't redraw what nobody can see */
+  if(gpOpen&&!detailOpen){if(sheetMode)rSheet();return}
+  if(detailOpen){rDetail();if(sheetMode)rSheet();return}
+  if(st.tab==='home')rHome();else if(st.tab==='markets')rMarkets();else if(st.tab==='predict')rPredict();else if(st.tab==='mine')rMine();
+  if(sheetMode)rSheet()}
+let dirty=true,cbLast=0;setInterval(()=>{settleBets();if(document.hidden)return;if(dirty||st.bets.length||document.querySelector('.endt')){dirty=false;renderAll()}},500);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){dirty=true;renderAll(true);if(detailOpen)requestAnimationFrame(draw)}});
 
 const cv=$('chart');
@@ -1178,14 +1230,15 @@ function barsOf(c){let b=c.bars.map(x=>x.slice());
     if(l&&l[0]===k){l[2]=Math.max(l[2],c.price);l[3]=Math.min(l[3],c.price);l[4]=c.price}else if(!l||l[0]<k){const o=l?l[4]:c.price;b.push([k,o,Math.max(o,c.price),Math.min(o,c.price),c.price])}}
   return b.slice(-96)}
 let hov=null,AN={};
-function draw(){if(!detailOpen)return;
-  const c=M[st.sel],w=cv.clientWidth,H=cv.clientHeight,r=devicePixelRatio||1;if(!w)return;
-  cv.width=w*r;cv.height=H*r;const x=cv.getContext('2d');x.scale(r,r);x.clearRect(0,0,w,H);
-  const cssv=(k,d)=>getComputedStyle(document.documentElement).getPropertyValue(k).trim()||d;const thm=(document.documentElement.dataset.theme||'default')!=='default';const C={grid:'#ffffff10',text:thm?cssv('--dim','#8f86b5'):'#8f86b5',ink:cssv('--ink','#f3efff'),surf:cssv('--bg','#140d2b'),up:'#21d07a',dn:'#ff5470',beat:thm?cssv('--ink','#d9d1ff'):'#d9d1ff',buy:'#5ab0ff',sell:'#ff9f43',hi:cssv('--acc','#ffd23f'),lo:'#ff9f43'};
+const SZ={w:0,h:0},CV={at:0,v:{}};   /* chart size and theme colors, remembered so each frame doesn't have to measure the page */
+function draw(){if(!detailOpen||slotOn||document.hidden)return;
+  const c=M[st.sel],w=SZ.w||(SZ.w=cv.clientWidth),H=SZ.h||(SZ.h=cv.clientHeight),r=devicePixelRatio||1;if(!w)return;
+  const cw=Math.floor(w*r),chh=Math.floor(H*r),x=cv.getContext('2d');if(cv.width===cw&&cv.height===chh&&x.reset)x.reset();else{cv.width=cw;cv.height=chh}x.scale(r,r);
+  if(Date.now()-CV.at>1000){CV.at=Date.now();CV.v={}}const cssv=(k,d)=>CV.v[k]||(CV.v[k]=getComputedStyle(document.documentElement).getPropertyValue(k).trim()||d);const thm=(document.documentElement.dataset.theme||'default')!=='default';const C={grid:'#ffffff10',text:thm?cssv('--dim','#8f86b5'):'#8f86b5',ink:cssv('--ink','#f3efff'),surf:cssv('--bg','#140d2b'),up:'#21d07a',dn:'#ff5470',beat:thm?cssv('--ink','#d9d1ff'):'#d9d1ff',buy:'#5ab0ff',sell:'#ff9f43',hi:cssv('--acc','#ffd23f'),lo:'#ff9f43'};
   const F=(s,b)=>`${b?'700 ':''}${s}px Sora,system-ui,sans-serif`;
   const RW=w<500?66:76,PT=16,PB=24,PW=w-RW,PH=H-PT-PB,note=$('cNote'),dot=$('cDot'),tip=$('cTip');
   const myB=st.bets.filter(b=>{if(b.s!==c.s)return false;const n=Date.now(),L=b.len||BET_MS;if(n>=b.end)return false;if(st.tf===0)return L===RL()&&b.end===rEnd(n);if(st.tf===4)return L<=36e5&&b.end<=Math.floor(n/36e5)*36e5+36e5;return true}),hd=st.hold[c.s],avg=hd&&hd.q>0?hd.cost/hd.q:0,trs=st.hist.filter(h=>h.s===c.s);
-  const hm=t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/i,'');
+  const hm=t=>clock(t).replace(/\s?[AP]M/i,'');
   const fa=v=>{const a=Math.abs(v);return a>=1000?Math.round(v).toLocaleString('en-US'):a>=1?v.toFixed(2):a>=.01?v.toFixed(4):v.toPrecision(3)};
   const nice=(lo,hi,n)=>{const raw=(hi-lo)/n,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p,sp=(m<1.5?1:m<3?2:m<7?5:10)*p,out=[];for(let v=Math.ceil(lo/sp)*sp;v<=hi+sp*1e-9;v+=sp)out.push(v);return out};
   const rr=(X0,Y0,W0,H0,R0)=>{x.beginPath();x.roundRect?x.roundRect(X0,Y0,W0,H0,R0):x.rect(X0,Y0,W0,H0)};
@@ -1194,7 +1247,7 @@ function draw(){if(!detailOpen)return;
   /* shared pieces */
   const axl=[];const grid=(Y,lo,hi)=>{
     for(const v of nice(lo,hi,4)){const yy=Math.round(Y(v))+.5;if(yy<PT-2||yy>PT+PH+2)continue;x.strokeStyle=C.grid;x.lineWidth=1;x.beginPath();x.moveTo(0,yy);x.lineTo(PW,yy);x.stroke();axl.push([v,yy])}};
-  const tAxis=(t0,t1,Xt,marks)=>{const secs=marks.length>1&&marks[1]-marks[0]<60000,gap=marks.length>1?marks[1]-marks[0]:0;const hm2=gap>=864e5?(t=>new Date(t).toLocaleDateString([], {month:'short',day:'numeric'})):t1-t0>=864e5?(t=>new Date(t).toLocaleString([], {weekday:'short',hour:'numeric'})):secs?(t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'}).replace(/\s?[AP]M/i,'')):hm;x.font=F(11);x.fillStyle=C.text;x.textBaseline='alphabetic';let last=-99;
+  const tAxis=(t0,t1,Xt,marks)=>{const secs=marks.length>1&&marks[1]-marks[0]<60000,gap=marks.length>1?marks[1]-marks[0]:0;const hm2=gap>=864e5?(t=>dfm('md',t,{month:'short',day:'numeric'})):t1-t0>=864e5?(t=>dfm('wh',t,{weekday:'short',hour:'numeric'})):secs?(t=>dfm('hms',t,{hour:'numeric',minute:'2-digit',second:'2-digit'}).replace(/\s?[AP]M/i,'')):hm;x.font=F(11);x.fillStyle=C.text;x.textBaseline='alphabetic';let last=-99;
     for(const t of marks){const xx=Xt(t),s=hm2(t),tw=x.measureText(s).width,lx=Math.max(0,Math.min(PW-tw,xx-tw/2));if(lx<last+8)continue;x.fillStyle=new Date(t).getMinutes()===0&&new Date(t).getSeconds()===0?C.ink:C.text;x.fillText(s,lx,H-6);last=lx+tw}};
   const tags=[];const tag=(v,y,bg,fg,lab,lc)=>tags.push({v,y,bg,fg,lab,lc});
   const drawTags=()=>{tags.sort((a,b)=>a.y-b.y);for(let i=1;i<tags.length;i++)if(tags[i].y-tags[i-1].y<20)tags[i].y=tags[i-1].y+20;
@@ -1220,8 +1273,8 @@ function draw(){if(!detailOpen)return;
 
   /* 15 minute bars */
   if(st.tf===900){loadBars(c.s);const nb=Math.max(8,Math.min(28,Math.floor(PW/22))),b=barsOf(c).slice(-nb);
-    if(!b.length){note.textContent='Loading 15-minute bars…';return empty('Loading 15-minute bars…')}
-    const ch=(b[b.length-1][4]/b[0][1]-1)*100;note.innerHTML=`15-minute bars, ${hm(b[0][0])} to ${hm(b[b.length-1][0]+900000)} · <span class="${ch>=0?'up':'down'}">${pct(ch)}</span>`;
+    if(!b.length){setHTML(note,'Loading 15-minute bars…');return empty('Loading 15-minute bars…')}
+    const ch=(b[b.length-1][4]/b[0][1]-1)*100;setHTML(note,`15-minute bars, ${hm(b[0][0])} to ${hm(b[b.length-1][0]+900000)} · <span class="${ch>=0?'up':'down'}">${pct(ch)}</span>`);
     let lo=Infinity,hi=-Infinity;b.forEach(k=>{lo=Math.min(lo,k[3]);hi=Math.max(hi,k[2])});myB.forEach(q=>{const v=q.px||q.p0;lo=Math.min(lo,v);hi=Math.max(hi,v)});{const sp=Math.max(hi-lo,hi*.002);if(avg&&avg>lo-sp&&avg<hi+sp){lo=Math.min(lo,avg);hi=Math.max(hi,avg)}}
     if(hi===lo){hi+=hi*.001;lo-=lo*.001}const pd=(hi-lo)*.08;hi+=pd;lo-=pd;
     const Y=v=>PT+(hi-v)/(hi-lo)*PH,slot=PW/nb,bw=Math.max(3,Math.min(12,slot*.6)),cx=i=>slot*i+slot/2;
@@ -1238,14 +1291,14 @@ function draw(){if(!detailOpen)return;
 
   /* line views */
   let mins=st.tf,now=Date.now(),round=mins===0,hour=mins===4,hs=Math.floor(now/3600000)*3600000,lead=round?Math.min(180000,RL()*.2):0,from=round?rStart(now)-lead:hour?hs:now-mins*60000,tEnd=round?rEnd(now):hour?hs+3600000:now,tg=round||mins<=15?target(c):0,
-    pts=(LONG[mins]?(loadLong(c,mins),(c.long&&c.long[mins]?c.long[mins].pts:[]).slice()):mins<=1&&!hour?c.ticks.concat(round?c.series.filter(q=>q[0]<(c.ticks[0]||[now])[0]):[]).sort((a,b)=>a[0]-b[0]):c.series).filter(p=>p[0]>=from);
+    pts=(LONG[mins]?(loadLong(c,mins),(c.long&&c.long[mins]?c.long[mins].pts:[]).slice()):mins<=1&&!hour?round?c.series.filter(q=>q[0]<(c.ticks[0]||[now])[0]).concat(c.ticks):c.ticks:c.series).filter(p=>p[0]>=from);
   if(mins<=1&&!hour&&!round&&pts.length>2){const bk=new Map();for(const q of pts){const k=Math.floor(q[0]/1000)*1000,v=bk.get(k);if(v){v[1]+=q[1];v[2]++}else bk.set(k,[k+500,q[1],1])}pts=[...bk.values()].map(v=>[v[0],v[1]/v[2]])}
   if((round||hour)&&pts.length>2){const bk=new Map();for(const q of pts){const k=Math.floor(q[0]/10000)*10000,v=bk.get(k);if(v){v[1]+=q[1];v[2]++;v[0]=q[0]}else bk.set(k,[q[0],q[1],1])}pts=[...bk.values()].map(v=>[v[0],v[1]/v[2]])}  /* round/hour: 10-second averages so the live end is as smooth as the rest */  /* Live: one point per second, so the line is smooth */
   if(c.price){if(!pts.length)pts.push([from,c.price]);else if(pts[0][0]>from+5000)pts.unshift([from,pts[0][1]]);pts.push([now,c.price])}
   let lab=TF.find(t=>t[0]===mins)[2];if(LONG[mins]&&pts.length>1&&pts[0][0]>from+mins*60000*.15&&!simSet.has(c.s)){const d=(now-pts[0][0])/864e5;lab+=` (only ${d>=1?Math.round(d)+' days':Math.round(d*24)+' hours'} of history available)`}
-  if(LONG[mins]&&simSet.has(c.s)){note.textContent=lab;return empty('Long-range charts need live prices')}
-  if(pts.length<2){note.textContent=lab;return empty('Chart builds as prices arrive…')}
-  const ch=round&&tg?(pts[pts.length-1][1]/tg-1)*100:(pts[pts.length-1][1]/pts[0][1]-1)*100;note.innerHTML=`${lab}${round&&tg?' · vs price to beat':''} · <span class="${ch>=0?'up':'down'}">${pct(ch)}</span>`;
+  if(LONG[mins]&&simSet.has(c.s)){setHTML(note,lab);return empty('Long-range charts need live prices')}
+  if(pts.length<2){setHTML(note,lab);return empty('Chart builds as prices arrive…')}
+  const ch=round&&tg?(pts[pts.length-1][1]/tg-1)*100:(pts[pts.length-1][1]/pts[0][1]-1)*100;setHTML(note,`${lab}${round&&tg?' · vs price to beat':''} · <span class="${ch>=0?'up':'down'}">${pct(ch)}</span>`);
   let lo=Infinity,hi=-Infinity;pts.forEach(p=>{lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])});myB.forEach(b=>{const v=b.px||b.p0;lo=Math.min(lo,v);hi=Math.max(hi,v)});if(tg){lo=Math.min(lo,tg);hi=Math.max(hi,tg)}{const sp=Math.max(hi-lo,hi*(round||mins<=15?.0015:.004)),near=v=>v>lo-sp&&v<hi+sp;if(avg&&near(avg)){lo=Math.min(lo,avg);hi=Math.max(hi,avg)}trs.forEach(h=>{if(h.t>=from&&near(h.p)){lo=Math.min(lo,h.p);hi=Math.max(hi,h.p)}})}
   if(hi===lo){hi+=hi*.001;lo-=lo*.001}const pd=(hi-lo)*.1;hi+=pd;lo-=pd;
   /* glide: the live end of the line, the dot, the price tag and the scale ease toward each new price instead of jumping */
@@ -1257,7 +1310,7 @@ function draw(){if(!detailOpen)return;
       lo=AN.tlo;hi=AN.thi;const dt=Math.min(250,tn-AN.t),k=1-Math.exp(-dt/170),kz=1-Math.exp(-dt/450);AN.t=tn;AN.p+=(tp-AN.p)*k;AN.lo+=(lo-AN.lo)*kz;AN.hi+=(hi-AN.hi)*kz}
     const moving=Math.abs(AN.p-tp)>tp*2e-7||Math.abs(AN.lo-lo)>(hi-lo)*.003||Math.abs(AN.hi-hi)>(hi-lo)*.003;
     if(!moving){AN.p=tp;AN.lo=lo;AN.hi=hi}
-    if((moving||(mins===1&&!rm))&&!AN.raf&&!document.hidden)AN.raf=requestAnimationFrame(()=>{AN.raf=0;draw()});
+    if((moving||(mins===1&&!rm))&&!AN.raf&&!document.hidden){/* about 30 pictures a second while the price moves, 20 while the line only drifts */AN.raf=setTimeout(()=>requestAnimationFrame(()=>{AN.raf=0;draw()}),moving?22:40)}
     pts[L]=[pts[L][0],AN.p];lo=Math.min(AN.lo,AN.p);hi=Math.max(AN.hi,AN.p)}
   const t0=Math.min(from,pts[0][0]),Xt=t=>(t-t0)/Math.max(1,tEnd-t0)*PW,X=i=>Xt(pts[i][0]),Y=v=>PT+(hi-v)/(hi-lo)*PH;
   const lastP=pts[pts.length-1][1],upc=tg?lastP>=tg:lastP>=pts[0][1],col=upc?C.up:C.dn;
@@ -1285,7 +1338,7 @@ function draw(){if(!detailOpen)return;
   const ly=Y(lastP),lx=X(pts.length-1);
   if(lx<PW-2){x.save();x.setLineDash([2,3]);x.strokeStyle=col+'88';x.lineWidth=1;x.beginPath();x.moveTo(lx,Math.round(ly)+.5);x.lineTo(PW,Math.round(ly)+.5);x.stroke();x.restore()}
   tag(lastP,ly,col,'#06140c');drawTags();
-  dot.hidden=false;dot.style.left=lx+'px';dot.style.top=ly+'px';dot.style.setProperty('--c',col);
+  dot.hidden=false;dot.style.transform=`translate(${lx.toFixed(2)}px,${ly.toFixed(2)}px)`;dot.style.setProperty('--c',col);
   /* scrubbing */
   if(hov&&hov.x<=PW){const tx=t0+hov.x/PW*(tEnd-t0);let bi=0,bd=Infinity;pts.forEach((p,i)=>{const d=Math.abs(p[0]-tx);if(d<bd){bd=d;bi=i}});
     const p=pts[bi],xx=X(bi),yy=Y(p[1]),base=tg||pts[0][1],d=(p[1]/base-1)*100;hair(xx);x.beginPath();x.arc(xx,yy,5,0,7);x.fillStyle=col;x.fill();x.lineWidth=2;x.strokeStyle=C.surf;x.stroke();
@@ -1294,15 +1347,15 @@ function draw(){if(!detailOpen)return;
 cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){hov={x:e.offsetX};draw()}});
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.pressure>0||hov){hov={x:e.offsetX};draw()}});
 ['pointerup','pointercancel','pointerleave'].forEach(n=>cv.addEventListener(n,e=>{if(n==='pointerleave'||e.pointerType!=='mouse'){hov=null;draw()}}));
-const ro=new ResizeObserver(draw);ro.observe(cv);
-let dk=0;setInterval(()=>{if(detailOpen&&(st.tf<=1||++dk%10===0))draw()},500);
+const ro=new ResizeObserver(()=>{SZ.w=cv.clientWidth;SZ.h=cv.clientHeight;draw()});ro.observe(cv);
+let dk=0;setInterval(()=>{if(detailOpen&&!AN.raf&&(st.tf<=1||++dk%10===0))draw()},500);
 
 let selT;
 function setPrice(s,p,o,hi,lo){const c=M[s];if(!c||!(p>0))return;c.price=p;if(o)c.open=o;if(hi)c.hi=hi;if(lo)c.lo=lo;
   const tn0=Date.now(),b=Math.floor(tn0/5000)*5000,last=c.series[c.series.length-1];if(last&&last[0]>=b){last[0]=tn0;last[1]=p}else c.series.push([tn0,p]);
   const cut=Date.now()-190*60000;if(c.series.length&&c.series[0][0]<cut)c.series=c.series.filter(q=>q[0]>=cut);
-  const tn=Date.now();c.ticks.push([tn,p]);if(c.ticks[0][0]<tn-120000)c.ticks=c.ticks.filter(q=>q[0]>=tn-120000);
-  dirty=true;if((detailOpen||sheetMode)&&s===st.sel&&!selT)selT=setTimeout(()=>{selT=0;$('dPrice').textContent=money(M[st.sel].price);rDetail();if(sheetMode)rSheet();draw()},150)}
+  const tn=Date.now();c.ticks.push([tn,p]);if(c.ticks[0][0]<tn-130000)c.ticks=c.ticks.filter(q=>q[0]>=tn-120000);
+  dirty=true;if((detailOpen||sheetMode)&&s===st.sel&&!selT)selT=setTimeout(()=>{selT=0;if(document.hidden||slotOn||touching||scrolling())return;drawnAt=Date.now();rDetail();if(sheetMode)rSheet();if(!AN.raf)draw()},250)}
 function setMode(m){mode=m;$('dot').className='dot '+(m==='live'?'live':m==='sim'?'sim':'');$('dot').title=m==='live'?'Live prices':m==='sim'?'Practice prices':'Connecting…';
   $('src').textContent=(m==='sim'?'Live crypto prices could not load here, so they are simulated for practice. ':'Coin prices are the midpoint of the best bid and ask on Coinbase, Kraken and (for BTC and ETH) Bitstamp, averaged. ')+'Stock prices are Kraken xStocks, tokenized shares that track the real stock.'}
 async function loadHist(s){try{const r=await fetch(`https://api.exchange.coinbase.com/products/${s}-USD/candles?granularity=60`);if(!r.ok)return;const d=await r.json();if(!Array.isArray(d))return;const c=M[s];
@@ -1355,20 +1408,20 @@ function startStocks(){try{kws=new WebSocket('wss://ws.kraken.com/v2')}catch(e){
     clearInterval(kPoll);kPoll=setInterval(()=>{if(Date.now()-kLast>15000)pollStocks()},15000)},8000)}
 
 function amount(id){return parseFloat(($(id).value||'').replace(/[^0-9.]/g,''))||0}
-function rSheet(){const c=M[st.sel];$('sIc').style.background=c.c;$('sIc').textContent=c.s.slice(0,4);$('sTitle').textContent=c.n;$('sPrice').textContent=c.price?money(c.price)+' now':'Waiting for a price…';
+function rSheet(){const c=M[st.sel];$('sIc').style.background=c.c;tx.sIc=c.s.slice(0,4);tx.sTitle=c.n;tx.sPrice=c.price?money(c.price)+' now':'Waiting for a price…';
   if(sheetMode==='trade'){const buy=st.side==='buy',a=amount('amt'),h=st.hold[c.s],have=h?h.q*c.price:0;
-    $('bBuy').setAttribute('aria-pressed',buy);$('bSell').setAttribute('aria-pressed',!buy);$('tGo').textContent=(buy?'Buy ':'Sell ')+(a>0?money(a,2)+' of ':'')+c.s;$('tGo').className='cta '+(buy?'hi':'lo');
+    $('bBuy').setAttribute('aria-pressed',buy);$('bSell').setAttribute('aria-pressed',!buy);tx.tGo=(buy?'Buy ':'Sell ')+(a>0?money(a,2)+' of ':'')+c.s;cx.tGo='cta '+(buy?'hi':'lo');
     let msg='',ok=c.price>0&&a>0;if(!c.price)msg='Waiting for a price…';
     else if(buy){msg=`About ${qty(a/c.price)} ${c.s} · you have ${money(st.cash,2)} cash`;if(a>st.cash+1e-9){ok=false;msg='Not enough cash. You have '+money(st.cash,2)}}
     else{msg=`You own ${h?qty(h.q):0} ${c.s} worth ${money(have,2)}`;if(a>have+.005){ok=false;if(have<=0)msg='You don’t own any '+c.s+' yet'}}
-    $('tHint').textContent=msg;$('tGo').disabled=!ok}
+    tx.tHint=msg;$('tGo').disabled=!ok}
   else{const a=amount('stake'),hi=st.dir==='hi',k=cents(c),cc=hi?k.up:k.dn,n=cc?a/(cc/100):0,t=target(c);
-    $('bHi').setAttribute('aria-pressed',hi);$('bLo').setAttribute('aria-pressed',!hi);$('bHi').textContent='Up '+k.up+'¢';$('bLo').textContent='Down '+k.dn+'¢';
-    $('bQ').innerHTML=c.price?`${rlChips('sRL')}<b>${c.s} ${rlName(RL())}</b> · ${win(Date.now())}<br><span class="dim num">To beat <b style="color:var(--ink)">${money(t)}</b> · ends in <b class="endt">${left()}</b></span>`:'';
-    $('bPos').innerHTML=myPos(c);
-    $('bOdds').textContent=(hi?Math.round(k.p*100):100-Math.round(k.p*100))+'% chance';$('bPay').textContent=money(n,2);
-    const ok=c.price>0&&a>0&&a<=st.cash+1e-9;$('bHint').textContent=a>st.cash+1e-9?'Not enough cash. You have '+money(st.cash,2):`${n.toFixed(2)} shares at ${cc}¢ · each pays $1 if ${c.s} finishes ${hi?'above':'below'} ${money(t)}`;
-    $('bGo').textContent=`Buy ${hi?'Up':'Down'}${a>0?' · '+money(a,2):''}`;$('bGo').className='cta '+(hi?'hi':'lo');$('bGo').disabled=!ok}
+    $('bHi').setAttribute('aria-pressed',hi);$('bLo').setAttribute('aria-pressed',!hi);tx.bHi='Up '+k.up+'¢';tx.bLo='Down '+k.dn+'¢';
+    setHTML($('bQ'),c.price?`${rlChips('sRL')}<b>${c.s} ${rlName(RL())}</b> · ${win(Date.now())}<br><span class="dim num">To beat <b style="color:var(--ink)">${money(t)}</b> · ends in <b class="endt">${left()}</b></span>`:'');
+    setHTML($('bPos'),myPos(c));
+    tx.bOdds=(hi?Math.round(k.p*100):100-Math.round(k.p*100))+'% chance';tx.bPay=money(n,2);
+    const ok=c.price>0&&a>0&&a<=st.cash+1e-9;tx.bHint=a>st.cash+1e-9?'Not enough cash. You have '+money(st.cash,2):`${n.toFixed(2)} shares at ${cc}¢ · each pays $1 if ${c.s} finishes ${hi?'above':'below'} ${money(t)}`;
+    tx.bGo=`Buy ${hi?'Up':'Down'}${a>0?' · '+money(a,2):''}`;cx.bGo='cta '+(hi?'hi':'lo');$('bGo').disabled=!ok}
   document.querySelectorAll('#mtabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===sheetMode))}
 const dockMode=()=>detailOpen&&matchMedia('(min-width:1000px)').matches;
 function openSheet(m,s){if(s&&s!==st.sel){st.sel=s}if(s&&!detailOpen&&matchMedia('(min-width:1000px)').matches){st.lastMode=m;openDetail(s,m==='bet');return}const wasOpen=!!sheetMode;sheetMode=m;$('sheet').classList.toggle('dock',dockMode());$('fTrade').hidden=m!=='trade';$('fBet').hidden=m!=='bet';$('sheet').classList.add('on');$('sheet').setAttribute('aria-hidden','false');rSheet();autoUI();if(!wasOpen&&!dockMode())pushNav()}
@@ -1408,7 +1461,7 @@ function target(c){const now=Date.now(),L=RL(),k=rStart(now),tk=L+':'+k;c.tg=c.t
   if(now-k<60000||sim)return c.tg[tk]=c.price;
   return c.price}
 function priceNear(c,t){let v=0,best=Infinity;for(const arr of [c.series,c.ticks])for(const q of arr){const d=Math.abs(q[0]-t);if(d<best&&d<=90000){best=d;v=q[1]}}return v}
-const hmm=t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/i,'');
+const hmm=t=>clock(t).replace(/\s?[AP]M/i,'');
 function myPos(c){const now=Date.now(),mine=st.bets.filter(b=>b.s===c.s&&b.end===rEnd(now));if(!mine.length)return'';
   return mine.map(b=>{const v=cashValue(b),g=v-b.stake;return `<div class="pos"><span><b class="${b.dir==='hi'?'up':'down'}">Your ${b.dir==='hi'?'Up':'Down'}</b>${AUTO['bet:'+c.s]?'<span class="autochip">AUTO</span>':''}${b.rush?'<span class="rushchip">⚡ 1.5×</span>':''}${sqChip('sym:'+c.s)} <span style="white-space:nowrap">· ${money(b.stake,2)} in</span><br><span class="num">Worth now <b class="${g>=0?'up':'down'}">${money(v,2)}</b> (${sgn(g)})</span></span><span class="pb"><button class="co" data-co="${b.id}">Sell</button><button class="flip" data-flip="${b.id}">Sell & re-bet</button></span></div>`}).join('')}
 function quarters(c){const now=Date.now(),hs=Math.floor(now/3600000)*3600000;let out='';
@@ -1463,7 +1516,7 @@ let popUsed=false;
 addEventListener('popstate',()=>{popUsed=ignorePop>0||(typeof slotOn!=='undefined'&&slotOn);if(ignorePop>0){ignorePop--;return}if(slotOn&&seated()){navDepth=Math.max(0,navDepth-1);pushNav();exitSlots();return}if(gpOpen&&!slotOn){navDepth=Math.max(0,navDepth-1);return}if(slotOn)closeSlots(true);else if(sheetMode&&!$('sheet').classList.contains('dock'))closeSheet(true);else if(detailOpen)closeDetail(true);navDepth=Math.max(0,navDepth-1)});
 function tab(t){if(typeof slotOn!=='undefined'&&slotOn){if(seated()||autoLeft>0)miniSlots();else closeSlots()}if(!['home','markets','predict','mine'].concat(SB_ON?['ranks']:[]).includes(t))t='home';if(sheetMode)closeSheet(true);if(detailOpen)closeDetail();if(typeof gpOpen!=='undefined'&&gpOpen)closeGame();st.tab=t;document.body.dataset.tab=t;
   document.querySelectorAll('#nav button').forEach(b=>b.dataset.go===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));save();scrollTo(0,0);renderAll(true);if(t==='ranks')rRanks()}
-function openDetail(s,round){if(!M[s])return;if(sheetMode)closeSheet();st.sel=s;if(round)st.tf=0;save();detailOpen=true;rTF();$('detail').classList.add('on');$('detail').setAttribute('aria-hidden','false');$('detail').scrollTop=0;$('dact').hidden=false;pushNav();$('dact').classList.toggle('dock',matchMedia('(min-width:1000px)').matches);rDetail();requestAnimationFrame(draw);if(dockMode())openSheet(st.lastMode||'bet')}
+function openDetail(s,round){if(!M[s])return;if(sheetMode)closeSheet();st.sel=s;if(round)st.tf=0;save();detailOpen=true;document.documentElement.classList.add('lockscroll');rTF();$('detail').classList.add('on');$('detail').setAttribute('aria-hidden','false');$('detail').scrollTop=0;$('dact').hidden=false;pushNav();$('dact').classList.toggle('dock',matchMedia('(min-width:1000px)').matches);rDetail();requestAnimationFrame(draw);if(dockMode())openSheet(st.lastMode||'bet')}
 function closeDetail(fromPop){if(!detailOpen)return;document.documentElement.classList.remove('lockscroll');if(sheetMode)closeSheet(true);detailOpen=false;$('detail').classList.remove('on');$('detail').setAttribute('aria-hidden','true');$('dact').hidden=true;if(!fromPop)popNav();renderAll(true)}
 
 document.addEventListener('click',e=>{const t=e.target;
@@ -1749,7 +1802,7 @@ let slDen=1,slCr=20;try{const j=JSON.parse(localStorage.getItem('cryptoRush.den'
 const curBet=()=>Math.round(slDen*slCr*100)/100;
 function setDen(d,c){if(d!=null)slDen=d;if(c!=null)slCr=c;try{localStorage.setItem('cryptoRush.den',JSON.stringify({d:slDen,c:slCr}))}catch(e){}rSlot()}
 const gSave=s=>{try{localStorage.setItem(SKEY,JSON.stringify(s))}catch(e){}};
-const cDay=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'});
+const cDay=()=>dfm('cday',Date.now(),{timeZone:'America/Chicago'},'en-CA');
 const prevDay=d=>{const t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()-1);return t.toISOString().slice(0,10)};
 function guestView(){const s=gSlot(),d=cDay(),st0=s.daily_day===prevDay(d)?s.streak:0;return {free_left:s.free_left,free_bet:s.free_bet,free_mach:s.free_mach,bonus:s.bonus?{mach:s.bonus.mach,bet:s.bonus.bet}:null,tokens:[],earned:s.earned,earned_bet:SLOT.earnedBet,daily_ready:s.daily_day!==d,daily_next:3+Math.min(st0,5),streak:s.daily_day>=prevDay(d)?s.streak:0,pool:s.pools[1],pools:s.pools,guest:true}}
 async function loadSlot(){if(online()){try{SL=await rpc('my_slot')}catch(e){SL=SL||{err:e.message}}}else SL=guestView();rSlot();if(SL&&SL.bonus&&slotOn&&!spinning&&!$('pickm').classList.contains('on'))openPick()}
@@ -1790,7 +1843,7 @@ function rSlot(){if(!$('slCash'))return;$('slCash').textContent=money(st.cash,2)
   $('sLast').innerHTML=(lastWin?`<span class="up">Last win ${money(lastWin,2)}</span>`:'')+lastSpins.map(x=>`<span class="num ${x>0?'up':'dim'}">${x>0?'+'+money(x,2):'–'}</span>`).join('');rEarn()}
 function openSlots(){if(slotOn)return;if(mini)return unMini();closeAcct();{const pt=$('sPt');if(pt&&matchMedia('(min-width:1000px)').matches)pt.open=true}if(sheetMode)closeSheet();slotOn=true;$('slotv').classList.add('on');$('slotv').setAttribute('aria-hidden','false');pushNav();
   if(!$('sRes').innerHTML)$('sRes').innerHTML=`<span class="d">${SM.name}: match 3 or more from the left. ${SM.hs?'6 cash coins start Hold & Spin.':'3 '+SM.scats+' give free spins.'}</span>`;setMach(slM,true);loadSlot();if(bjOn)openBJ();if(pkOn)openPK()}
-function closeSlots(fromPop){if(!slotOn)return;slotOn=false;clearInterval(bjT);autoLeft=0;$('slotv').classList.remove('on');$('slotv').setAttribute('aria-hidden','true');if(!fromPop)popNav()}
+function closeSlots(fromPop){if(!slotOn)return;slotOn=false;clearInterval(bjT);autoLeft=0;$('slotv').classList.remove('on');$('slotv').setAttribute('aria-hidden','true');if(!fromPop)popNav();renderAll(true)}
 const CR=SLOT.credits;$('sMinus').onclick=()=>{if(!spinning)setDen(null,CR[Math.max(0,CR.indexOf(slCr)-1)])};
 $('sPlus').onclick=()=>{if(!spinning)setDen(null,CR[Math.min(CR.length-1,CR.indexOf(slCr)+1)])};
 $('sChips').onclick=e=>{const b=e.target.closest('[data-sb]');if(b&&!spinning)setDen(null,+b.dataset.sb)};
@@ -2065,7 +2118,7 @@ async function leaveTable(then){const k=bjOn?'bj':'pk';let r;tblQ++;try{r=await 
   $('idleB').hidden=true;dirty=true;renderAll(true);rMini();const l=(r&&r.left)||{},b=+l.bet||0,p=+l.pay||0;
   toast(l.pay!=null?(p>b?`Your hand won ${money(p-b,2)}`:p===b?'Your hand was a push: bet back':'The dealer won your last hand'):l.bet!=null||l.stays?'You left. If your hand wins, the money goes to your wallet':'You left the table');if(then)then()}
 const exitSlots=()=>askLeave(()=>{if(slotOn)closeSlots();else if(mini){hideMini();autoLeft=0;clearInterval(bjT);clearInterval(pkT)}},slotOn?miniSlots:null);
-function miniSlots(){if(!slotOn)return;slotOn=false;mini=true;$('slotv').classList.remove('on');$('slotv').setAttribute('aria-hidden','true');popNav();rMini()}
+function miniSlots(){if(!slotOn)return;slotOn=false;mini=true;$('slotv').classList.remove('on');$('slotv').setAttribute('aria-hidden','true');popNav();rMini();renderAll(true)}
 function unMini(){if(!mini)return;hideMini();closeAcct();if(sheetMode)closeSheet();slotOn=true;$('slotv').classList.add('on');$('slotv').setAttribute('aria-hidden','false');pushNav();
   if(bjOn){here(true);bjKey='';if(BJ&&BJ.table)rBJ();else openBJ()}else if(pkOn){here(true);pkKey='';rPK()}
   else{rSlot();if(!spinning&&!(autoLeft>0)){const go=SL&&SL.free_left>0;loadSlot().then(()=>{if(go)setTimeout(()=>{if(slotOn&&!spinning&&SL&&SL.free_left>0&&!SL.bonus)spin()},600)})}}}
@@ -2272,8 +2325,20 @@ const eWorth=b=>{const e=eP(b);return e?Math.floor(b.shares*bidC(e.p))/100:null}
 const eOff=()=>online()&&eSrv===false,dec=p=>p<.01||p>.985;
 
 /* ---- render ---- */
-function rPF(){$('pF').innerHTML=PF.map(([k,l])=>`<button data-pf="${k}" aria-pressed="${k==='sports'?!!EK[st.pf]:st.pf===k}">${l}</button>`).join('');{const L=$('pLg');L.hidden=!EK[st.pf];L.innerHTML=EK[st.pf]?LGS.map(([k,l])=>`<button data-pf="${k}" aria-pressed="${st.pf===k}">${l}</button>`).join(''):''}$('pPrice').hidden=st.pf!=='price';$('pEv').hidden=st.pf==='price'}
-function setHTML(el,h){if(el._h!==h){const a=document.activeElement,f=a&&a.id&&el.contains(a)?[a.id,a.selectionStart,a.selectionEnd]:null;el.innerHTML=h;el._h=h;if(f){const n=document.getElementById(f[0]);if(n){n.focus({preventScroll:true});try{n.setSelectionRange(f[1],f[2])}catch(x){}}}}}
+function rPF(){setHTML($('pF'),PF.map(([k,l])=>`<button data-pf="${k}" aria-pressed="${k==='sports'?!!EK[st.pf]:st.pf===k}">${l}</button>`).join(''));{const L=$('pLg');L.hidden=!EK[st.pf];setHTML(L,EK[st.pf]?LGS.map(([k,l])=>`<button data-pf="${k}" aria-pressed="${st.pf===k}">${l}</button>`).join(''):'')}$('pPrice').hidden=st.pf!=='price';$('pEv').hidden=st.pf==='price'}
+/* Changes only the parts of el that differ from h. Rebuilding whole lists twice a second made phones stutter, and dropped focus and taps. */
+const TPL=document.createElement('template');
+function setHTML(el,h){if(el._h===h)return;const first=!el._h;el._h=h;if(first||!h){el.innerHTML=h;return}TPL.innerHTML=h;morphKids(el,TPL.content);TPL.innerHTML=''}
+/* the same for a list with one element per entry: only the rows that changed are read again */
+function setRows(el,rows){const o=el._r;if(!o||el._h!==o||o.length!==rows.length||el.children.length!==rows.length){setHTML(el,rows.join(''));el._r=el._h=rows;return}
+  rows.forEach((h,i)=>{if(h===o[i])return;TPL.innerHTML=h;const x=el.children[i],y=TPL.content.firstElementChild;if(x.nodeName===y.nodeName)morphEl(x,y);else x.replaceWith(document.importNode(y,true))});TPL.innerHTML='';el._r=el._h=rows}
+function morphKids(a,b){let x=a.firstChild,y=b.firstChild;while(y){const yn=y.nextSibling;if(!x)a.appendChild(document.importNode(y,true));else{const xn=x.nextSibling;
+    if(x.nodeType!==y.nodeType||x.nodeName!==y.nodeName||(x.nodeType===1&&(x.id||'')!==(y.id||'')))a.replaceChild(document.importNode(y,true),x);else if(x.nodeType===1)morphEl(x,y);else if(x.data!==y.data)x.data=y.data;x=xn}y=yn}
+  while(x){const xn=x.nextSibling;x.remove();x=xn}}
+function morphEl(x,y){for(const t of y.attributes){let v=t.value;if(t.name==='class')for(const k of ['more-r','more-l'])if(x.classList.contains(k))v+=' '+k;
+    if(x.getAttribute(t.name)!==v){x.setAttribute(t.name,v);if(t.name==='value'&&x.nodeName==='INPUT'&&x.value!==v)x.value=v}}
+  if(x.attributes.length!==y.attributes.length)for(const t of [...x.attributes])if(!y.hasAttribute(t.name)&&!(t.name==='open'&&x.nodeName==='DETAILS'))x.removeAttribute(t.name);
+  if(x.firstChild||y.firstChild)morphKids(x,y)}
 function teamRow(g,t,mine){const e={kind:g.kind,mkt:g.id,side:t.abbr},x=eP(e),open=x&&x.live&&!dec(x.p),dn=g.state!=='pre';
   return `<div class="tr"><span class="lg" style="--tc:${t.color}">${t.logo?`<img src="${esc(t.logo)}" alt="" loading="lazy" onerror="this.remove()">`:''}<i>${esc(t.abbr)}</i></span><span class="tn"><b>${t.rank?`<small class="dim">#${t.rank}</small> `:''}${esc(t.name||t.abbr)}</b><small class="dim num">${esc(t.rec)}${mine.length?' · <span class="you">You’re in</span>':''}</small></span>${dn?`<b class="sc num${g.state==='post'&&t.win?' w':''}">${t.score}</b>`:''}${open?`<button class="eb num" data-eb="${g.kind}|${g.id}|${g.mdate}|${esc(t.abbr)}" aria-label="Buy ${esc(t.abbr)} to win at ${buyC(x.p)} cents">${buyC(x.p)}¢</button>`:`<span class="eb off">${g.state==='post'?(t.win?'Won':'—'):'—'}</span>`}</div>`}
 function drawRow(g,mine){const x=eP({kind:g.kind,mkt:g.id,side:'DRAW'}),open=x&&x.live&&!dec(x.p);
@@ -2418,7 +2483,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-rc]');if(!
 let gpSel=null,gpOpen=false;
 const lgo=(t,cls)=>`<span class="lg" style="--tc:${t.color}">${t.logo?`<img src="${esc(t.logo)}" alt="" onerror="this.remove()">`:''}<i>${esc(t.abbr)}</i></span>`;
 function openGame(kind,id){const g=findGame(kind,id);if(!g)return;gpSel={kind,id};gpOpen=true;$('gp').classList.add('on');$('gp').setAttribute('aria-hidden','false');$('gp').scrollTop=0;$('gBody')._h='';pushNav();loadSum(g);rGame()}
-function closeGame(fromPop){if(!gpOpen)return;gpOpen=false;gpSel=null;$('gp').classList.remove('on');$('gp').setAttribute('aria-hidden','true');if(!fromPop)popNav()}
+function closeGame(fromPop){if(!gpOpen)return;gpOpen=false;gpSel=null;$('gp').classList.remove('on');$('gp').setAttribute('aria-hidden','true');if(!fromPop)popNav();renderAll(true)}
 function wpChart(g){const S=SUM[g.id],raw=(S&&S.wp||[]),k=Math.max(1,Math.ceil(raw.length/140)),pts=raw.filter((_,i)=>i%k===0||i===raw.length-1);const hp=homeP(g);if(g.state!=='pre'&&(!pts.length||Math.abs(pts[pts.length-1]-hp)>.001))pts.push(hp);
   if(pts.length<2)return `<div class="gch"><div class="lb"><span style="color:${g.away.color==='#000000'?'var(--ink)':'var(--ink)'}">${esc(g.away.abbr)} ${Math.round((1-hp)*100)}%</span><span>${esc(g.home.abbr)} ${Math.round(hp*100)}%</span></div><p class="dim" style="font-size:13px;margin:6px 0">The win chance chart starts when the game does.</p></div>`;
   const W=300,H=120,n=pts.length,X=i=>(i/(n-1)*W).toFixed(1),Y=v=>(4+(1-v)*(H-8)).toFixed(1);
@@ -2524,7 +2589,7 @@ function gcResult(){const l=(GC.log||[])[0];if(!l)return;const k='cryptoRush.gc.
 const gcRc=l=>({cat:'GUESS',title:l.price==null?'Guess the close':`Bitcoin closed at ${money(+l.price,2)}`,side:money(+l.guess,2),sc:'var(--ink)',col:'#f7931a',ic:'BTC',sub:l.status==='win'?'Closest guess':l.status==='lose'?gcDiff(l.guess,l.price)+' off':'No result, money back',cost:+l.fee,pay:+l.pay,t:Date.parse(l.at),res:l.status==='void'?'push':l.status});
 const gcDiff=(g,p)=>money(Math.abs(g-p),2);
 function gcAct(x){const net=+x.pay-x.fee;return `<div class="act" data-gcl="${x.day}" role="button" tabindex="0"><span><b class="${x.status==='win'?'up':x.status==='lose'?'down':''}">${x.status==='win'?'Won':x.status==='lose'?'Lost':'Even'}</b> Guess the close<br><span class="dim num" style="font-size:13px">Guessed ${money(+x.guess,2)}${x.price==null?'':' · closed '+money(+x.price,2)}</span></span><span class="r num ${net>0?'up':net<0?'down':''}">${x.status==='void'?'$0.00':sgn(net)}</span></div>`}
-function gcMini(){const p=gcPhase(),px=M.BTC.price;return `<div class="bet tapc" data-pfgo="guess" role="button" tabindex="0" aria-label="Open Guess the close"><b>Guess the close · BTC</b><span class="num" style="text-align:end;font-weight:700">${money(+GC.mine.guess,2)}</span><span class="num dim">Pot ${money(+GC.pot,0)} · ${p==='closing'?'getting the result':'result at '+gcT(GC.end_at)+' Central'}</span><span class="num dim" style="text-align:end">${px?gcDiff(GC.mine.guess,px)+' off now':''}</span></div>`}
+function gcMini(){const p=gcPhase(),px=M.BTC.price;return `<div class="bet tapc" data-pfgo="guess" role="button" tabindex="0" aria-label="Open Guess the close"><b>Guess the close · BTC</b><span></span><div class="gvs num"><div><small>Your guess</small><b>${money(+GC.mine.guess,2)}</b></div><div><small>Bitcoin now</small><b>${px?money(px,2):'—'}</b></div></div><span class="num dim">Pot ${money(+GC.pot,0)} · ${p==='closing'?'getting the result':'result at '+gcT(GC.end_at)+' Central'}</span><span class="num dim" style="text-align:end">${px?gcDiff(GC.mine.guess,px)+' off now':''}</span></div>`}
 function gcHome(){if(!GC||!M.BTC)return '';const p=gcPhase(),l=GC.last,w=l&&l.status==='done'?l.list.filter(x=>x.status==='win'):[];if(gcOpenMine())return '';   // your entry is under Open positions instead
   const t=p==='open'?`Pot ${money(+GC.pot,0)}. Guess Bitcoin’s ${gcT(GC.end_at)} price by ${gcT(GC.lock_at)} Central.`:p==='soon'?`Opens at ${gcT(GC.open_at)} Central. Closest guess to Bitcoin’s ${gcT(GC.end_at)} price wins the pot.`:p==='done'?(w.length&&l.day===GC.day?`${w.map(x=>esc(x.nickname)).join(', ')} won ${money(+l.pot,0)} tonight.`:'')+` Opens again at ${gcT(GC.next_open)} Central.`:`Guesses are in. Result at ${gcT(GC.end_at)} Central.`;
   return `<button class="rush${p==='open'?' on':''}" data-pfgo="guess"><b>🎯 Guess the close</b><span>${t.trim()}</span></button>`}
@@ -2538,7 +2603,7 @@ function rGuess(){const E=$('pEv');if(!E||st.pf!=='guess')return;
     <div class="wq"><b>${p==='done'?`Bitcoin’s price at ${end}`:`What will Bitcoin’s price be at ${end}?`}</b>${p==='done'?'':'<span class="dim">The closest guess wins the whole pot.</span>'}</div>
     <div class="gch2"><div class="pot"><small>${p==='done'?'Tonight’s pot':'Pot'}</small><b class="num">${money(+GC.pot,0)}</b><small>${GC.n} ${GC.n===1?'player':'players'} in</small></div><div><small>Bitcoin now</small><b class="num" id="gcPx">—</b><small>Live price</small></div></div>
     ${p==='closing'?'<p class="dim" style="font-size:14px;margin:10px 0">Checking Bitcoin’s closing price. This takes about half a minute.</p>':`<div class="gct"><span>${p==='open'?'Guesses close in':p==='locked'?'Result in':'Opens again in'}</span><b id="gcCd"${p==='open'||p==='locked'?' class="endt"':''}></b></div>`}`;
-  if(m&&p!=='soon'&&p!=='done')h+=`<div class="gcy">Your guess<br><b class="num">${money(+m.guess,2)}</b> <span class="dim num" id="gcMe"></span></div>`;
+  if(m&&p!=='soon'&&p!=='done')h+=`<div class="gcy"><div class="gvs num"><div><small>Your guess</small><b>${money(+m.guess,2)}</b></div><div><small>Bitcoin now</small><b id="gcPx2">—</b></div></div><span class="dim num" id="gcMe"></span></div>`;
   if(p==='open'){if(!online())h+='<button class="cta" data-acct="1" style="background:var(--acc);color:var(--acc-ink)">Sign in to play</button>';
     else h+=`<label class="dim" for="gcIn" style="font-size:14px;display:block;margin:0 0 6px">${m?'Change your guess for free':'Your guess, down to the cent'}</label><div class="amt"><span>$</span><input id="gcIn" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="Your guess for Bitcoin’s price"></div>
       <div class="gcn"><button data-gcn="-100">−100</button><button data-gcn="-10">−10</button><button data-gcn="0">Price now</button><button data-gcn="10">+10</button><button data-gcn="100">+100</button></div>
@@ -2551,7 +2616,7 @@ function rGuess(){const E=$('pEv');if(!E||st.pf!=='guess')return;
   h+=`<div class="card hiw"><b>How it works</b><p class="dim">Opens at ${gcT(GC.open_at)} and guesses close at ${lock}, every day, Central time. It costs ${fee} to enter, and all entries go into the pot. The game adds ${money(+GC.house,0)} every night. You can change your guess for free until ${lock}. Other guesses stay hidden until then. The closing price is Bitcoin’s average over the minute before ${end}. If guesses tie, they split the pot.</p></div></div></div>`;
   setHTML(E,h);gcTick(p,m)}
 /* the parts that move every second, kept out of the page above so typing is never interrupted */
-function gcTick(p,m){const set=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t},px=M.BTC.price;set('gcPx',px?money(px,2):'—');
+function gcTick(p,m){const set=(id,t)=>{const e=$(id);if(e&&e.textContent!==t)e.textContent=t},px=M.BTC.price;set('gcPx',px?money(px,2):'—');set('gcPx2',px?money(px,2):'—');
   const to=p==='open'?GC.lock_at:p==='locked'?GC.end_at:p==='soon'?GC.open_at:GC.next_open;set('gcCd',dur(Date.parse(to)-gcNow()));
   if(m)set('gcMe',px?gcDiff(m.guess,px)+(m.guess>=px?' above':' below')+' the price now':'');
   const i=$('gcIn');if(i){if(document.activeElement!==i&&i.value!==gcVal)i.value=gcVal;const v=amount('gcIn'),f=+GC.fee,poor=!m&&st.cash<f;set('gcH',poor?`You need ${money(f,0)} in cash to enter`:v&&px?`${gcDiff(v,px)} ${v>=px?'above':'below'} the price now`:'Type a price or start from the price now');$('gcGo').disabled=poor||!v||(m&&v===+m.guess)}
