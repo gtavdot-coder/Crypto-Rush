@@ -653,7 +653,7 @@ footer{color:var(--dim);font-size:13px;text-align:center;padding:10px 0 20px}
     <label class="actsel"><span class="dim">Show</span><select id="actSel" aria-label="Show recent transactions"><option value="all">All transactions</option><option value="ud">Up / Down</option><option value="trade">Stocks &amp; coins</option><option value="nfl">NFL</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cfb">College football</option><option value="cbb">College basketball</option><option value="mlb">MLB</option><option value="soc">Soccer</option><option value="wx">Weather</option><option value="race">Races</option><option value="parlay">Parlays</option><option value="duel">Duels</option><option value="slot">Slots</option></select></label>
     <div class="card" style="padding:4px 14px" id="act"></div>
     </details>
-    <footer>Crypto Rush v7.9.2 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v7.9.3 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -1369,7 +1369,7 @@ $('back').onclick=()=>closeDetail();
 $('dTrade').onclick=()=>{st.lastMode='trade';openSheet('trade')};
 $('dPredict').onclick=()=>{st.lastMode='bet';openSheet('bet')};
 $('sheetBg').onclick=()=>closeSheet();
-addEventListener('keydown',e=>{if(e.key==='Escape'){if($('ask').classList.contains('on'))askClose();else if(slotOn)closeSlots();else if(sheetMode)closeSheet();else if(detailOpen)closeDetail()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('ask').classList.contains('on'))askClose();else if($('acc').classList.contains('on'))closeAcct();else if($('buym').classList.contains('on'))$('buym').classList.remove('on');else if(slotOn)closeSlots();else if(sheetMode)closeSheet();else if(detailOpen)closeDetail()}});
 $('bBuy').onclick=()=>{st.side='buy';rSheet()};$('bSell').onclick=()=>{st.side='sell';rSheet()};
 $('bHi').onclick=()=>{st.dir='hi';rSheet()};$('bLo').onclick=()=>{st.dir='lo';rSheet()};
 $('amt').addEventListener('input',rSheet);$('stake').addEventListener('input',rSheet);
@@ -1613,7 +1613,7 @@ function rSlot(){if(!$('slCash'))return;$('slCash').textContent=money(st.cash,2)
   {const b0=fl?+SL.free_bet:v,dn=fl?denomOf(b0):slDen,pl=SL&&SL.pools&&SL.pools[dkey(dn)]!=null?+SL.pools[dkey(dn)]:SLOT.jpFloor(dn),sh=Math.min(1,b0/(dn*400));$('mJpV').textContent=money(pl*sh,2);$('jpDen').textContent=`${denL(dn)} · ${sh>=1?'MAX BET':Math.round(sh*100)+'% AT THIS BET'}`}{const b=fl?+SL.free_bet:(v||0);$('jMaj').textContent=money(b*100,0);$('jMin').textContent=money(b*20,0);$('jMini').textContent=money(b*5,b*5%1?2:0);$('mBetV').innerHTML=`${fl?money(b,b%1?2:0):slCr+' cr'}<small>${fl?'free':money(b,b%1?2:0)}</small>`;$('mCashV').innerHTML=`${Math.floor(st.cash/slDen+1e-9).toLocaleString('en-US')}<small>${money(st.cash,2)}</small>`}
   const F=$('mFree');F.hidden=!fl&&!freeRun;if(fl||freeRun)F.textContent=fl?`FREE SPINS · ${SL.free_left} left${lastMult>1?' · last ×'+lastMult:''}`:'FREE SPINS DONE';
   $('sLast').innerHTML=(lastWin?`<span class="up">Last win ${money(lastWin,2)}</span>`:'')+lastSpins.map(x=>`<span class="num ${x>0?'up':'dim'}">${x>0?'+'+money(x,2):'–'}</span>`).join('');rEarn()}
-function openSlots(){if(slotOn)return;{const pt=$('sPt');if(pt&&matchMedia('(min-width:1000px)').matches)pt.open=true}if(sheetMode)closeSheet();slotOn=true;$('slotv').classList.add('on');$('slotv').setAttribute('aria-hidden','false');pushNav();
+function openSlots(){if(slotOn)return;closeAcct();{const pt=$('sPt');if(pt&&matchMedia('(min-width:1000px)').matches)pt.open=true}if(sheetMode)closeSheet();slotOn=true;$('slotv').classList.add('on');$('slotv').setAttribute('aria-hidden','false');pushNav();
   if(!$('sRes').innerHTML)$('sRes').innerHTML=`<span class="d">${SM.name}: match 3 or more from the left. ${SM.hs?'6 cash coins start Hold & Spin.':'3 '+SM.scats+' give free spins.'}</span>`;setMach(slM,true);loadSlot();if(bjOn)openBJ()}
 function closeSlots(fromPop){if(!slotOn)return;slotOn=false;clearInterval(bjT);autoLeft=0;$('slotv').classList.remove('on');$('slotv').setAttribute('aria-hidden','true');if(!fromPop)popNav()}
 const CR=SLOT.credits;$('sMinus').onclick=()=>{if(!spinning)setDen(null,CR[Math.max(0,CR.indexOf(slCr)-1)])};
