@@ -1,5 +1,5 @@
--- Crypto Rush V3.0 database setup
--- Paste this whole file into Supabase > SQL Editor > New query, then press Run.
+-- Crypto Rush: full copy of the database code, for reading and testing.
+-- Live changes go in supabase/migrations (see README.md). Make the same change here.
 -- Safe to run again: it replaces functions and keeps player data.
 -- Play money only. Nothing here touches real money.
 
@@ -2329,8 +2329,8 @@ language sql stable security definer set search_path = public, extensions as $$
 revoke all on function public._wxall(), public._cities(), public._cached(text, text, int), public._game(text, text, text), public._wx(text, date),
   public._eprice(text, text, text, text, numeric), public._lines(text, text, jsonb) from public, anon, authenticated;
 grant execute on function public.weather_markets() to anon, authenticated;
-grant execute on function public.place_ebet(text, text, text, text, numeric), public.cash_ebet(bigint), public.settle_my_ebets(), public.my_ebets() to authenticated;
-revoke execute on function public.place_ebet(text, text, text, text, numeric), public.cash_ebet(bigint), public.settle_my_ebets(), public.my_ebets() from anon, public;
+grant execute on function public.place_ebet(text, text, text, text, numeric), public.cash_ebet(bigint), public.my_ebets() to authenticated;
+revoke execute on function public.place_ebet(text, text, text, text, numeric), public.cash_ebet(bigint), public.my_ebets() from anon, public;
 
 ------------------------------------------------------------------
 -- V5: Squad Boost, Rush Hour, 1v1 duels, parlays, daily missions, win streaks, levels, badges, weekly seasons
@@ -2515,6 +2515,8 @@ begin
   end loop;
   return acc;
 end $$;
+grant execute on function public.settle_my_ebets() to authenticated;
+revoke execute on function public.settle_my_ebets() from anon, public;
 
 -- ---------- 1v1 duels: best % gain in total wallet value over 15 minutes or 1 hour wins both wagers ----------
 create or replace function public._val(uid uuid) returns numeric
