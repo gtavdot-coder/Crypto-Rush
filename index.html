@@ -210,6 +210,7 @@ html[data-theme]:not([data-theme=default]) #actF span{background:color-mix(in sr
 .banbar{margin:12px 0 0;padding:12px 14px;border-radius:16px;background:#ff547022;border:1px solid #ff547066;color:#ffb3c0;font-size:14px}
 .adp{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--line)}.adp .top3{display:flex;justify-content:space-between;gap:8px;align-items:center;width:100%;background:none;padding:0;min-height:40px;text-align:start;font-weight:400}
 .adp .acts{display:grid;gap:8px}.adp .acts .btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.adp .acts button{min-height:40px;font-size:13px;padding:0 6px}
+.erl{display:grid;gap:3px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}.erl small{color:var(--dim);font-size:12px}.erb{margin-top:8px}.erb button{flex:1;min-height:40px;font-size:13px;padding:0 10px}
 .stag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#ff547033;color:#ff8da0;margin-inline-start:6px}
 #slipm,#duelm,#duelIn,#sbm,#pickm,#tokm,#buym{z-index:20}
 #buym .ebx{position:relative;width:min(440px,100%);background:var(--panel);border-radius:22px;padding:20px;max-height:90vh;overflow-y:auto}
@@ -779,7 +780,7 @@ html body .rows{background-image:linear-gradient(115deg,transparent 28%,#ffffff0
     <label class="actsel"><span class="dim">Show</span><select id="actSel" aria-label="Show recent transactions"><option value="all">All transactions</option><option value="ud">Up / Down</option><option value="trade">Stocks &amp; coins</option><option value="nfl">NFL</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="cfb">College football</option><option value="cbb">College basketball</option><option value="mlb">MLB</option><option value="soc">Soccer</option><option value="wx">Weather</option><option value="race">Races</option><option value="parlay">Parlays</option><option value="duel">Duels</option><option value="guess">Guess the close</option><option value="slot">Slots</option></select></label>
     <div class="card" style="padding:4px 14px" id="act"></div>
     </details>
-    <footer>Crypto Rush v8.7 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
+    <footer>Crypto Rush v8.8 · Just for fun. Play money only: nothing can be bought, paid in or cashed out for real. <span id="src"></span></footer>
   </section>
 
   <section class="view" id="v-ranks">
@@ -1025,6 +1026,29 @@ html body .rows{background-image:linear-gradient(115deg,transparent 28%,#ffffff0
 <div class="modal" id="acc" role="dialog" aria-modal="true"><div style="position:relative" id="accBox"></div></div>
 <div class="modal" id="modal"><div><p>You’re bankrupt. Reset to a fresh $10,000 wallet? You keep your nickname, friends, level and badges.</p><div class="btns"><button id="mYes" style="background:var(--down);color:#2b0309">Start over</button><button id="mNo">Keep playing</button></div></div></div>
 
+<script>
+/* ===== Error log (v8.8, JZ). When something breaks, the error, the place in the code, the screen and the kind of device go to the owner's error log.
+   No name, account, device id or money. It has its own <script>, so it still works when the main one fails to start. Only the live site reports. ===== */
+const CR_DB={url:'https://zennddnmvnkjpkjsovmj.supabase.co',key:'sb_publishable_bMXdvZama6vx4wmM2vyd_A_RP8y0yxg'};
+const CRLOG=(()=>{
+  const seen=new Set(),on=location.hostname==='gtavdot-coder.github.io',page=location.origin+location.pathname;
+  const net=/failed to fetch|load failed|networkerror|network connection|fetch failed|aborted|ResizeObserver loop/i;
+  const ua=navigator.userAgent,dev=(/Android/.test(ua)?'Android':/iPhone|iPad|iPod/.test(ua)?'iPhone':/Windows/.test(ua)?'Windows':/Mac OS/.test(ua)?'Mac':/Linux/.test(ua)?'Linux':'Other')+' '
+    +(/SamsungBrowser/.test(ua)?'Samsung':/Edg/.test(ua)?'Edge':/Firefox|FxiOS/.test(ua)?'Firefox':/Chrome|CriOS/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'Other');
+  const ver=()=>((document.querySelector('footer')||{}).textContent||'').match(/v\d[\d.]*\d/)?.[0]||'?';
+  /* the steps of a stack that are in this page, as function:line:column. Browser extensions and other sites' code don't count. */
+  const own=stack=>String(stack||'').split('\n').map(l=>{const m=l.match(/^(.*?)((?:https?|file):\/\/.*?):(\d+):(\d+)\)?$/);if(!m||m[2].split(/[?#]/)[0]!==page)return '';
+    return m[1].replace(/^\s*at |async |new |[(@]/g,'').replace(/[^\w$.]/g,'').slice(0,40)+':'+m[3]+':'+m[4]}).filter(Boolean).slice(0,4).join(' < ');
+  function send(kind,msg,src){try{msg=String(msg||'').slice(0,500);if(!on||!msg||net.test(msg)||navigator.onLine===false||seen.size>=10)return;
+      const k=kind+msg+src;if(seen.has(k))return;seen.add(k);let scr='';try{scr=api.scr()}catch(e){}
+      fetch(CR_DB.url+'/rest/v1/rpc/log_error',{method:'POST',keepalive:true,headers:{apikey:CR_DB.key,'content-type':'application/json'},body:JSON.stringify({ver:ver(),kind,msg,src:src||'',scr,dev})}).catch(()=>{})}catch(e){}}
+  const api={scr:()=>'',server:(fn,code,msg)=>send('server',`${fn} [${code}] ${msg}`,''),
+    /* for a catch block: reports broken code (a TypeError and the like), never a normal "Not enough cash" */
+    caught(e){if(e instanceof TypeError||e instanceof ReferenceError||e instanceof RangeError||e instanceof SyntaxError){const w=own(e.stack);if(w)send('page',e.message,w)}}};
+  addEventListener('error',e=>{if(!e.message)return;const w=own(e.error&&e.error.stack)||(String(e.filename||'').split(/[?#]/)[0]===page?':'+(e.lineno||0)+':'+(e.colno||0):'');if(w)send('page',e.message,w)});
+  addEventListener('unhandledrejection',e=>{const x=e.reason,w=own(x&&x.stack);if(w)send('promise',x.message,w)});
+  return api})();
+</script>
 <script>
 /* JZ: Christmas wallpaper through Dec 26 (Central), then the normal one comes back by itself */
 if(new Date().toLocaleDateString('en-CA',{timeZone:'America/Chicago'})<='2026-12-26'){document.documentElement.classList.add('xmas');document.querySelectorAll('.lgb').forEach(e=>e.src='banner-xmas.png');document.querySelectorAll('.lgc,.wclg').forEach(e=>e.src='logo-xmas.png');document.querySelectorAll('.lgtab').forEach(e=>e.src='logo-coin-xmas.png')}
@@ -1592,7 +1616,7 @@ $('mNo').onclick=()=>$('modal').classList.remove('on');
 $('mYes').onclick=()=>{if(online()){$('modal').classList.remove('on');return srvReset()}st={cash:START,pl:st.pl,hold:{},hist:[],bonus:'',wday:st.wday,widx:st.widx,sel:st.sel,side:'buy',tf:st.tf,tab:st.tab,cat:st.cat,bets:[],betLog:[],dir:'hi',af:'all',pf:st.pf,eb:[],ebLog:[]};save();$('modal').classList.remove('on');renderAll(true);toast('Fresh $10,000 wallet')};
 
 /* ===== V3.0 accounts: Supabase. Leave SUPA_URL empty to play as a guest only. ===== */
-const SUPA_URL='https://zennddnmvnkjpkjsovmj.supabase.co',SUPA_KEY='sb_publishable_bMXdvZama6vx4wmM2vyd_A_RP8y0yxg';
+const SUPA_URL=CR_DB.url,SUPA_KEY=CR_DB.key;   // set in the first <script>
 const SB_ON=!!(SUPA_URL&&SUPA_KEY);
 let whOff=false,whPend=0;
 let sb=null,me=null,busy=false,settling=0,lbBoard='value',accView='';
@@ -1604,20 +1628,22 @@ async function initAcct(){if(!SB_ON)return;
   document.body.classList.remove('noacct');rAcctBtn();
   sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY'){setTimeout(()=>openAcct('newpw'),0);return}if(ev==='SIGNED_OUT'){me=null;goGuest()}else if(ses&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'))setTimeout(refreshMe,0)});
   if(st.tab==='ranks')rRanks()}
-async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args||{});if(error)throw new Error(error.message||'Something went wrong');return data}
+CRLOG.scr=()=>slotOn?(bjOn?'blackjack':pkOn?'holdem':'slots'):gpOpen?'game':detailOpen?'coin':st.tab;
+/* P0001 is the server's own message to the player ("Not enough cash"); PGRST3xx is an expired sign-in. Anything else is a real server error. */
+async function rpc(fn,args){const {data,error,status}=await sb.rpc(fn,args||{});if(error&&(error.code?!/^(P0001|PGRST3\d\d)$/.test(error.code):status>=500))CRLOG.server(fn,error.code||'HTTP '+status,error.code?error.message:'');if(error)throw new Error(error.message||'Something went wrong');return data}
 async function refreshMe(){try{const d=await rpc('my_state');if(!d){me=null;rAcctBtn();return}
     if(!d.nickname){me={nickname:null};rAcctBtn();openAcct('nick');return}
     const first=!me||!me.nickname;if(first)PC={};me=d;applyState(d);rAcctBtn();if(accView==='out'||accView==='up'||accView==='nick')closeAcct();if(first)toast('Signed in as '+d.nickname);srvSettle()}
-  catch(e){toast(e.message)}}
+  catch(e){CRLOG.caught(e);toast(e.message)}}
 const num=v=>v==null?0:+v;
 function applyState(d){tblState(d);st.cash=num(d.cash);if(d.held){heldSrv=true;held={pk:num(d.held.pk),bj:num(d.held.bj)}}st.hold={};for(const k in d.hold||{})if(M[k])st.hold[k]={q:num(d.hold[k].q),cost:num(d.hold[k].cost)};
   st.bets=(d.bets||[]).filter(b=>M[b.sym]).map(b=>({id:b.id,s:b.sym,dir:b.dir,stake:num(b.stake),p0:num(b.target),px:num(b.entry)||num(b.target),t0:Date.parse(b.placed_at),end:Date.parse(b.round_end),len:(+b.secs||900)*1000,rush:!!b.rush,cents:b.cents,n:num(b.shares)}));
   st.betLog=(d.log||[]).map(b=>({id:b.id,s:b.sym,dir:b.dir,stake:num(b.stake),p0:num(b.target),p1:num(b.end_price)||num(b.target),res:b.status,pay:num(b.pay),end:Date.parse(b.closed_at||b.round_end),len:(+b.secs||900)*1000,cents:b.cents,n:num(b.shares)}));
   st.hist=(d.hist||[]).map(h=>({side:h.side,s:h.sym,q:num(h.q),p:num(h.price),usd:num(h.usd),t:Date.parse(h.at)}));
   st.bonus=d.bonus_ready?'':cDay();st.lday=+d.login_streak||0;whOff=d.wheel_ready===undefined;st.wday=d.wheel_ready===false?cDay():'';st.widx=d.wheel_idx??null;if(+d.welcome>0)setTimeout(()=>toast('Welcome bonus: +$20,000 play money for signing in'),800);{const bb=$('banBar'),su=d.suspended_until&&Date.parse(d.suspended_until)>Date.now();bb.hidden=!(d.banned||su);bb.textContent=d.banned?'Your account is banned, so you can’t trade or bet. Contact the owner if you think this is a mistake.':su?`Your account is suspended until ${new Date(d.suspended_until).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}. You can look around, but trading and betting are off until then.`:''}loadE();setTimeout(()=>{loadV5();loadGC()},0);if(me&&me.nickname)me.requests=+d.requests||0;setTimeout(rBadge);dirty=true;renderAll(true);if(detailOpen)draw();if(sheetMode)rSheet()}
-async function sync(){if(!online())return;try{applyState(await rpc('my_state'))}catch(e){}}
+async function sync(){if(!online())return;try{applyState(await rpc('my_state'))}catch(e){CRLOG.caught(e)}}
 async function act(fn,args,done){if(busy)return;busy=true;document.body.classList.add('busy');
-  try{const r=await rpc(fn,args);await sync();done&&done(r)}catch(e){toast(e.message)}finally{busy=false;document.body.classList.remove('busy')}}
+  try{const r=await rpc(fn,args);await sync();done&&done(r)}catch(e){CRLOG.caught(e);toast(e.message)}finally{busy=false;document.body.classList.remove('busy')}}
 function srvTrade(){const c=M[st.sel],a=amount('amt');if(a<=0)return;
   if(st.side==='buy'){if(a>st.cash+1e-9)return toast('Not enough cash');act('buy',{s:c.s,usd:a},r=>{toast(`Bought ${qty(+r.q)} ${c.s} at ${money(+r.price)}`);closeSheet()})}
   else act('sell',{s:c.s,usd:a},r=>{toast(`Sold ${qty(+r.q)} ${c.s} for ${money(+r.usd,2)}`);closeSheet()})}
@@ -1720,6 +1746,7 @@ function rAcc(){const B=$('accBox');B.classList.toggle('wide',accView==='admin')
     <div class="pcols"><div><div class="pst num" style="grid-template-columns:1fr;margin:0 0 12px"><div><small>Your cash</small><b id="admCash">${money(st.cash,2)}</b></div></div>
     <div class="schips" style="grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 8px">${[1000,10000,100000,1000000].map(v=>`<button data-adm="${v}" class="hi">+${v>=1e6?v/1e6+'M':v/1e3+'K'}</button>`).join('')}${[1000,10000,100000,1000000].map(v=>`<button data-adm="${-v}" class="lo">−${v>=1e6?v/1e6+'M':v/1e3+'K'}</button>`).join('')}</div>
     <form class="fm" id="admF" style="margin-top:12px"><input id="admV" inputmode="decimal" placeholder="Amount, like 2500"><div class="btns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><button type="button" data-admf="add">Add</button><button type="button" data-admf="sub">Remove</button><button type="button" data-admf="set">Set to</button></div><div class="hint" id="admH"></div></form>
+    ${me.is_admin?`<div class="fsec" style="margin-top:16px"><div><b>Error log</b> <span class="dim" style="font-size:12px">· only you see this</span></div><p class="dim" style="font-size:13px;margin:4px 0 8px">Things that broke while someone was playing. It never records who it was.</p><div id="admEr"><p class="dim">Loading…</p></div></div>`:''}
     </div><div><div class="fsec" style="margin-top:16px"><b>Players</b><p class="dim" style="font-size:13px;margin:4px 0 8px">Give or take money, give the Tester badge, suspend for a while, or ban. Everything can be undone, and nothing is deleted. Banned players can’t play and are hidden from the leaderboards.</p>
     <input id="admQ" type="search" placeholder="Search nickname" autocomplete="off" style="width:100%"><div class="hint" id="admPH"></div><div id="admPL"><p class="dim">Loading…</p></div></div>
     </div></div><button class="link" id="admBack">Back to profile</button>`;
@@ -1729,6 +1756,15 @@ function rAcc(){const B=$('accBox');B.classList.toggle('wide',accView==='admin')
       E.innerHTML=`<div><small>Online now</small><b>${n(x.live)}</b></div><div><small>Peak today</small><b>${n(x.peak_today)}</b></div><div><small>Registered</small><b>${n(x.registered)}</b></div>`;
       $('admSt2').textContent=`Online: ${n(x.live_members)} signed in, ${n(x.live_guests)} ${+x.live_guests===1?'guest':'guests'} · All-time peak ${n(x.peak_all)}${x.peak_all_at?' ('+new Date(x.peak_all_at).toLocaleDateString([], {month:'short',day:'numeric'})+')':''} · ${n(x.active_today)} played today · ${n(x.new_today)} joined today${+x.banned?' · '+n(x.banned)+' banned':''}. Online means the game was open in the last 2 minutes. Updates every 30 s.`;
       clearTimeout(window.__admST);window.__admST=setTimeout(()=>{if($('admSt'))loadSt()},30000)}catch(e){const E=$('admSt2');if(E)E.textContent='Player counts turn on after the latest database update.'}};if(me.is_admin)loadSt();
+    let erAll=false,erL=[];const SCR={home:'Home',markets:'Markets',predict:'Predict',mine:'Portfolio',ranks:'Ranks',coin:'Coin page',game:'Game page',slots:'Slots',blackjack:'Blackjack',holdem:"Hold'em"};
+    const erLine=x=>[SCR[x.scr]||'Starting up',x.src||(x.kind==='server'?'server':''),x.ver].filter(Boolean).join(' · '),erDev=x=>Object.entries(x.devs||{}).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k.replace('Other Other','Unknown device')} ${v}`).join(', ');
+    const rEr=()=>{const E=$('admEr');if(!E)return;E.innerHTML=erL.length?(erAll?erL:erL.slice(0,5)).map(x=>`<div class="erl"><b>${esc(x.msg)}</b><small>${esc(erLine(x))}</small><small>${+x.n===1?'Once':`${nf(0,0).format(+x.n)} times`} · last ${when(Date.parse(x.last_at))} · ${esc(erDev(x))}</small></div>`).join('')
+        +`<div class="btns erb">${erL.length>5?`<button data-er="all">${erAll?'Show fewer':'Show all '+erL.length}</button>`:''}<button data-er="copy">Copy log</button><button data-er="clear">Clear log</button></div>`:'<p class="dim" style="margin:0">No errors recorded.</p>'};
+    const loadEr=async()=>{try{erL=await rpc('admin_errors')||[];rEr()}catch(e){const E=$('admEr');if(E)E.innerHTML='<p class="dim" style="margin:0">The error log couldn’t load. Close this panel and open it again.</p>'}};
+    if(me.is_admin){loadEr();$('admEr').onclick=async e=>{const b=e.target.closest('[data-er]');if(!b)return;const a=b.dataset.er;
+      if(a==='all'){erAll=!erAll;rEr()}
+      else if(a==='copy'){try{await navigator.clipboard.writeText(erL.map(x=>`${x.msg}\n  ${erLine(x)}\n  ${x.n}x, first ${x.first_at}, last ${x.last_at}, ${erDev(x)}`).join('\n'));b.textContent='Copied'}catch(x){toast('Could not copy')}}
+      else if(confirm('Clear the whole error log?')){try{await rpc('admin_errors_clear');erAll=false;loadEr()}catch(x){toast(x.message)}}}}
     const pStat=p=>(p.admin?'<span class="stag" style="background:#ffd36a22;color:#ffd36a">Administrator</span>':'')+(p.tester?'<span class="stag" style="background:#3fd5ff22;color:#3fd5ff">🧪 Tester</span>':'')+(p.banned?'<span class="stag">Banned</span>':p.suspended_until?`<span class="stag">Suspended until ${new Date(p.suspended_until).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}</span>`:'');
     const loadPl=async()=>{try{const L=await rpc('admin_players',{q:$('admQ').value.trim()});const E=$('admPL');if(!E)return;
       E.innerHTML=L.length?L.map(p=>`<div class="adp"><button class="top3" data-ap="${esc(p.nickname)}"><span><b>${esc(p.nickname)}</b>${pStat(p)}<small class="dim" style="display:block">Cash ${money(+p.cash,2)} · worth ${money(+p.value,2)}</small></span><span class="dim">${admOpen===p.nickname?'▲':'▼'}</span></button>${admOpen===p.nickname?`<div class="acts">
@@ -2055,7 +2091,7 @@ function openBJ(){if(pkOn)closePK();bjOn=true;$('slotv').classList.add('bj');$('
   if(online()){here(true);bjCall('bj_open');bjFriends()}clearInterval(bjT);bjT=setInterval(()=>{if(bjOn&&(slotOn||mini)&&!document.hidden&&online()){bjCall('bj_state');if(Date.now()-bjFrAt>10000)bjFriends()}},1000)}
 function closeBJ(){bjOn=false;$('idleB').hidden=true;clearInterval(bjT);$('slotv').classList.remove('bj')}
 async function bjFriends(){bjFrAt=Date.now();try{bjFr=await rpc('bj_friends')||[];bjKey='';rBJ()}catch(e){}}
-async function bjCall(fn,args){if(fn==='bj_state'&&bjBusy)return;bjBusy=true;const q=tblQ;try{const r=await rpc(fn,args||{});if(q!==tblQ)return;BJ=r;tblSeen(r);held.bj=heldBJ(r);dirty=true;if(r&&r.cash!=null){st.cash=+r.cash;rTop()}rBJ()}catch(e){if(fn!=='bj_state')toast(e.message)}finally{bjBusy=false}}
+async function bjCall(fn,args){if(fn==='bj_state'&&bjBusy)return;bjBusy=true;const q=tblQ;try{const r=await rpc(fn,args||{});if(q!==tblQ)return;BJ=r;tblSeen(r);held.bj=heldBJ(r);dirty=true;if(r&&r.cash!=null){st.cash=+r.cash;rTop()}rBJ()}catch(e){CRLOG.caught(e);if(fn!=='bj_state')toast(e.message)}finally{bjBusy=false}}
 function rBJ(){const V=$('bjv');if(!V||!bjOn||pkOn)return;
   if(!online()){V.innerHTML=`<div class="bjt"><div class="bjmsg">🃏 Blackjack</div><p class="bjsub" style="margin:8px 0 14px">Sign in to sit at a table. Friends can join your table and take a computer player's seat.</p></div>`;return}
   const T=BJ;if(!T||!T.table){V.innerHTML=`<div class="bjt"><div class="bjmsg">🃏 Blackjack</div><p class="bjsub">${T?'You\'re not at a table.':'Finding your seat…'}</p><div class="bjc"><button class="bjgo" data-bj="open">Sit down</button></div></div>`+bjFoot(null);return}
@@ -2090,7 +2126,7 @@ function openPK(){if(bjOn)closeBJ();pkOn=true;$('slotv').classList.add('bj');$('
   if(online()){here(true);pkCall('pk_state');pkFriends()}clearInterval(pkT);pkT=setInterval(()=>{if(pkOn&&(slotOn||mini)&&!document.hidden&&online()){pkCall('pk_state');if(Date.now()-pkFrAt>10000)pkFriends()}},1000)}
 function closePK(){pkOn=false;$('idleB').hidden=true;clearInterval(pkT);$('slotv').classList.remove('bj')}
 async function pkFriends(){pkFrAt=Date.now();try{pkFr=await rpc('pk_friends')||[];pkKey='';rPK()}catch(e){}}
-async function pkCall(fn,args){if(fn==='pk_state'&&pkBusy)return;pkBusy=true;const q=tblQ;try{const r=await rpc(fn,args||{});if(q!==tblQ)return;tblSeen(r);{const n=heldPK(r);if(n!=null)held.pk=n;else if(fn==='pk_join'&&r.cash!=null)held.pk=Math.max(0,st.cash+held.pk-r.cash)}PK=r;dirty=true;if(r&&r.cash!=null){st.cash=+r.cash;rTop()}rPK()}catch(e){if(fn!=='pk_state')toast(e.message)}finally{pkBusy=false}}
+async function pkCall(fn,args){if(fn==='pk_state'&&pkBusy)return;pkBusy=true;const q=tblQ;try{const r=await rpc(fn,args||{});if(q!==tblQ)return;tblSeen(r);{const n=heldPK(r);if(n!=null)held.pk=n;else if(fn==='pk_join'&&r.cash!=null)held.pk=Math.max(0,st.cash+held.pk-r.cash)}PK=r;dirty=true;if(r&&r.cash!=null){st.cash=+r.cash;rTop()}rPK()}catch(e){CRLOG.caught(e);if(fn!=='pk_state')toast(e.message)}finally{pkBusy=false}}
 const pkM=v=>money(+v,+v%1?2:0);
 function rPK(){const V=$('bjv');if(!V||!pkOn)return;
   if(!online()){V.innerHTML=`<div class="bjt"><div class="bjmsg">♠️ Texas Hold'em</div><p class="bjsub" style="margin:8px 0 14px">Sign in to sit at a poker table. Friends can join your table and take a computer player's seat.</p></div>`;return}
@@ -2149,9 +2185,9 @@ addEventListener('keydown',e=>{if(slotOn&&e.code==='Space'&&!/INPUT|TEXTAREA|BUT
 let mini=false,tblQ=0,hereAt=0,kickAt='',seatSeen=false;
 const seated=()=>online()&&!!((bjOn&&BJ&&BJ.table)||(pkOn&&PK&&PK.table));
 function leaveText(){const T=bjOn?BJ:PK,m=T.me!=null?T.seats[T.me]:null,nw=T.idle!=null;   // nw: the database has the v8.4 update
-  if(bjOn){const live=m&&T.phase==='play'&&(m.hands||[]).length;
+  if(bjOn){const live=m&&!m.join&&T.phase==='play'&&(m.hands||[]).length;
     return 'Leave the Blackjack table?'+(live?(nw?' Your hand stands as it is, and you still get paid if it wins.':' You could lose the bet on this hand.'):m&&T.phase==='bet'&&+m.bet>0?` Your ${money(+m.bet,0)} bet goes back to your wallet.`:'')}
-  const live=m&&!m.join&&['pre','flop','turn','river'].includes(T.phase)&&m.in&&!m.f,chips=m&&+m.st>0?` Your ${pkM(m.st)} in chips goes back to your wallet.`:'';
+  const live=m&&!m.join&&['pre','flop','turn','river'].includes(T.phase)&&m.in&&!m.f,chips=m&&m.join?' Your buy-in goes back to your wallet.':m&&+m.st>0?` Your ${pkM(m.st)} in chips goes back to your wallet.`:'';
   if(live&&m.a&&nw)return "Leave the Hold'em table? You're all in, so the hand still plays out. Anything you win goes to your wallet.";
   return "Leave the Hold'em table?"+(live?` You fold this hand${+m.p>0?` and lose the ${pkM(m.p)} you put in`:''}.`:'')+chips}
 /* runs then() right away when you aren't at a table; otherwise asks, leaves, and then runs it */
@@ -2259,7 +2295,7 @@ const LGS=[['nfl','NFL'],['nba','NBA'],['nhl','NHL'],['cfb','College FB'],['cbb'
 const KN=k=>k==='wx'?'Weather':k==='race'?'Races':EK[k]?EK[k][1]:k;
 /* races: biggest mover, head to head, price targets (server-priced, sign in to play) */
 let RC=[],rcAt=0,rcErr='';
-async function loadRace(force){if(!sb||(!force&&Date.now()-rcAt<25000))return;rcAt=Date.now();try{const d=await rpc('race_markets');if(Array.isArray(d)){RC=d;rcErr='';dirty=true}}catch(e){rcErr=/function|schema/i.test(e.message)?'update':'err';dirty=true}}
+async function loadRace(force){if(!sb||(!force&&Date.now()-rcAt<25000))return;rcAt=Date.now();try{const d=await rpc('race_markets');if(Array.isArray(d)){RC=d;rcErr='';dirty=true}}catch(e){CRLOG.caught(e);rcErr=/function|schema/i.test(e.message)?'update':'err';dirty=true}}
 const rcFind=mkt=>RC.find(x=>x.mkt===mkt);
 const rcSide=(m,side)=>m&&(m.sides||[]).find(x=>x.side===side);
 const rpct=r=>r==null?'':(r>=0?'+':'')+(r*100).toFixed(2)+'%';
@@ -2457,7 +2493,7 @@ function ebSell(id){const b=st.eb.find(x=>x.id===id);if(!b)return;const e=eP(b);
 
 /* ---- server sync and results ---- */
 const mapE=b=>({id:b.id,kind:b.kind,mkt:b.mkt,mdate:b.mdate,side:b.side,line:b.line==null?null:+b.line,label:b.label,stake:+b.stake,cents:b.cents,shares:+b.shares,t:Date.parse(b.placed_at),res:b.status,pay:+b.pay||0,end:Date.parse(b.closed_at||b.placed_at)});
-async function loadE(){if(!online())return;try{const d=await rpc('my_ebets');st.eb=(d.open||[]).map(mapE);st.ebLog=(d.log||[]).map(mapE);eSrv=true}catch(e){eSrv=/function|schema/i.test(e.message)?false:eSrv}dirty=true}
+async function loadE(){if(!online())return;try{const d=await rpc('my_ebets');st.eb=(d.open||[]).map(mapE);st.ebLog=(d.log||[]).map(mapE);eSrv=true}catch(e){CRLOG.caught(e);eSrv=/function|schema/i.test(e.message)?false:eSrv}dirty=true}
 function eResToast(label,res,pay,stake){toast(res==='win'?`${label}: won! +${money(pay,2)}`:res==='push'?`${label}: no result, money returned`:`${label}: lost ${money(stake,2)}`)}
 function eDone(b,res){const amt=res==='win'?b.shares:res==='push'?b.stake:0,i=st.eb.indexOf(b);if(i<0)return;st.eb.splice(i,1);st.cash+=amt;gpl('pick',amt-b.stake);st.ebLog.unshift({...b,res,pay:amt,end:Date.now()});st.ebLog=st.ebLog.slice(0,100);save();dirty=true;eResToast(b.label,res,amt,b.stake);showRC(rcEv(st.ebLog[0]))}
 const wxFinal={};
